@@ -1,8 +1,7 @@
 # Farm Machinery Full — media manifest (rework, 2026-12-03)
 
-Raw Unity renders after the Full model rework; the upload set in `../final/` is made from them by
-`AssetStore/FarmMachinery/Media/layout/build_media_full.py`. Frames that contain Lite machines show their pilot state and
-are re-rendered after the Lite rework is merged. No generated imagery.
+Raw Unity renders of the merged project (Full rework + Lite rework a97243d); the upload set in `../final/` is made from
+them by `AssetStore/FarmMachinery/Media/layout/build_media_full.py`. No generated imagery.
 
 Stills: `Unity -batchmode -quit -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.RenderStills`; each file is the
 render of layout `planning/FarmMachinery/layouts/<layout>.txt`, camera = the shot named after the layout name.
@@ -27,7 +26,7 @@ placed at machines of the shipped Demo_Harvest (scene not saved). No processing 
 | stills/Cover_Full_Cover.png | layout Cover_Full |
 | stills/Hero_Full_Hero.png | layout Hero_Full |
 | stills/Hero_Full_Social.png | layout Hero_Full |
-| stills/Icon_Full_Icon.png | layout Icon_Full |
+| stills/Icon_Full_Icon.png | `FarmMachineryFullMedia.RenderIcon` (Demo_Catalog lighting, backdrop #173C45) |
 | details/baler.png | Demo_Harvest |
 | details/beauty.png | Demo_Harvest |
 | details/cab.png | Demo_Harvest |
@@ -35,13 +34,16 @@ placed at machines of the shipped Demo_Harvest (scene not saved). No processing 
 | details/header.png | Demo_Harvest |
 | details/overview.png | Demo_Harvest |
 
-Video `FarmMachinery_Full_animations.mp4` (48 s, 1920×1080, 30 fps): the 12 animated Full prefabs one after another on the
-field of Demo_HarvestPlay, posed only by their shipped clips (Work at normal speed, Cycle at double speed):
-`FM_FRAMES=<dir> Unity -batchmode -quit -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.AnimationShowcase`,
-encoded with the ffmpeg line below.
+## Video (`../video/`, 1920×1080, 30 fps)
 
-Video `FarmMachinery_Full_mechanisms.mp4` (40 s, 1920×1080, 30 fps): scripted Play Mode run of Demo_HarvestPlay and
-Demo_FullYard, one JPG per frame:
-`FM_FRAMES=<dir> Unity -batchmode -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.Video` (without -quit), then
+Frames: `FM_FRAMES=<show> Unity -batchmode -quit -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.AnimationShowcase`
+(16 animated prefabs, 12 Full and 4 Lite, on the field of Demo_HarvestPlay, posed only by their shipped clips, 2.9 s each);
+`FM_FRAMES=<intro> Unity -batchmode -executeMethod ...FarmMachineryFullMedia.Intro` (without -quit; Play Mode: header
+pick-up, then the view from the combine cab while driving); `...FarmMachineryFullMedia.Video` the same way for the
+mechanisms video (Demo_HarvestPlay and Demo_FullYard).
+
+`python ../../Media/layout/build_video_full.py <show> <intro> ../video/FarmMachinery_Full_mechanisms.mp4` makes
+`FarmMachinery_Full_video.mp4` (59 s: 4.8 s montage cut from the showcase frames, 8 s opening, 46 s showcase; product name
+and tagline on the first two seconds) and the two `_upload.mp4` copies under 9 MB for the portal.
+The mechanisms master was encoded from its frames with
 `ffmpeg -framerate 30 -i <dir>/f%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 25 -preset slow -movflags +faststart <out>.mp4`.
-Only H.264 encoding after Unity.

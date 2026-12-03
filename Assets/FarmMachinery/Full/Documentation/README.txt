@@ -1,4 +1,4 @@
-FARM MACHINERY - ANIMATED LOW POLY TRACTORS & HARVESTERS  (v1.0.0)
+FARM MACHINERY - ANIMATED HARVESTERS  (v1.0.0)
 Stylized low poly farm machinery for URP: 26 models of tractors, implements, trailers, harvesters, headers and grain
 yard equipment, with moving parts, named attach points, LOD1, colliders, animation clips and playable demo scenes.
 
@@ -22,10 +22,10 @@ Inside Full:
   Scripts                  FarmHarvester, FarmHeader, FarmWorkingParts, FarmRams, FarmHarvestDemo
   Demo                     demo scenes and demo-only environment
 
-THE 13 FULL MODELS (triangles LOD0 / LOD1)
-HRV Combine 10520 / 4480          HRV ForageHarvester 10544 / 4124     HRV Baler_Round 7288 / 2636
+THE 13 FULL MODELS (triangles LOD0 / LOD1; the loads of GrainCart_Full and Trailer_Bale_Loaded are not included)
+HRV Combine 10520 / 4552          HRV ForageHarvester 10544 / 4196     HRV Baler_Round 7288 / 2636
 ATT Header_Grain 4776 / 1924      ATT Header_Corn 5428 / 1776          ATT Header_Pickup 2572 / 1088
-TRL GrainCart 4600 / 2224         TRL Trailer_Bale 7868 / 3128         TRL Trailer_Header 5532 / 2624
+TRL GrainCart 4540 / 2164         TRL Trailer_Bale 5888 / 2804         TRL Trailer_Header 5532 / 2624
 EQP GrainAuger 3984 / 2020        EQP GrainBin 3596 / 2652             IMP HayRake 5244 / 2280
 PRP Windrow 1234 / 330
 
@@ -50,7 +50,7 @@ PLAYABLE PREFABS (Art/Prefabs/Playable)
 - GrainBin _Operable: door, roof hatch and level marker mechanism, running fan and roof vent.
 Call Toggle() on FarmMechanism, ToggleHeader / ToggleLift / ToggleWork on FarmHarvester, or drive with FarmHarvester.Tick.
 
-ANIMATED PREFABS (Art/Prefabs/Animated)
+ANIMATED PREFABS (Art/Prefabs/Animated; the Lite machines have their own in Lite/Art/Prefabs/Animated)
 Each controller has up to two states without transitions: Work (2 s loop of the rotating and sliding parts, default
 where present) and Cycle (8 s loop that opens and closes the mechanisms). Switch with Animator.Play("Cycle").
 No runtime scripts are needed.
@@ -60,7 +60,7 @@ DEMO SCENES (Full/Demo/Scenes)
   U unload auger or spout, T covers and panels, G door, Tab next harvester, C camera, H help.
 - Demo_FullYard (playable): two tractors and the Full trailers and implements. W A S D drive, E couple / uncouple,
   F mechanism of the coupled machine, Tab next tractor, C camera.
-- Demo_Harvest: static harvest and haymaking farm. Demo_Catalog: all 42 prefabs in rows (13 Lite and 13 Full models
+- Demo_Harvest: static harvest and haymaking farm. Demo_Catalog: all 43 prefabs in rows (13 Lite and 13 Full models
   with their colour, pose and load variants).
 Each scene has one active camera.
 

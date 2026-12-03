@@ -20,7 +20,7 @@ namespace FarmMachinery.Editor
     {
         public static readonly string[] Layouts =
         {
-            "Icon_Full", "Card_Full", "Cover_Full", "Hero_Full", "Catalog_06_Full", "Catalog_08_ColourVariants",
+            "Card_Full", "Cover_Full", "Hero_Full", "Catalog_06_Full", "Catalog_08_ColourVariants",
             "Catalog_08_Poses", "Catalog_09_Technical", "Catalog_11_Harvest", "Catalog_12_Compositions", "Catalog_13_Materials",
         };
 
@@ -60,16 +60,25 @@ namespace FarmMachinery.Editor
             {
                 var active = beauty.gameObject.activeSelf;
                 beauty.gameObject.SetActive(true);
+                // tighter than the scene camera: the trailer and the tractor at the top edge of its frame stay outside (STORE-24)
+                beauty.aspect = 1.5f;
+                var rotation = beauty.transform.rotation;
+                var fov = beauty.fieldOfView;
+                beauty.transform.rotation = Quaternion.LookRotation(beauty.ViewportPointToRay(new Vector3(0.4225f, 0.4546f, 0f)).direction);
+                beauty.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * 0.87f) * Mathf.Rad2Deg;
                 FarmMachinerySceneBuilder.RenderShot(beauty, $"{DetailDir}/beauty.png", 2400, 1600);
+                beauty.transform.rotation = rotation;
+                beauty.fieldOfView = fov;
+                beauty.ResetAspect();
                 beauty.gameObject.SetActive(active);
             }
             // detail panels: offset and look-at point in the local space of one machine of the scene
             var panels = new (string Name, string Machine, Vector3 Eye, Vector3 Look, float Fov)[]
             {
                 ("cab", "FMS_Mach_Combine", new Vector3(-5.2f, 4.2f, 7.4f), new Vector3(-0.3f, 2.7f, 2.2f), 32f),
-                ("header", "FMS_Mach_Header_Grain", new Vector3(-5.0f, 2.8f, 3.8f), new Vector3(-1.4f, 0.8f, 0f), 34f),
+                ("header", "FMS_Mach_Header_Grain", new Vector3(-5.0f, 2.8f, 3.8f), new Vector3(-0.2f, 0.8f, 0f), 50f),
                 ("baler", "Pickup_Rotor", new Vector3(5.2f, 5.2f, -4.6f), new Vector3(0f, 1.5f, -0.7f), 34f),
-                ("forage", "FMS_Mach_ForageHarvester", new Vector3(-8.0f, 5.0f, 3.5f), new Vector3(0f, 2.6f, -0.6f), 34f),
+                ("forage", "FMS_Mach_ForageHarvester", new Vector3(-9.2f, 5.6f, 4.0f), new Vector3(0f, 2.1f, 0.8f), 46f),
             };
             foreach (var panel in panels)
             {
@@ -91,13 +100,69 @@ namespace FarmMachinery.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
-        // ------------------------------------------------------------------ animation showcase
-
-        private const float ShowSeconds = 4f, CycleSpeed = 2f;
+        // ------------------------------------------------------------------ icon
 
         /// <summary>
-        /// Every animated Full machine in turn, posed only by the shipped clips (Work at normal speed, Cycle at double speed)
-        /// on the field of Demo_HarvestPlay; one JPG per frame into FM_FRAMES. Edit mode, the scene is not saved.
+        /// Item render for the store icon in the style of the Lite icon: combine with the grain header on the dark backdrop of the
+        /// series, lit as the catalogue scene. The scene is not saved; framing and badge are done by build_media_full.py.
+        /// </summary>
+        [MenuItem("Tools/Farm Machinery/Full/Media/Render Icon")]
+        public static void RenderIcon()
+        {
+            var folder = Environment.GetEnvironmentVariable("FM_ICON") ?? "AssetStore/FarmMachinery/Full/Media/rework/stills";
+            var scene = EditorSceneManager.OpenScene(FarmMachineryRelease.ScenePath("Demo_Catalog"), OpenSceneMode.Single);
+            var root = scene.GetRootGameObjects().First(g => g.name == FarmMachineryPackBuilder.Config.Tag + "_Demo").transform;
+            var camera = root.GetComponentsInChildren<Camera>().First(c => c.isActiveAndEnabled);
+            foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t != null && PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)).ToArray())
+                t.gameObject.SetActive(false);
+            var backdrop = root.Find("Backdrop_Ground");
+            if (backdrop != null) backdrop.gameObject.SetActive(false);
+
+            GameObject Item(string id)
+            {
+                var path = $"{FarmMachineryRelease.FullRoot}/Art/Prefabs/{id.Split('-')[0]}/{FarmMachineryCatalog.Prefix}{FarmMachineryCatalog.Item(id).Name}.prefab";
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(FarmMachineryFullBuilder.Load(path), scene);
+                foreach (var lod in go.GetComponentsInChildren<LODGroup>()) lod.ForceLOD(0);
+                return go;
+            }
+
+            var combine = Item("HRV-01");
+            combine.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 218f, 0f));
+            var header = Item("ATT-03");
+            FarmMachineryCatalog.Attach(FarmMachineryCatalog.Require(combine, "Feeder_Front"), header, "Feeder_Rear");
+
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color32(0x17, 0x3C, 0x45, 0xFF);
+            camera.fieldOfView = 28f;
+            camera.nearClipPlane = 0.1f;
+            var points = new[] { combine, header }.SelectMany(g => g.GetComponentsInChildren<MeshFilter>().Where(f => !f.name.EndsWith("_Low1"))
+                .SelectMany(f => f.sharedMesh.vertices.Select(v => f.transform.TransformPoint(v)))).ToArray();
+            var rotation = Quaternion.Euler(25f, 0f, 0f);
+            var tan = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var from = rotation * new Vector3(0f, 0f, -40f);
+            for (var pass = 0; pass < 30; pass++)                       // centre the silhouette and fill 92 % of the square
+            {
+                var local = points.Select(p => Quaternion.Inverse(rotation) * (p - from)).ToArray();
+                float minU = local.Min(p => p.x / (p.z * tan)), maxU = local.Max(p => p.x / (p.z * tan));
+                float minV = local.Min(p => p.y / (p.z * tan)), maxV = local.Max(p => p.y / (p.z * tan));
+                var depth = local.Average(p => p.z);
+                var size = Mathf.Max(maxU - minU, maxV - minV) * 0.5f / 0.92f;
+                from += rotation * new Vector3((minU + maxU) * 0.5f * tan * depth, (minV + maxV) * 0.5f * tan * depth, depth * (1f - size));
+            }
+            camera.transform.SetPositionAndRotation(from, rotation);
+            camera.farClipPlane = 300f;
+            FarmMachinerySceneBuilder.RenderShot(camera, $"{folder}/Icon_Full_Icon.png", 1024, 1024);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        // ------------------------------------------------------------------ animation showcase
+
+        private const float ShowSeconds = 2.9f;
+
+        /// <summary>
+        /// Animated machines of the pack in turn (the Full ones and four of Lite), posed only by the shipped clips: the looping
+        /// clip at normal speed, one whole mechanism clip per shot. Field of Demo_HarvestPlay; one JPG per frame into
+        /// FM_FRAMES. Edit mode, the scene is not saved.
         /// </summary>
         [MenuItem("Tools/Farm Machinery/Full/Media/Render Animation Showcase")]
         public static void AnimationShowcase()
@@ -108,33 +173,39 @@ namespace FarmMachinery.Editor
             Object.DestroyImmediate(all.First(t => t.name == "Playground").gameObject);
             var camera = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)).First(c => c.CompareTag("MainCamera"));
             // viewing direction in the machine's space, chosen so that its moving parts face the camera
-            var views = new (string Id, Vector3 View, float Zoom)[]
+            var shots = new (string Id, Vector3 View, float Zoom, string Loop, string Cycle)[]
             {
-                ("HRV-01", new Vector3(-0.85f, 0.48f, 0.30f), 0.70f), ("HRV-03", new Vector3(-0.80f, 0.42f, -0.45f), 0.72f),
-                ("HRV-02", new Vector3(-0.75f, 0.38f, -0.62f), 0.72f), ("IMP-07", new Vector3(-0.45f, 0.45f, 0.80f), 0.70f),
-                ("ATT-04", new Vector3(-0.45f, 0.70f, 0.70f), 0.68f), ("ATT-03", new Vector3(-0.50f, 0.55f, 0.75f), 0.68f),
-                ("ATT-05", new Vector3(-0.40f, 0.45f, 0.85f), 0.74f), ("TRL-05", new Vector3(-0.65f, 0.42f, 0.70f), 0.70f),
-                ("TRL-06", new Vector3(-0.85f, 0.52f, 0.35f), 0.68f), ("EQP-02", new Vector3(0.30f, 0.30f, 0.92f), 0.74f),
-                ("EQP-01", new Vector3(0.92f, 0.30f, -0.20f), 0.52f), ("TRL-04", new Vector3(-0.62f, 0.50f, -0.75f), 0.52f),
+                ("HRV-01", new Vector3(-0.85f, 0.48f, 0.30f), 0.70f, "Work", "Cycle"), ("TRC-02", new Vector3(-0.70f, 0.40f, 0.70f), 0.72f, "Drive", "Steer"),
+                ("HRV-03", new Vector3(-0.80f, 0.42f, -0.45f), 0.72f, "Work", "Cycle"), ("IMP-01", new Vector3(-0.72f, 0.50f, -0.68f), 0.82f, "Rolling", "TurnOver"),
+                ("HRV-02", new Vector3(-0.75f, 0.38f, -0.62f), 0.72f, "Work", "Cycle"), ("IMP-03", new Vector3(-0.45f, 0.48f, -0.85f), 0.66f, "Rolling", "Booms"),
+                ("IMP-07", new Vector3(-0.45f, 0.45f, 0.80f), 0.70f, "Work", "Cycle"), ("TRL-01", new Vector3(-0.82f, 0.45f, -0.52f), 0.72f, "Rolling", "TipBody"),
+                ("ATT-04", new Vector3(-0.45f, 0.70f, 0.70f), 0.68f, "Work", "Cycle"), ("ATT-03", new Vector3(-0.50f, 0.55f, 0.75f), 0.68f, "Work", "Cycle"),
+                ("ATT-05", new Vector3(-0.40f, 0.45f, 0.85f), 0.74f, "Work", "Cycle"), ("TRL-05", new Vector3(-0.65f, 0.42f, 0.70f), 0.70f, "Work", "Cycle"),
+                ("TRL-06", new Vector3(-0.85f, 0.52f, 0.35f), 0.68f, "Work", "Cycle"), ("EQP-02", new Vector3(0.30f, 0.30f, 0.92f), 0.74f, "Work", "Cycle"),
+                ("EQP-01", new Vector3(0.92f, 0.30f, -0.20f), 0.52f, "Work", "Cycle"), ("TRL-04", new Vector3(-0.62f, 0.50f, -0.75f), 0.52f, "Work", "Cycle"),
             };
             var frame = 0;
-            foreach (var (id, view, zoom) in views)
+            foreach (var (id, view, zoom, loopName, cycleName) in shots)
             {
-                var name = FarmMachineryCatalog.Prefix + FarmMachineryCatalog.Item(id).Name;
-                var prefab = FarmMachineryFullBuilder.Load($"{FarmMachineryFullBuilder.AnimatedDir}/{name}_Animated.prefab");
+                var item = FarmMachineryCatalog.Item(id);
+                var name = FarmMachineryCatalog.Prefix + item.Name;
+                var prefabDir = item.Lite ? FarmMachineryAnimations.PrefabDir : FarmMachineryFullBuilder.AnimatedDir;
+                var clipDir = item.Lite ? FarmMachineryAnimations.ClipDir : FarmMachineryFullBuilder.AnimationDir;
+                var prefab = FarmMachineryFullBuilder.Load($"{prefabDir}/{name}_Animated.prefab");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 go.transform.SetPositionAndRotation(new Vector3(-6f, 0.02f, -8f), Quaternion.identity);
                 foreach (var lod in go.GetComponentsInChildren<LODGroup>()) lod.ForceLOD(0);
-                var work = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{FarmMachineryFullBuilder.AnimationDir}/{name}_Work.anim");
-                var cycle = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{FarmMachineryFullBuilder.AnimationDir}/{name}_Cycle.anim");
+                var loop = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{clipDir}/{name}_{loopName}.anim");
+                var cycle = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{clipDir}/{name}_{cycleName}.anim");
+                if (loop == null && cycle == null) throw new InvalidOperationException($"{name}: no clips {loopName} / {cycleName}");
 
                 void Pose(float t)
                 {
-                    if (cycle != null) cycle.SampleAnimation(go, Mathf.Repeat(t * CycleSpeed, cycle.length));
-                    if (work != null) work.SampleAnimation(go, Mathf.Repeat(t, work.length));
+                    if (loop != null) loop.SampleAnimation(go, Mathf.Repeat(t, loop.length));
+                    if (cycle != null) cycle.SampleAnimation(go, Mathf.Repeat(t / ShowSeconds * cycle.length, cycle.length));
                 }
 
-                // frame the machine so that it fits both closed and fully open
+                // frame the machine so that it fits both at rest and fully moved
                 Pose(0f);
                 var bounds = Bounds(go);
                 Pose(ShowSeconds * 0.5f);
@@ -158,7 +229,7 @@ namespace FarmMachinery.Editor
                 }
                 Object.DestroyImmediate(go);
             }
-            Debug.Log($"[FullShowcase] {frame} frames, {views.Length} machines");
+            Debug.Log($"[FullShowcase] {frame} frames, {shots.Length} machines");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
@@ -189,7 +260,12 @@ namespace FarmMachinery.Editor
         private static Texture2D _image;
 
         /// <summary>Batch run: -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.Video (without -quit).</summary>
-        public static void Video()
+        public static void Video() => Record(Film());
+
+        /// <summary>Opening of the store video: the combine picks up its header, then the view from the cab while driving.</summary>
+        public static void Intro() => Record(Opening());
+
+        private static void Record(IEnumerable film)
         {
             _optionsEnabled = EditorSettings.enterPlayModeOptionsEnabled;
             _options = EditorSettings.enterPlayModeOptions;
@@ -198,7 +274,7 @@ namespace FarmMachinery.Editor
             Directory.CreateDirectory(FrameDir);
             EditorSceneManager.OpenScene(FarmMachineryRelease.ScenePath(FarmMachineryFullScenes.HarvestScene));
             _frame = 0;
-            _run = Film();
+            _run = film.GetEnumerator();
             EditorApplication.update += Pump;
             EditorApplication.isPlaying = true;
         }
@@ -283,7 +359,37 @@ namespace FarmMachinery.Editor
             }
         }
 
-        private static IEnumerator Film()
+        private static IEnumerable Opening()
+        {
+            for (var i = 0; i < 15; i++) yield return null;
+            Object.FindFirstObjectByType<FarmHarvestDemo>().enabled = false;
+            var combine = Object.FindObjectsByType<FarmHarvester>(FindObjectsSortMode.None).First(h => h.name.Contains("Combine"));
+
+            void Tick(float throttle)
+            {
+                Physics.SyncTransforms();
+                combine.Tick(new FarmDriveInput { Throttle = throttle, Brake = Mathf.Approximately(throttle, 0f) }, true, Step);
+            }
+
+            combine.ToggleHeader();
+            foreach (var x in Shot(3f, (s, t) => { Tick(0f); Orbit(combine.transform, 30f, 52f, t, 17f, 6f, 1.5f); })) yield return x;
+            combine.ToggleLift();
+            combine.ToggleWork();
+            for (var i = 0; i < 45; i++) { Tick(0f); yield return null; }
+            var seat = Child(combine, "Seat");
+            foreach (var x in Shot(5f, (s, t) =>
+                     {
+                         Tick(0.5f);
+                         var camera = Camera.main;
+                         camera.transform.position = seat.position + combine.transform.TransformDirection(new Vector3(0f, 0.85f, -0.12f));
+                         var side = Mathf.Lerp(-0.9f, 0.9f, Mathf.SmoothStep(0f, 1f, t));          // the driver looks across the header
+                         camera.transform.LookAt(combine.transform.TransformPoint(new Vector3(side, 0.6f, 8.5f)));
+                         camera.fieldOfView = 68f;
+                         camera.nearClipPlane = 0.05f;
+                     })) yield return x;
+        }
+
+        private static IEnumerable Film()
         {
             for (var i = 0; i < 15; i++) yield return null;
             Object.FindFirstObjectByType<FarmHarvestDemo>().enabled = false;

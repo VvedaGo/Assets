@@ -28,6 +28,46 @@ namespace FarmMachinery.Editor
         private static bool _optionsEnabled;
         private static EnterPlayModeOptions _options;
 
+        /// <summary>
+        /// Listing numbers of the base prefabs (STORE-22): triangles of the LODGroup renderers counting only parts that are
+        /// switched on along the whole parent chain; the loads of the empty trailers are listed apart. Batch: -executeMethod
+        /// FarmMachinery.Editor.FarmMachineryFullQA.Numbers -quit. Writes .work/FullNumbers.txt.
+        /// </summary>
+        public static void Numbers()
+        {
+            var report = new StringBuilder();
+            var totals = new Dictionary<bool, int[]> { [true] = new int[4], [false] = new int[4] };      // lod0, lod1, loads0, loads1
+            int colliders = 0, boxedPrefabs = 0;
+            foreach (var item in FarmMachineryCatalog.Items)
+            {
+                var root = item.Lite ? FarmMachineryRelease.LiteRoot : FarmMachineryRelease.FullRoot;
+                var path = $"{root}/Art/Prefabs/{item.Category}/{FarmMachineryCatalog.Prefix}{item.Name}.prefab";
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var lods = prefab.GetComponent<LODGroup>().GetLODs();
+                bool On(Transform t)
+                {
+                    for (; t != prefab.transform; t = t.parent)
+                        if (!t.gameObject.activeSelf) return false;
+                    return true;
+                }
+                int Sum(int level, bool on) => lods[level].renderers.Where(r => r != null && On(r.transform) == on)
+                    .Select(r => r.GetComponent<MeshFilter>().sharedMesh)
+                    .Sum(m => Enumerable.Range(0, m.subMeshCount).Sum(i => (int)m.GetIndexCount(i)) / 3);
+                var row = new[] { Sum(0, true), Sum(1, true), Sum(0, false), Sum(1, false) };
+                for (var i = 0; i < 4; i++) totals[item.Lite][i] += row[i];
+                var boxes = prefab.GetComponentsInChildren<BoxCollider>(true).Length;
+                colliders += boxes;
+                if (boxes > 0) boxedPrefabs++;
+                report.AppendLine($"{item.Id} {item.Name}: LOD0 {row[0]} LOD1 {row[1]}" + (row[2] > 0 ? $" (load off: {row[2]} / {row[3]})" : "") + $" boxes {boxes}");
+            }
+            foreach (var lite in new[] { true, false })
+                report.AppendLine($"{(lite ? "Lite" : "Full")}: LOD0 {totals[lite][0]} LOD1 {totals[lite][1]}; loads off {totals[lite][2]} / {totals[lite][3]}");
+            report.AppendLine($"all {FarmMachineryCatalog.Items.Count()}: LOD0 {totals[true][0] + totals[false][0]} LOD1 {totals[true][1] + totals[false][1]}; " +
+                              $"BoxCollider {colliders} on {boxedPrefabs} base prefabs");
+            File.WriteAllText(".work/FullNumbers.txt", report.ToString());
+            Debug.Log(report.ToString());
+        }
+
         public static void Run()
         {
             _optionsEnabled = EditorSettings.enterPlayModeOptionsEnabled;

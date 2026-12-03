@@ -1,7 +1,8 @@
 # Final Full store images from the Unity renders in Full/Media/rework (STORE-12..14). Run: python build_media_full.py
-# Only resizing, grid layout and, on Card and Cover, the product name over a darkened lower band. No other text.
+# Only resizing, grid layout, the product name over a darkened lower band on Card and Cover, the column labels LOD0 / LOD1
+# on 09 and, on the icon, +6 % brightness and the series corner badge 3D (STORE-26: owner decision 2026-12-03).
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 
 HERE = Path(__file__).resolve().parent
 FULL = HERE.parent.parent / 'Full'
@@ -53,6 +54,27 @@ def save(im, name):
     print(name, im.size)
 
 
+def badged(im):
+    """the icon with the corner badge of the series: the machine moves down and right to leave room for the red triangle"""
+    corner = im.getpixel((4, 4))
+    box = ImageChops.difference(im, Image.new('RGB', im.size, corner)).convert('L').point(lambda v: 255 if v > 10 else 0).getbbox()
+    side = int(max(box[2] - box[0], box[3] - box[1]) * 1.18)
+    canvas = Image.new('RGB', (side, side), corner)
+    canvas.paste(im, (int(side * 0.545) - (box[0] + box[2]) // 2, int(side * 0.560) - (box[1] + box[3]) // 2))
+    canvas = canvas.resize((1024, 1024), Image.LANCZOS)
+    d = ImageDraw.Draw(canvas)
+    d.polygon(((0, 0), (310, 0), (0, 310)), fill=(200, 71, 59))
+    d.text((104, 88), '3D', font=font(112, 'Black'), anchor='mm', fill=(255, 255, 255))
+    return canvas
+
+
+def lod_labels(im):
+    d = ImageDraw.Draw(im)
+    for x, label in ((470, 'LOD0'), (1240, 'LOD1')):
+        d.text((x, 1530), label, font=font(56, 'SemiBold'), anchor='mm', fill=(24, 28, 34))
+    return im
+
+
 def grid(size, cells):
     canvas = Image.new('RGB', size, BG)
     for path, box in cells:
@@ -63,7 +85,8 @@ def grid(size, cells):
 def main():
     for old in OUT.glob('*'):
         old.unlink()
-    icon = load(RAW / 'Icon_Full_Icon.png', (1024, 1024))
+    icon = ImageEnhance.Brightness(load(RAW / 'Icon_Full_Icon.png', (1024, 1024))).enhance(1.06)
+    icon = badged(icon)
     save(icon, '01_Icon_1024.png'); save(icon.resize((160, 160), Image.LANCZOS), '01_Icon.png')
     card = titled(load(RAW / 'Card_Full_Card.png', (1260, 840)))
     save(card, '02_Card_1260x840.png'); save(card.resize((420, 280), Image.LANCZOS), '02_Card.png')
@@ -75,7 +98,7 @@ def main():
     save(grid((2400, 1600), [(DET / f'{n}.png', ((i % 2) * (1200 + g // 2), (i // 2) * (800 + g // 2), 1200 - g // 2, 800 - g // 2))
                              for i, n in enumerate(('cab', 'header', 'baler', 'forage'))]), '07_Closeups.png')
     save(load(RAW / 'Catalog_08_ColourVariants_Sheet.png', (2400, 1600)), '08_VariantsAndModules.png')
-    save(load(RAW / 'Catalog_09_Technical_Sheet.png', (2400, 1600)), '09_Technical.png')
+    save(lod_labels(load(RAW / 'Catalog_09_Technical_Sheet.png', (2400, 1600))), '09_Technical.png')
     save(load(DET / 'beauty.png', (2400, 1600)), '10_Demo.png')
     save(load(RAW / 'Catalog_11_Harvest_Sheet.png', (2400, 1600)), '11_CategoryDetails.png')
     cmp = lambda n: RAW / f'Catalog_12_Compositions_CMP_0{n}.png'

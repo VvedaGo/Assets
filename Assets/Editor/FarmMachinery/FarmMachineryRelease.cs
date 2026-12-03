@@ -392,6 +392,24 @@ namespace FarmMachinery.Editor
             return $"{path}: {new FileInfo(path).Length} bytes, {files} files, {entries.Count - files} folders";
         }
 
+        /// <summary>Exports only the Full package (shared folder, Lite and Full; no dependency collection) and its file list.</summary>
+        [MenuItem("Tools/Farm Machinery/Release/Export Full Package")]
+        public static string ExportFull()
+        {
+            if (IsStaged) return "staged: run unstaged";
+            AssetDatabase.SaveAssets();
+            Directory.CreateDirectory(ExportDir);
+            var entries = PackageEntries(LiteRoot, FullRoot);
+            var path = $"{ExportDir}/FarmMachinery_{Version}.unitypackage";
+            AssetDatabase.ExportPackage(entries.ToArray(), path, ExportPackageOptions.Default);
+            File.WriteAllLines($"{ExportDir}/FarmMachinery_{Version}_files.txt",
+                entries.Select(f => $"{AssetDatabase.AssetPathToGUID(f)}  {f}{(AssetDatabase.IsValidFolder(f) ? "/" : "")}"));
+            var files = entries.Count(e => !AssetDatabase.IsValidFolder(e));
+            var log = $"{path}: {new FileInfo(path).Length} bytes, {files} files, {entries.Count - files} folders";
+            Debug.Log("[FarmMachinery] " + log);
+            return log;
+        }
+
         [MenuItem("Tools/Farm Machinery/Release/Export Packages")]
         public static string Export()
         {
@@ -524,6 +542,9 @@ namespace FarmMachinery.Editor
 
         [MenuItem("Tools/Farm Machinery/Release/Validate")]
         public static string Validate() => Validate(PackRoot, "3D") + Validate(LiteRoot, "3D");
+
+        /// <summary>Validator over the whole Full package; batch: -executeMethod FarmMachinery.Editor.FarmMachineryRelease.ValidateFull -quit.</summary>
+        public static void ValidateFull() => File.WriteAllText($"{ExportDir}/qa/validator_full.txt", Validate(PackRoot, "3D"));
 
         public static string Validate(string folder, string category)
         {

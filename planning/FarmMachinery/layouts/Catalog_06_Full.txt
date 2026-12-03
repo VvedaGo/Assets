@@ -8,13 +8,14 @@ bg 233 233 236
 ground 233 233 236
 
 #! catgroup main
-#! catrows 35 1.0 4.0
-#! catrow EQP-02 EQP-01 HRV-01 HRV-01_Green HRV-01_Blue HRV-03 HRV-03_Green HRV-03_Blue
-#! catrow TRL-06 TRL-06_Loaded TRL-04 TRL-05 TRL-05_Full TRL-01 TRL-01_Grain TRL-02 TRL-02_Cargo TRL-03
-#! catrow TRC-02 TRC-02_Green TRC-02_Blue TRC-01 TRC-01_Green TRC-01_Blue HRV-02 HRV-02_Open
-#! catrow IMP-03 IMP-03_Work IMP-07 IMP-07_Work IMP-05 IMP-05_Work IMP-02 IMP-06
-#! catrow ATT-03 ATT-04 ATT-05 IMP-01 IMP-04 IMP-04_Work ATT-01 ATT-02 PRP-01
+#! catrows 35 1.0 5.0
+#! catrow EQP-02 EQP-01 HRV-01 HRV-01_Green HRV-01_Blue
+#! catrow HRV-03 HRV-03_Green HRV-03_Blue TRC-02 TRC-02_Green TRC-02_Blue
+#! catrow TRL-06 TRL-06_Loaded TRL-04 TRL-05 TRL-05_Full TRL-01 TRL-01_Grain
+#! catrow TRL-02 TRL-02_Cargo TRL-03 TRC-01 TRC-01_Green TRC-01_Blue HRV-02 HRV-02_Open
+#! catrow IMP-03 IMP-03_Work IMP-07 IMP-07_Work IMP-05 IMP-05_Work IMP-02
+#! catrow ATT-03 ATT-04 ATT-05 IMP-06 IMP-01 IMP-04 IMP-04_Work ATT-01 ATT-02 PRP-01
 
 # ---------- shots (placeholder camera lines; FarmMachineryCatalogShots fits them) ----------
 shot Sheet 0 10 -20 0 0 0 20 2400 1600
-#! fit Sheet main 0 auto 0.05 0
+#! fit Sheet main 0 36 0.03 0
