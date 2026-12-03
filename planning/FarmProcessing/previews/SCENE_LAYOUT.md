@@ -1,5 +1,7 @@
 # Превью Farm Processing & Workshops
 
+> **Исторический документ.** Актуально: [AssetStore/FarmProcessing/PACKAGE_METADATA.md](../../../AssetStore/FarmProcessing/PACKAGE_METADATA.md).
+
 Концепт композиции для страницы ассета. Изображение создано встроенным image_gen; это художественный ориентир для последующей сборки 3D-сцены. Точную комплектность и размеры проверять по каталогу при сборке.
 
 ![Превью мастерской](FarmProcessing_Hero_v1.png)

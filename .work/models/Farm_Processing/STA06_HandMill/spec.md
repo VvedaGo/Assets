@@ -62,3 +62,7 @@ Checks: 0 non-manifold / loose / degenerate per part; X-mirror exact on Base (ou
 legs on z=0; upper stone bottom = lower stone top (0.405), lower stone bottom = ring top (0.2754); crank flange sunk 3 mm into the
 stone top, inside the flat top face; chute clears the ring top by 6 mm; collar embedded 1 mm into the hole wall (grain path open).
 FBX re-import: 4 nodes, hierarchy root -> Base, UpperStone -> Crank, 1536 tris, dims 0.933 x 0.796 x 0.9, texture found in .fbm.
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1104 tris (72 % of LOD0 1536; the old
+Decimate LOD1 had 768). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-06.

@@ -9,7 +9,7 @@ from bpy_extras.object_utils import world_to_camera_view
 # ---------------- CONFIG ----------------
 SCENE_NAME = 'FMS_Workshop_STA_01_Build'   # build scene (only this asset; the user's scene/Cube untouched)
 COLLECTION = 'FMS_Workshop_STA_01'
-OUT = globals().get('OUT', r"C:\Users\Sergv\orca\workspaces\VFX\master-2\art\Farm_Processing\Previews\FMS_Workshop_STA_01_Preview.png")
+OUT = (globals().get('OUT') or str(__import__('pathlib').Path(__file__).resolve().parents[4]) + r'\art\Farm_Processing\Previews\FMS_Workshop_STA_01_Preview.png')
 FILL_H = 0.88                       # never taller than 88% of the frame height
 FILL_W = 0.70                       # wide model: fit by WIDTH (~68-70%)
 PCT = globals().get('PCT', 100)     # resolution percentage (check renders at 50)

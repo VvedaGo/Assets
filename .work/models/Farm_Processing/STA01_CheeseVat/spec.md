@@ -64,3 +64,7 @@ lid touches the body (ray-slid until contact, 1.5 mm overlap) with its bottom ed
 FBX re-import: root empty + 3 meshes, 2388 tris, dims 1.413 x 1.026 x 1.110, texture found in FMS_Workshop_STA_01.fbm (256x256).
 Pivots: Body (0,0,0); Lid (-0.671,-0.124,0) = its bottom contact edge; Paddle (0.315,0.2,0.935) = middle of the paddle axis.
 Lid and paddle meshes are baked in their leaning pose (object rotation identity), so "lid on the pot" needs a rotation in Unity.
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1902 tris (80 % of LOD0 2388; the old
+Decimate LOD1 had 1194). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-01.

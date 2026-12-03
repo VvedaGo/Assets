@@ -1,12 +1,19 @@
 # Farm Processing demo courtyard (reference: planning/FarmProcessing/previews/FarmProcessing_Hero_v1.png + SCENE_LAYOUT.md)
 # Layout space, metres: x to the camera's right, z away from the camera (back), y up. rot 0 = faces the camera,
 # rot 90 = faces screen-left, rot -90 = faces screen-right. Floor tiles are 0.15 thick: everything on the floor stands at y 0.15.
-#   <ID> x z [rot] [y]          one prefab (ID like STA-05)
+#   <ID> x z [rot] [y]          one prefab (ID like STA-05; STA-06@Animated = variant with a looping mechanism)
 #   row <ID> x0 z0 x1 z1 n [rot] [y]
 #   floor <W|S|P> x0 z0 x1 z1   2x2 tiles (MOD-01 wood / MOD-02 stone / MOD-02 Plain calm stone), tile centres stepped by 2
 #   shot <name> px py pz lx ly lz fov
 # Surface tops (y): FUR-01 1.05 | FUR-02 0.995 | FUR-09 1.05 | FUR-07 0.655 | FUR-06 0.92 | FUR-12 0.33 | FUR-08 shelf 0.818
 #   FUR-05 boards 0.41/0.89/1.37 | FUR-03 shelves 0.334/0.774/1.214/1.654 | FUR-11 rails 0.605 | MOD-12 top = its y + 0.38
+# TOL-17 honey frame stands on the front lower rail of FUR-11 (0.115 m in front of the rack centre, clear of the top bar)
+# Hanging items (pivot below them): FUR-10 rail (Ø40) 1.3515..1.3885 -> PRD-16/17 y 1.001, TOL-15 y 1.219; loops cross the
+#   rail, so an item keeps the rot of its FUR-10;
+#   FUR-04 at y 1.95: peg tops 2.149 at x = FUR-04 x -/+ 0.065, 0.195, 0.325 -> PRD-09 y 1.755
+
+# lower warm key than the PackTools default (2.6): cream plaster and dairy products keep their form
+light key 255 214 158 2.25
 
 # ---------- floor: 10 x 8 m (x -5..5, z 0..8): stone work area in the centre, wood under the side and back zones ----------
 floor P -2 1 2 5
@@ -33,8 +40,9 @@ MOD-11 4.91 7.91 0
 # canopies over the two back corners
 MOD-06 -3.1 5.95 0
 MOD-06 3.1 5.95 0
-MOD-07 -4.0 5.95 0 2.35
-MOD-07 4.0 5.95 0 2.35
+# the beams sit 3 mm in front of the posts they overlap (coplanar faces would flicker)
+MOD-07 -4.0 5.947 0 2.35
+MOD-07 4.0 5.947 0 2.35
 MOD-08 -4.0 6.85 0 2.55
 MOD-08 4.0 6.85 0 2.55
 MOD-12 0 7.82 0 0.85
@@ -43,68 +51,68 @@ PRD-15 0.35 7.62 0 1.23
 MOD-10 2.85 3.9 90
 
 # ---------- front centre: juice (hero) ----------
-STA-05 1.0 1.6 0
-STA-04 -0.4 3.3 15
+STA-05@Animated 1.0 1.6 0
+STA-04@Animated -0.4 3.3 15
 FUR-12 -1.5 2.6 10
 PRD-05 -1.5 2.6 10 0.33
 FUR-02 -0.3 0.8 0
-PRD-06 -0.85 0.8 0 0.995
+PRD-06 -0.70 0.8 0 0.995
 TOL-07 -0.4 0.8 0 0.995
-row PRD-15 -0.05 0.8 0.3 0.8 3 0 0.995
+row PRD-15 -0.11 0.8 0.21 0.8 3 0 0.995
 FUR-08 -1.5 0.35 25
-row PRD-15 -1.65 0.27 -1.35 0.41 3 0 0.818
+row PRD-15 -1.663 0.426 -1.373 0.291 3 0 0.818
 
 # ---------- left: dairy ----------
-STA-01 -3.6 2.6 25
+STA-01@Animated -3.6 2.6 25
 FUR-01 -3.0 0.9 0
 TOL-04 -3.5 0.95 0 1.05
 PRD-04 -3.05 1.05 0 1.05
 PRD-01 -2.65 1.05 0 1.05
 PRD-02 -2.35 0.75 -20 1.05
 PRD-03 -3.05 0.65 0 1.05
-STA-02 -2.5 3.6 0
-STA-03 -1.4 3.9 0
+STA-02@Animated -2.5 3.6 0
+STA-03@Animated -1.4 3.9 0
 FUR-06 -4.45 4.6 -90
-TOL-12 -4.45 4.9 0 0.92
-TOL-06 -4.5 4.25 -90 0.92
+TOL-12 -4.35 4.93 0 0.92
+TOL-06 -4.402 4.5 -90 0.655
 FUR-03 -3.95 7.5 0
-row PRD-02 -4.35 7.5 -3.55 7.5 2 180 0.774
-row PRD-02 -4.35 7.5 -3.55 7.5 2 180 1.214
+row PRD-02 -4.33 7.5 -3.57 7.5 2 180 0.774
+row PRD-02 -4.33 7.5 -3.57 7.5 2 180 1.214
 row PRD-01 -4.35 7.5 -3.55 7.5 2 0 0.334
 
 # ---------- back left: grain and bakery ----------
-STA-06 -2.5 6.3 20
+STA-06@Animated -2.5 6.3 20
 FUR-05 -1.75 7.6 0
 row PRD-07 -2.05 7.6 -1.45 7.6 3 0 0.89
 row PRD-07 -2.05 7.6 -1.45 7.6 3 0 1.37
 row PRD-07 -2.05 7.6 -1.45 7.6 2 0 0.41
 PRD-10 -1.6 6.3 0
-TOL-09 -1.1 6.0 30
+TOL-09 -1.22 6.0 30
 FUR-09 -0.3 5.7 0
 TOL-08 -0.75 5.65 0 1.05
 PRD-11 -0.25 5.8 0 1.05
-PRD-13 0.25 5.75 0 1.05
+PRD-13 0.25 5.75 0 1.062
 TOL-14 -0.5 5.4 90 1.05
-STA-09 1.5 7.05 0
+STA-09@Animated 1.5 7.05 0
 TOL-16 0.75 6.0 60
 
 # ---------- back right: jam and drying ----------
-STA-08 2.95 7.35 0
+STA-08@Animated 2.95 7.35 0
 FUR-04 3.0 7.82 0 1.95
-PRD-09 2.675 7.62 0 1.725
-PRD-09 3.0 7.62 0 1.725
-PRD-09 3.325 7.62 0 1.725
-STA-07 -3.3 5.0 20
+PRD-09 2.675 7.62 0 1.755
+PRD-09 3.065 7.62 0 1.755
+PRD-09 3.325 7.62 0 1.755
+STA-07@Animated -3.3 5.0 20
 
 # ---------- right: seed oil, smoke, honey ----------
-STA-11 4.15 6.5 -25
+STA-11@Animated 4.15 6.5 8
 FUR-10 4.45 3.3 -90
-PRD-16 4.45 3.0 -90 1.22
-PRD-17 4.45 3.6 -90 1.22
-STA-10 1.9 5.0 -15
-STA-12 3.95 5.0 -35
+PRD-16 4.45 3.0 -90 1.001
+PRD-17 4.45 3.6 -90 1.001
+STA-10@Animated 1.95 5.0 -30
+STA-12@Animated 3.6 4.7 -35
 FUR-11 3.5 2.35 -20
-TOL-17 3.5 2.35 -20 0.605
+TOL-17 3.539 2.242 -20 0.605
 FUR-01 3.7 0.85 0
 PRD-18 3.25 0.9 0 1.05
 TOL-18 3.75 0.95 0 1.05
@@ -118,3 +126,15 @@ shot Alt 5.6 13.4 -3.8 0.1 0.3 3.8 37
 # store media framings of the same courtyard (no text; title space is left to the page layout)
 shot Cover 0.15 8.2 -6.3 0.15 0.2 3.7 38 1950 1300
 shot Social 0.1 7.2 -5.4 0.1 0.6 3.8 40 1200 630
+
+# ---------- Play mode: one MainCamera that tours the moving stations (the shot cameras above stay disabled) ----------
+#    play hold move  px py pz  lx ly lz  fov
+play 5    1.6    0.15 7.6 -5.6    0.15 0.5 3.6     37     # overview (same framing as Hero)
+play 7    1.6    2.15 2.35 -0.75   0.95 0.82 1.6    36     # basket juice press close-up
+play 4    1.6   -2.7 2.7 0.5     -0.4 0.9 3.2      36     # fruit crusher
+play 8    1.6   -1.75 2.25 1.35  -2.45 0.72 3.6    34     # lever cheese press close-up
+play 4    1.6   -0.8 3.1 -0.3    -2.4 0.75 3.3     35     # dairy: cheese vat, butter churn
+play 4    1.6   -2.55 5.75 3.65  -2.9 0.85 5.6     31     # jam kettle, hand mill (from above: the canopy post stays behind them)
+play 6    1.6    0.35 2.35 3.0    1.9 0.75 5.0     36     # auger oil press close-up
+play 4.5  1.6    0.9 3.4 2.3      2.2 1.0 7.1      40     # bread oven door, drying rack trays
+play 6    1.6    4.2 3.5 1.9      3.8 0.85 5.6     39     # smoker racks, honey extractor

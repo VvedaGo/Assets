@@ -71,3 +71,6 @@ Source build_honey_extractor.py is headless/idempotent; render_preview.py follow
 Four compare rounds; temporary check images retained at %TEMP%/FarmProcessing_check/STA-12 because automatic approval review rejected Remove-Item cleanup. Unity import unverified.
 Elapsed work approximately20 minutes.
 
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1280 tris (61 % of LOD0 2104; the old
+Decimate LOD1 had 1052). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-12.

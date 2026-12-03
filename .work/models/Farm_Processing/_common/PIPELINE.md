@@ -41,3 +41,13 @@ Economy mode for props ≤ ~2000 tris (max 3 compare rounds), up to 5 for statio
 
 ## Report (≤ 12 lines)
 Files, tris total + per part vs budget, size, pivots, material, rounds + remaining diffs, verdict, unverified items (Unity import), time spent.
+
+## Station LOD1 (all 12, state of 2026-12-03 after the independent QA) - `Tools/blender/make_lod1.py` is NOT used any more
+- **Do not run `Tools/blender/make_lod1.py` on any station**: Decimate broke hoops, bricks, perforations and colour bands.
+- STA-02 / 05 / 10 / 11: authored LOD1 inside their build scripts (`STA0x_*/build_*.py`), exported with LOD0 in one run.
+- STA-01 / 03 / 04 / 06 / 07 / 08 / 09 / 12: `_common/build_lod1_clean.py` (rules in `_common/lod1_clean.py`: chamfers removed,
+  colour borders and large faces untouched). LOD0 is read from `art/Blend` and compared with the FBX in Assets before publishing.
+- Check: `_common/qa_verify.py` (all 12; fails if a LOD1 differs from `STA0x_*/lod_manifest.json`). Before/after sheets:
+  `_common/qa_fix_render.py`.
+- Single items fixed after QA (MOD-09, TOL-15, FUR-10 in `TOL_Tools/build_tools.py -- <ID> export`; PRD-16/17 in their folders)
+  export through `_common/safe_publish.py`: atomic swap, and the atlas PNG must be reproduced byte for byte (shared atlases).

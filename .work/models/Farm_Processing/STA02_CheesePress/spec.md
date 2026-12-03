@@ -1,55 +1,52 @@
-# STA-02 Screw cheese press - FMS_Workshop_STA_02
+# STA-02 Lever cheese press (dead weight) - FMS_Workshop_STA_02
 
-Reference: planning/FarmProcessing/references/STA-02.png (three-quarter front, camera on the -X side, ~16-20 deg yaw, ~15 deg elevation).
-Pack standard: FARM_PROCESSING_PACK.md s.5 (chunky, flat shading, no text) and s.6 (1 unit = 1 m, Y up, root identity).
+Redesign 2026-12-03 after the Asset Store rejection: the screw-and-barrel press looked like STA-05 / STA-10. The new model is a
+classic lever press and deliberately no longer follows `planning/FarmProcessing/references/STA-02.png` (screw press).
+Catalogue name/description ("tabletop wooden screw cheese press", moving part "screw") is outdated.
 
-## Feature list (from the reference)
-- Bench: thick rectangular top with chamfered edges/corners; 4 splayed square legs (wider at the foot); low stretchers front/back/sides.
-- Red square caps on the front/back faces of the top above each leg.
-- Two vertical square posts from the table ends, chamfered pyramid tops, metal hex bolt on front and back at beam height.
-- Diagonal braces (XZ plane, outside the posts) from the table edge to the post.
-- Crossbeam between posts; metal nut block (chamfered octagonal block) in the middle.
-- Metal spindle with readable slanted thread (stack of tilted 8-gon rings, crest/root), through the nut.
-- T-handle: dark wood bar (thicker towards the ends), red octagonal knobs, red octagonal hub, metal hex cap on top.
-- Round metal pressing plate (16 sides, chamfered) with a hex collar, sitting inside the mould top.
-- Cream stave mould (14 staves, V-groove seams), two metal hoops with 7 hex rivets each.
-
-## Material class
-Flat palette: own atlas T_FarmProcessing_STA02_BaseColor.png (256 px, 4x4 solid cells of 64 px, UVs at cell centres => padding),
-one material M_FarmProcessing_STA02. No noise/grain (the reference wood is plain colour).
+## Feature list
+- Low bench, four splayed chamfered legs, stretchers, plank shelf with a spare red-wax cheese wheel and a spare iron weight.
+- Fulcrum: two tall cheek posts with outer braces, spacer block and a through pin with hex heads.
+- Long lever over the bench with iron bands, three weight notches, red end grip; hanging stone weight (yoke, hook, eye, iron band).
+- Perforated tin mould (14 sides, 21 blind perforations with the cheese colour inside, rolled rims) on a level wooden pedestal.
+- Cheese head standing above the mould; follower disc with batten, stem and a half-round saddle bearing on the lever underside.
+- Sloped wooden drain tray narrowing into a spout; whey film and drip; staved pail with two hoops under the spout.
 
 ## NOT modelled
-Cheese / curd inside the mould, whey tray or spout, cloth, floor/base platform, text, screws/nails beyond the listed bolts and rivets,
-wood grain, mould floor (hidden), LOD1 (pack s.6 asks LOD0+LOD1 for stations - not in this task, next step), collider.
+Cheese cloth, rope, text, nails, collider; the mould is not hollow-perforated (recesses 12 mm deep with a cheese-coloured bottom).
 
-## Anchors followed
-- Scale (art/MarketFarm/Scale_Preview.png, .work/models/Scale/build_scale.py): metal + wood mechanism, component contact-gap check, mirror check.
-- Cart (art/MarketFarm/Cart_Preview.png): chunky chamfered wood members, rails run into posts.
-- Atlas/palette and material helpers after Farm_Nature/_common/nature_common.py (cells at UV centres, Closest filtering).
+## Size
+1.029 x 0.727 x 1.180 m (X x depth x height). Previous model 0.90 x 0.62 x 1.20 (+14 % X, +17 % depth; bbox area +34 % because
+the weight overhangs the bench). Catalogue 0.8 x 0.7 x 1.2.
 
-## Dimensions / deviations
-Catalog X/Z/Y 0.8/0.7/1.2 (W/D/H). Reference proportions (post spacing vs height, table overhang, brace reach, splayed legs)
-give a wider footprint: built X 0.88 x Y ~0.66 x Z 1.20. Deviation documented: width +0.08 m to follow the reference.
+## Parts / pivots (Blender coords, all direct children of the identity root)
+_Frame (0,0,0) | _Mould (-0.07,0,0.545) | _Cheese (-0.07,0,0.5595) | _Plate (-0.07,0,0.862) | _Lever (-0.35,0,1.06) |
+_Weight (0.46,0,1.06) | _Whey (-0.07,-0.315,0.464) | _Pail (-0.07,-0.368,0). Removed: _Screw.
 
-## Hierarchy / pivots
-FMS_Workshop_STA_02 (empty, origin = ground centre, identity) -> _Frame (pivot 0,0,0), _Screw (pivot on spindle axis at nut centre),
-_Plate (pivot at plate centre), _Mould (pivot at mould base centre on the table top). Front = -Y.
-
-## Compare rounds (preview camera = reference angle, VIEW_DIR (-0.36, -1, 0.30))
-1. All members too thin (posts, legs, beam, nut, handle); mould/plate too small and low; thread read as horizontal stripes.
-   -> posts 0.11, beam 0.08, nut 0.17x0.13, knobs r0.05, mould apothem 0.235, TILT 0.016, root/crest 0.026/0.036.
-2. Table too high (ref top ~0.37 m, short splayed legs); too little spindle between collar and nut; legs not splayed enough.
-   -> table top 0.38, mould 0.38-0.67, plate 0.64-0.695, legs foot (0.39, 0.25) / top (0.34, 0.20).
-3. Braces thin, hidden behind posts; legs slightly thin. -> brace board wider/deeper, legs 0.095/0.12, alternating stave tones.
-4. 128 px thumbnail readable (frame / cream mould / grey screw / red accents). Brace still a bit less bold than ref -> brace depth 0.09, top +0.32.
-5. Final full-size preview vs ref: remaining nitpicks only - wood less orange than ref (pack palette #B5835A kept on purpose),
-   ref braces a little more prominent, ref plate slightly darker grey. Preview width share ~0.42 (tall model, height capped at 92%).
+## Motion (checked -7..+20 deg, 9 poses, no unintended intersections)
+Lever angle th (weight end up = +) about the pin, axis Y. Plate dz = 0.28*tan(th) - 0.068*(1/cos(th) - 1).
+Weight: pin follows the lever end (0.81 m arm), stays upright. Cheese scaleZ = min(1, (0.3025 + dz)/0.3025).
 
 ## Result
-Tris: Frame 788, Screw 572, Plate 156, Mould 784 = 2300 (budget 1600-3000). Size X 0.903 x Y 0.621 x Z 1.200 m.
-Checks: 0 non-manifold / loose / degenerate, X-mirror exact except the screw thread (chiral, 0.014 m), component gaps 0,
-legs on z=0, mould base = table top 0.38, plate R 0.200 < mould inner apothem 0.205 (plate bottom 0.64 < rim 0.67),
-thread 0.73-1.11 spans nut 0.845-1.0, spindle end inside collar, hoop-to-post clearance 4.7 mm.
-FBX re-import: 5 nodes, 2300 tris, dims identical, texture found in FMS_Workshop_STA_02.fbm (256x256).
-Movement: screw rotates about its local Z (Unity Y) and moves down with the plate; max travel down ~0.09 m (hub bottom 1.095
-reaches nut top 1.0), plate stays inside the mould over that range. Limits to go into the pack README.
+Tris LOD0 2904 (budget 1600-3000) / LOD1 1612. LOD0: 0 non-manifold / loose / degenerate, 0 coplanar overlaps, all components
+connected to the ground. Re-import PASS.
+
+## LOD1 (authored in the build script)
+Section "authored LOD1" of `build_cheese_press.py`: one simplified mesh per part, same pivot, built from the same dimensions - chamfers,
+rivets and inner steps removed, colour borders kept on polygon edges. Tris 1612 (56 % of 2904): Frame 484, Mould 416, Cheese 80, Plate 108, Lever 120, Weight 192, Whey 56, Pail 156.
+Checked like LOD0 (topology, coplanar faces, connectivity, the same motion poses). `lod_manifest.json` records the counts.
+**Do not run `Tools/blender/make_lod1.py` on this asset** - it would overwrite the authored LOD1 with plain decimation.
+
+## Pipeline (headless, idempotent; paths are derived from the script location)
+1. `blender --background --factory-startup --python <this folder>/build_cheese_press.py` - LOD0 + LOD1 build, checks, motion checks, then FBX,
+   `.fbm` texture, library `.blend` (LOD1 hidden) and preview, written to a staging folder and swapped into `art/` atomically.
+   Any failed check aborts before export. `-- check` renders a draft to %TEMP% only.
+2. `... --python _common/qa_verify.py` - clean-scene re-import check of all three presses
+   (report: `AssetStore/FarmProcessing/QA/Models/reimport_report.txt`).
+3. QA views/sheets: `_common/qa_render.py -- <art> <tmp>/after`, `_common/qa_lod_render.py -- <art> <tmp>/lodcrops`,
+   `python -I _common/qa_sheets.py <tmp> <repo>` (`<tmp>/before` is rendered from the pre-redesign blends, see git history).
+Shared code: `_common/station_kit.py` (shapes, build, connectivity, motion), `_common/station_render.py`, `Tools/blender/pack_common.py`.
+
+## Material class
+Flat palette: own atlas T_FarmProcessing_STA02_BaseColor.png (256 px, 4x4 solid cells, UVs at cell centres), one material M_FarmProcessing_STA02.
+Cells 0-12 = shared pack layout; 13 cheese #F4C95A, 14 rind #DFA93A, 15 stone #A7A39A. No noise textures.

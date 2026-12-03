@@ -1,9 +1,11 @@
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
-ROOT = r'C:\Users\Sergv\orca\workspaces\VFX\master-2'
+ROOT = str(__import__('pathlib').Path(__file__).resolve().parents[4])
 HERE=os.path.join(ROOT,'.work/models/Farm_Processing/PRD17_SmokedHam')
 sys.path.insert(0,os.path.join(ROOT,'.work/models/Farm_Processing/_common'))
+sys.dont_write_bytecode=True
 import processing_common as pc
+import safe_publish
 ART=os.path.join(ROOT,'art/Farm_Processing'); NAME='FMS_Workshop_PRD_17'
 CHECK=os.path.join(os.environ['TEMP'],'FarmProcessing_check/PRD17'); os.makedirs(CHECK,exist_ok=True)
 ARGS=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
@@ -67,18 +69,27 @@ res=pc.comp_checks(P,mirror_skip=[v[0] for v in P.comp]); assert res['nonmanifol
 assert not res['problems'],res
 for name,fs,g in P.comp: print('COMPONENT',name,'tris',sum(len(f.verts)-2 for f in fs))
 height=max(v.co.z for v in bm.verts); pivot=max(bm.verts,key=lambda v:v.co.z).co.copy()
+# The loop above only fixes the ground contact and the pivot. The final loop stands ACROSS the rail it hangs on (YZ plane,
+# FUR-10 runs along X) and is wide enough for the 40 mm rod: inner half-width >= 0.022.
+_old=[c for c in P.comp if c[0]=='hanging_loop'][0]
+bmesh.ops.delete(bm,geom=list({v for f in _old[1] for v in f.verts}),context='VERTS')
+P.comp.remove(_old)
+zb=.270-low
+tube_path(P,'hanging_loop',[Vector((x,y,z-low)) for x,y,z in [(.044,0,.270),(.040,.012,.315),(.0345,.027,.350),(.034,.028,.376),(.034,.017,.392),(.034,0,.3955),(.034,-.017,.392),(.034,-.028,.376),(.0345,-.027,.350),(.040,-.012,.315)]],(1,0,0))
+_lv={v for f in P.comp[-1][1] for v in f.verts};_top=max(v.co.z for v in _lv)
+for v in _lv: v.co.z=zb+(v.co.z-zb)*(pivot.z-zb)/(_top-zb)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+res=pc.comp_checks(P,mirror_skip=[v[0] for v in P.comp]); assert res['nonmanifold']==res['loose']==res['degenerate']==0
+assert not res['problems'],res
 root=bpy.data.objects.new(NAME,None); coll.objects.link(root); root.location=pivot
 for sub in ('Meshes','Textures','Previews','Blend'):os.makedirs(os.path.join(ART,sub),exist_ok=True)
 tex=os.path.join(ART,'Textures/T_FarmProcessing_PRD17_BaseColor.png')
-img=pc.atlas_image('T_FarmProcessing_PRD17_BaseColor',tex,PAL); mat=pc.material('M_FarmProcessing_PRD17',img)
+img=safe_publish.atlas(pc,'T_FarmProcessing_PRD17_BaseColor',tex,PAL,ART,NAME); mat=pc.material('M_FarmProcessing_PRD17',img)
 ob=pc.to_object(P,NAME,coll,mat,pivot,root,mirror_skip=[v[0] for v in P.comp]); ob.location=(0,0,0)
 bpy.context.view_layer.update(); total=pc.report({'Body':ob}); assert 250<=total<=600
 pts=[ob.matrix_world@v.co for v in ob.data.vertices]; assert abs(min(v.z for v in pts))<1e-6
 print('HANG POINT',list(pivot),'MIRROR asymmetric by reference; CONTACTS OK; SNAP n/a')
 # Save library only asset objects; preview utility restores temporary setup.
-if ROUND==3:
-    fbx=os.path.join(ART,'Meshes',NAME+'.fbx'); pc.export(NAME,coll,root,fbx); pc.verify(fbx)
-    pc.save_lib(os.path.join(ART,'Blend',NAME+'.blend'),coll,mat,img)
 
 def render(out,pct,view=None):
     cfg={'OUT':out,'PCT':pct,'VIEW_DIR':view or (-.36,-1,.36)}
@@ -86,7 +97,7 @@ def render(out,pct,view=None):
 render(os.path.join(CHECK,'round'+str(ROUND)+'.png'),40)
 if ROUND==3:
     for nm,view in [('back',(0,1,.3)),('side',(1,0,.2)),('other',(-1,0,.2))]:render(os.path.join(CHECK,nm+'.png'),40,view)
-    render(os.path.join(ART,'Previews',NAME+'_Preview.png'),100)
+    fbx=safe_publish.publish(pc,NAME,coll,root,mat,img,ART,lambda p: render(p,100)); pc.verify(fbx)
 
 
 

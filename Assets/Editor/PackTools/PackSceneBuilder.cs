@@ -21,6 +21,11 @@ namespace PackTools.Editor
     ///   comp &lt;Name&gt; ox oz                  following lines go into a composition root, saved as Art/Prefabs/CMP/&lt;Prefix&gt;&lt;Name&gt;
     ///   shot &lt;name&gt; px py pz lx ly lz fov [w h]   camera relative to the current comp origin
     ///   bg r g b / ground r g b            background of the following shots / colour of the backdrop floor plane
+    ///   play hold move px py pz lx ly lz fov   Play-mode camera (tag MainCamera); the shot cameras are then disabled.
+    ///                                      Two or more lines make a looping camera tour (PackPlayCamera)
+    ///   light key|fill r g b intensity     colour and intensity of a scene light (default: warm key 2.6, cool fill 0.7)
+    ///   ambient k                          multiplies the ambient colours (default 1)
+    /// An ID may name a prefab variant: STA-06@Animated -> Art/Prefabs/Animated/&lt;Prefix&gt;STA_06_Animated.
     /// </summary>
     public static class PackSceneBuilder
     {
@@ -48,8 +53,10 @@ namespace PackTools.Editor
             var parent = root; var origin = Vector3.zero; var bg = Backdrop; var groundColor = Backdrop;
             var comps = new List<Transform>();
             var shots = new List<Shot>();
+            var stops = new List<PackPlayCamera.Stop>();
             var log = new System.Text.StringBuilder();
             var count = 0;
+            var light = new LightSetup();
 
             foreach (var raw in File.ReadAllLines($"{LayoutDir}/{layoutFile}"))
             {
@@ -62,11 +69,23 @@ namespace PackTools.Editor
                         shots.Add(new Shot { Name = t[1], Pos = origin + V(t, 2), Look = origin + V(t, 5), Fov = F(t[8]), Bg = bg,
                                              W = t.Length > 10 ? int.Parse(t[9]) : 1920, H = t.Length > 10 ? int.Parse(t[10]) : 1080 });
                         break;
+                    case "play":    // play hold move px py pz lx ly lz fov : Play-mode camera stop
+                        stops.Add(new PackPlayCamera.Stop { Hold = F(t[1]), Move = F(t[2]), Pos = origin + V(t, 3),
+                                                            Look = origin + V(t, 6), Fov = F(t[9]), Bg = bg });
+                        break;
                     case "ground":  // ground r g b (0-255): colour of the backdrop floor plane
                         groundColor = new Color32((byte)int.Parse(t[1]), (byte)int.Parse(t[2]), (byte)int.Parse(t[3]), 255);
                         break;
                     case "bg":      // bg r g b (0-255): background of the following shots
                         bg = new Color32((byte)int.Parse(t[1]), (byte)int.Parse(t[2]), (byte)int.Parse(t[3]), 255);
+                        break;
+                    case "light":       // light key|fill r g b intensity
+                        var colour = (Color)new Color32((byte)int.Parse(t[2]), (byte)int.Parse(t[3]), (byte)int.Parse(t[4]), 255);
+                        if (t[1] == "key") { light.Key = colour; light.KeyIntensity = F(t[5]); }
+                        else { light.Fill = colour; light.FillIntensity = F(t[5]); }
+                        break;
+                    case "ambient":     // ambient k
+                        light.Ambient = F(t[1]);
                         break;
                     case "comp":    // comp <Name> ox oz : following lines go into a composition root (saved as a prefab)
                         origin = new Vector3(F(t[2]), 0, F(t[3]));
@@ -102,17 +121,25 @@ namespace PackTools.Editor
             }
 
             BuildBackdrop(root, groundColor, sceneName);
-            BuildLights(root);
+            BuildLights(root, light);
             var cams = new List<Camera>();
             foreach (var s in shots) cams.Add(BuildCamera(root, s));
+            if (stops.Count > 0)
+            {
+                foreach (var c in cams) c.enabled = false;          // framing cameras: still renderable, never on screen
+                log.AppendLine(PackPlayCamera.Build(C, root, sceneName, stops));
+            }
 
             if (comps.Count > 0 && savePrefabs)
             {
                 Directory.CreateDirectory($"{PrefabDir}/CMP");
                 foreach (var c in comps)
                 {
-                    c.SetParent(null, true);                            // prefab root: identity rotation/scale, origin = front centre
+                    c.SetParent(null, true);                            // prefab root: identity, origin = front centre
+                    var place = c.position;
+                    c.position = Vector3.zero;
                     PrefabUtility.SaveAsPrefabAssetAndConnect(c.gameObject, $"{PrefabDir}/CMP/{C.Prefix}{c.name}.prefab", InteractionMode.AutomatedAction);
+                    c.position = place;
                     c.SetParent(root, true);
                 }
                 log.AppendLine($"{comps.Count} composition prefabs -> {PrefabDir}/CMP");
@@ -133,13 +160,17 @@ namespace PackTools.Editor
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (prefab == null) { log.AppendLine("! missing prefab " + path); return; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
+            var copies = 0;                                             // unique names keep the fileIDs of re-saved
+            foreach (Transform sibling in root)                          // composition prefabs stable
+                if (sibling != go.transform && (sibling.name == prefab.name || sibling.name.StartsWith(prefab.name + " ("))) copies++;
+            if (copies > 0) go.name = $"{prefab.name} ({copies})";
             go.transform.localPosition = new Vector3(x, y, z);
             go.transform.localRotation = Quaternion.Euler(0, rot + 180, 0);   // rot 0 faces the camera
         }
 
         private static void BuildBackdrop(Transform root, Color color, string sceneName)
         {
-            var mat = LoadOrCreateMaterial("M_Demo_Backdrop_" + sceneName, color, 0.0f);
+            var mat = LoadOrCreateMaterial("M_Demo_Backdrop_" + (C.BackdropNames.TryGetValue(sceneName, out var shared) ? shared : sceneName), color, 0.0f);
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Backdrop_Ground";
             ground.transform.SetParent(root, false);
@@ -149,15 +180,21 @@ namespace PackTools.Editor
             Object.DestroyImmediate(ground.GetComponent<Collider>());
         }
 
-        private static void BuildLights(Transform root)
+        private sealed class LightSetup
+        {
+            public Color Key = new Color(1.0f, 0.84f, 0.62f), Fill = new Color(0.55f, 0.80f, 0.98f);
+            public float KeyIntensity = 2.6f, FillIntensity = 0.7f, Ambient = 1f;
+        }
+
+        private static void BuildLights(Transform root, LightSetup setup)
         {
             // warm golden key from the upper left (layout space), cool fill from the right
             var key = new GameObject("Key_Sun").AddComponent<Light>();
             key.type = LightType.Directional;
             key.transform.SetParent(root, false);
             key.transform.localRotation = Quaternion.LookRotation(new Vector3(0.75f, -1.1f, 0.55f));
-            key.color = new Color(1.0f, 0.84f, 0.62f);
-            key.intensity = 2.6f;
+            key.color = setup.Key;
+            key.intensity = setup.KeyIntensity;
             key.shadows = LightShadows.Soft;
             key.shadowStrength = 0.85f;
 
@@ -165,14 +202,14 @@ namespace PackTools.Editor
             fill.type = LightType.Directional;
             fill.transform.SetParent(root, false);
             fill.transform.localRotation = Quaternion.LookRotation(new Vector3(-0.9f, -0.6f, 0.4f));
-            fill.color = new Color(0.55f, 0.80f, 0.98f);
-            fill.intensity = 0.7f;
+            fill.color = setup.Fill;
+            fill.intensity = setup.FillIntensity;
             fill.shadows = LightShadows.None;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.45f, 0.58f, 0.66f);
-            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.40f, 0.36f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.30f, 0.30f);
+            RenderSettings.ambientSkyColor = new Color(0.45f, 0.58f, 0.66f) * setup.Ambient;
+            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.40f, 0.36f) * setup.Ambient;
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.30f, 0.30f) * setup.Ambient;
             RenderSettings.fog = false;
         }
 
@@ -208,7 +245,7 @@ namespace PackTools.Editor
                 RenderTexture.active = final;
                 var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                File.WriteAllBytes(path, tex.EncodeToPNG());
+                File.WriteAllBytes(path, path.EndsWith(".jpg") ? tex.EncodeToJPG(95) : tex.EncodeToPNG());
                 cam.targetTexture = null; RenderTexture.active = null;
                 Object.DestroyImmediate(rt); Object.DestroyImmediate(final); Object.DestroyImmediate(tex);
             }

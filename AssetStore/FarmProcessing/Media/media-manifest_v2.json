@@ -1,0 +1,545 @@
+{
+  "pack": "Farm Processing",
+  "renderer": "Unity 6000.3.10f1, URP 17.3, Editor camera renders (no post-processing)",
+  "built": "2026-12-03",
+  "head_commit": "eb7f94b plus uncommitted changes (phase B and the QA fix round)",
+  "title_font": "Montserrat (SIL OFL 1.1), Media/tools/fonts",
+  "files": [
+    {
+      "file": "Final_v2/V1_Mechanisms.mp4",
+      "bytes": 46859903,
+      "sha256": "5e47d23ecea162774ea1a19407f5ee35f5c6ee47fd1d58f8d0dce9075288b3b2",
+      "shows": "Video: the mechanisms at work",
+      "sources": [],
+      "processing": "frames rendered in the Unity Editor (FarmProcessingVideo.txt), title 'FARM PROCESSING' on the first 2 s, encoded with ffmpeg libx264 crf 18; no audio"
+    },
+    {
+      "file": "Final_v2/01_Icon_160x160.png",
+      "bytes": 17218,
+      "sha256": "0cc65814d32f6fe4b796fca6733db5ef69575053b894806f23f212595c8394ef",
+      "shows": "Icon: basket juice press",
+      "sources": [
+        {
+          "raw": "raw_v2/K1_Icon.png",
+          "scene": "Demo_Media",
+          "shot": "fit K1_Icon 1024 1024 Icon/FMS_Workshop_STA_05_Animated -28 18 26 0.07 t=1.80 ss=4"
+        }
+      ],
+      "processing": "resize 1024 -> 160; no text",
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "file": "Final_v2/02_Card_420x280.png",
+      "bytes": 138083,
+      "sha256": "962a5d3a2cf85b9a1f0b7618c737f4d9148b3a59df63b5ea1f6c2f2782cb14e6",
+      "shows": "Card: the three presses",
+      "sources": [
+        {
+          "raw": "raw_v2/K2_Card.png",
+          "scene": "Demo_Media",
+          "shot": "cam K2_Card 1260 840 175.00 3.05 -5.35 175.00 0.30 0.60 26.5 t=2.60 ss=3"
+        }
+      ],
+      "processing": "title plate 'FARM PROCESSING' on the lower 25.5 % (plain floor), resize 1260x840 -> 420x280",
+      "size": [
+        420,
+        280
+      ]
+    },
+    {
+      "file": "Final_v2/03_Cover_1950x1300.png",
+      "bytes": 1517831,
+      "sha256": "fcd5d309f83ddc66cbc08cd1260a223cb44bcc96c6f8084bbc49f9eec63d00a6",
+      "shows": "Cover: the workshop",
+      "sources": [
+        {
+          "raw": "raw_v2/K3_Cover.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam K3_Cover 1950 1300 -0.20 5.70 -2.90 0.00 -0.12 3.20 44 t=2.60 STA_09=2.2 STA_11=1.4 front=1.25"
+        }
+      ],
+      "processing": "title plate 'FARM PROCESSING' + tagline 'LOW POLY WORKSHOPS' on the lower 20.5 %; the render was made with the loose props in front of z 1.25 switched off to leave that floor free",
+      "size": [
+        1950,
+        1300
+      ]
+    },
+    {
+      "file": "Final_v2/04_Social_1200x630.png",
+      "bytes": 712038,
+      "sha256": "7805a150e3ac62d933c2c899f7115d76f93745a8a9875b1ab9f5c38f4e60b177",
+      "shows": "Social: the workshop",
+      "sources": [
+        {
+          "raw": "raw_v2/K4_Social.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam K4_Social 1200 630 -0.15 5.10 -2.55 0.05 0.60 3.75 40 t=4.42 STA_09=2.2 STA_11=1.4"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        1200,
+        630
+      ]
+    },
+    {
+      "file": "Final_v2/05_Workshop.png",
+      "bytes": 2892220,
+      "sha256": "1f9a8c1f1e5289f9957470c132ce5a5c31780d4a0c8743e0aec0e45545d15535",
+      "shows": "Assembled workshop, general view",
+      "sources": [
+        {
+          "raw": "raw_v2/S01_Workshop.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam S01_Workshop 2400 1600 -2.30 5.05 -2.35 0.25 0.55 3.95 40 t=4.42 STA_09=2.2 STA_11=1.4"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/06_ThreePresses.png",
+      "bytes": 1964571,
+      "sha256": "186b7637c5cb3e4fc3015d56d3dbba775525cacf9674c478facba0c48f187df3",
+      "shows": "Lever cheese press, basket juice press, auger oil press",
+      "sources": [
+        {
+          "raw": "raw_v2/S02_Presses.png",
+          "scene": "Demo_Media",
+          "shot": "cam S02_Presses 2400 1600 175.00 2.75 -5.00 175.02 0.78 0.60 27 t=2.90"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/07_Detail_JuicePress.png",
+      "bytes": 2198417,
+      "sha256": "36f681b876d11f1741cf4ed4140954efa29d3eb2339f080ad3a589c65b3ea291",
+      "shows": "Basket juice press",
+      "sources": [
+        {
+          "raw": "raw_v2/S03a_JuicePress.png",
+          "scene": "Demo_Media",
+          "shot": "fit S03a_JuicePress 2400 1600 Presses/FMS_Workshop_STA_05_Animated -30 24 28 0.04 t=2.60"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/08_Detail_CheesePress.png",
+      "bytes": 2056031,
+      "sha256": "c345a3e6c94f8235d1686629fca369a1165bdc0916b4e934f28ea5c4feaa9026",
+      "shows": "Lever cheese press with hanging weight",
+      "sources": [
+        {
+          "raw": "raw_v2/S03b_CheesePress.png",
+          "scene": "Demo_Media",
+          "shot": "fit S03b_CheesePress 2400 1600 Presses/FMS_Workshop_STA_02_Animated 28 18 28 0.04 t=6.30"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/09_Detail_OilPress.png",
+      "bytes": 2135133,
+      "sha256": "b01735d97fed30b486f83ff055df8dd6d1152f31d0c9a20602378ecad3721c39",
+      "shows": "Horizontal auger oil press",
+      "sources": [
+        {
+          "raw": "raw_v2/S03c_OilPress.png",
+          "scene": "Demo_Media",
+          "shot": "fit S03c_OilPress 2400 1600 Presses/FMS_Workshop_STA_10_Animated -18 24 28 0.04 t=4.42"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/10_JuiceCorner.png",
+      "bytes": 2384009,
+      "sha256": "c011e55aba499dfaab39da938b7a1ad9d04f60e8742b8f0a1e27f8ae86cb96a5",
+      "shows": "Juice area",
+      "sources": [
+        {
+          "raw": "raw_v2/S04_Juice.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam S04_Juice 2400 1600 3.00 2.95 -1.45 0.10 0.75 2.55 32 t=3.00"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/11_DairyCorner.png",
+      "bytes": 2333344,
+      "sha256": "17738ea61fdc650bfde99da0841edfcd38c1b0ae0515f4358f14e460d0a02c9a",
+      "shows": "Dairy area",
+      "sources": [
+        {
+          "raw": "raw_v2/S05_Dairy.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam S05_Dairy 2400 1600 0.30 3.20 -0.95 -2.45 0.75 3.15 34 t=6.30 STA_01=0.6"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/12_BakeryCorner.png",
+      "bytes": 2320965,
+      "sha256": "25bd77d0e48354b357019837b665fc9074655556d51035c0500917b073ca39a3",
+      "shows": "Bakery and milling area",
+      "sources": [
+        {
+          "raw": "raw_v2/S06_Bakery.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam S06_Bakery 2400 1600 0.70 4.05 1.95 -0.45 0.70 6.75 40 t=2.20"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/13_SmokeAndOil.png",
+      "bytes": 2582107,
+      "sha256": "6d5844208f5adc8c530b257cbc1023fd9de4f81eb3240b3ee94f77c1b056cc8f",
+      "shows": "Smoking, oil and honey area",
+      "sources": [
+        {
+          "raw": "raw_v2/S07_SmokeOil.png",
+          "scene": "Demo_WorkshopCourtyard",
+          "shot": "cam S07_SmokeOil 2400 1600 -0.75 3.55 0.75 2.60 0.85 5.15 35 t=2.70"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/14_MovingParts_Presses.png",
+      "bytes": 2779354,
+      "sha256": "5ec9973d52de6c1b6b90ea3bb9fc2478f7add5fc6d061ca5c274b1eaf99d2598",
+      "shows": "The three presses in two positions of their clips (top / bottom)",
+      "sources": [
+        {
+          "raw": "raw_v2/M2_Presses_a.png",
+          "scene": "Demo_Media",
+          "shot": "cam M2_Presses_a 2400 900 175.00 2.45 -5.25 175.02 0.74 0.60 22 t=0 STA_02=1.5"
+        },
+        {
+          "raw": "raw_v2/M2_Presses_b.png",
+          "scene": "Demo_Media",
+          "shot": "cam M2_Presses_b 2400 900 175.00 2.45 -5.25 175.02 0.74 0.60 22 t=4.42 STA_02=6.3"
+        }
+      ],
+      "processing": "two renders of the same camera stacked; no text",
+      "size": [
+        2400,
+        1808
+      ]
+    },
+    {
+      "file": "Final_v2/15_MovingParts_DoorsTrays.png",
+      "bytes": 2350077,
+      "sha256": "6d407d590675339c2fbfe5de6d26820f2fad596e9857551946b32fa9687a28de",
+      "shows": "Oven door, smoker door and rack, drying tray: closed (top) / open (bottom)",
+      "sources": [
+        {
+          "raw": "raw_v2/M1_DoorsTrays_a.png",
+          "scene": "Demo_Media",
+          "shot": "fit M1_DoorsTrays_a 2400 900 Moving/FMS_Workshop_STA_09_Animated,Moving/FMS_Workshop_STA_11_Animated,Moving/FMS_Workshop_STA_08_Animated -12 20 28 0.05 t=0 STA_11=5.9"
+        },
+        {
+          "raw": "raw_v2/M1_DoorsTrays_b.png",
+          "scene": "Demo_Media",
+          "shot": "fit M1_DoorsTrays_b 2400 900 Moving/FMS_Workshop_STA_09_Animated,Moving/FMS_Workshop_STA_11_Animated,Moving/FMS_Workshop_STA_08_Animated -12 20 28 0.05 t=2.2 STA_11=1.4 STA_08=4.4"
+        }
+      ],
+      "processing": "two renders of the same camera stacked; no text",
+      "size": [
+        2400,
+        1808
+      ]
+    },
+    {
+      "file": "Final_v2/16_LOD_JuicePress.png",
+      "bytes": 1034961,
+      "sha256": "e64182d70ace1f2c7efc1e3c166f047bbeeb94ce37a54b2e911946da2c6f94de",
+      "shows": "One station, same camera: LOD0 (left) and LOD1 (right), shaded and triangle edges",
+      "sources": [
+        {
+          "raw": "raw_v2/L_lod0.png",
+          "scene": "Demo_Media",
+          "shot": "fit L_lod0 1200 900 Lod/FMS_Workshop_STA_05 -24 22 28 0.08 lod=0"
+        },
+        {
+          "raw": "raw_v2/L_lod1.png",
+          "scene": "Demo_Media",
+          "shot": "fit L_lod1 1200 900 Lod/FMS_Workshop_STA_05 -24 22 28 0.08 lod=1"
+        },
+        {
+          "raw": "raw_v2/L_lod0_wire.png",
+          "scene": "Demo_Media",
+          "shot": "fit L_lod0_wire 1200 900 Lod/FMS_Workshop_STA_05 -24 22 28 0.08 lod=0 wire=Lod ss=1"
+        },
+        {
+          "raw": "raw_v2/L_lod1_wire.png",
+          "scene": "Demo_Media",
+          "shot": "fit L_lod1_wire 1200 900 Lod/FMS_Workshop_STA_05 -24 22 28 0.08 lod=1 wire=Lod ss=1"
+        }
+      ],
+      "processing": "4 renders in a 2x2 grid; labels 'LOD0 / LOD1 + triangle count' (from .work/ImportReport_FarmProcessing.txt, equal to the rendered meshes); triangle edges drawn in Unity by the capture tool",
+      "size": [
+        2400,
+        1800
+      ]
+    },
+    {
+      "file": "Final_v2/17_Compositions.png",
+      "bytes": 1440362,
+      "sha256": "e191594f88d2f19dc77a919d3bbb543185fd1efe7dddc3f0df1cb9c5f6c89e6c",
+      "shows": "The 8 composition prefabs: dairy, juice, grain, jam and drying / bakery, seed oil, smokehouse, honey",
+      "sources": [
+        {
+          "raw": "raw_v2/C_CMP_01.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_01 900 750 CMP_01_Dairy 40 33 23 0.03 t=0"
+        },
+        {
+          "raw": "raw_v2/C_CMP_02.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_02 900 750 CMP_02_Juice 40 33 23 0.03"
+        },
+        {
+          "raw": "raw_v2/C_CMP_03.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_03 900 750 CMP_03_Grain 40 33 23 0.03"
+        },
+        {
+          "raw": "raw_v2/C_CMP_04.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_04 900 750 CMP_04_JamDrying 40 33 23 0.03"
+        },
+        {
+          "raw": "raw_v2/C_CMP_05.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_05 900 750 CMP_05_Bakery 40 33 23 0.03"
+        },
+        {
+          "raw": "raw_v2/C_CMP_06.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_06 900 750 CMP_06_SeedOil 40 33 23 0.03"
+        },
+        {
+          "raw": "raw_v2/C_CMP_07.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_07 900 750 CMP_07_Smokehouse 40 33 23 0.03"
+        },
+        {
+          "raw": "raw_v2/C_CMP_08.png",
+          "scene": "Demo_Compositions",
+          "shot": "fit C_CMP_08 900 750 CMP_08_Honey 40 33 23 0.03"
+        }
+      ],
+      "processing": "8 renders, resized, placed in a 4x2 grid; no text",
+      "size": [
+        2418,
+        1006
+      ]
+    },
+    {
+      "file": "Final_v2/18_ModularPieces.png",
+      "bytes": 855874,
+      "sha256": "3c0c9deed89045a51de7f83f5dfcdeb828029843be934c849a583fe17ff653ee",
+      "shows": "Modular pieces",
+      "sources": [
+        {
+          "raw": "raw_v2/S11_ModulesApart.png",
+          "scene": "Demo_Media",
+          "shot": "cam S11_ModulesApart 2400 1600 125.30 6.90 -7.40 125.30 0.55 1.20 34"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/19_ModularBay.png",
+      "bytes": 1123522,
+      "sha256": "f4feed530db73dfaa23a42f71bc8eb1f89976357d20c1fc95bd3ba2c246257fd",
+      "shows": "A bay assembled from the modular pieces",
+      "sources": [
+        {
+          "raw": "raw_v2/S11_ModulesBay.png",
+          "scene": "Demo_Media",
+          "shot": "cam S11_ModulesBay 2400 1600 145.90 5.10 -5.20 149.85 1.05 1.90 28"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/20_Catalog_Stations.png",
+      "bytes": 1118243,
+      "sha256": "3708487887ab397a1ce8bcf65d92eac339b2816eba34a604029906fc8fce8c6d",
+      "shows": "12 stations",
+      "sources": [
+        {
+          "raw": "raw_v2/S12_Stations.png",
+          "scene": "Demo_Catalog",
+          "shot": "fit S12_Stations 2400 1600 Catalog_STA 9 45 24 0.04"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/21_Catalog_Tools.png",
+      "bytes": 983067,
+      "sha256": "0cdbefa9aaa17e3d18f4c216f7453c590f3e5c6ac1aef39c95876efe2625d202",
+      "shows": "18 tools",
+      "sources": [
+        {
+          "raw": "raw_v2/S13_Tools.png",
+          "scene": "Demo_Catalog",
+          "shot": "fit S13_Tools 2400 1600 Catalog_TOL 9 52 24 0.04"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/22_Catalog_Products.png",
+      "bytes": 1082910,
+      "sha256": "5c8f68ddae648d3e617b5ca8923e9703b234a3b2a7b30d94a7650b0c337d3162",
+      "shows": "18 products",
+      "sources": [
+        {
+          "raw": "raw_v2/S14_Products.png",
+          "scene": "Demo_Catalog",
+          "shot": "fit S14_Products 2400 1600 Catalog_PRD 9 50 24 0.04"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/23_Catalog_Furniture.png",
+      "bytes": 1043590,
+      "sha256": "c69061fe8041cc38c0daa5a1c97bc7937166009b46cbf295f5403b2f1253777f",
+      "shows": "12 furniture pieces",
+      "sources": [
+        {
+          "raw": "raw_v2/S15_Furniture.png",
+          "scene": "Demo_Catalog",
+          "shot": "fit S15_Furniture 2400 1600 Catalog_FUR 9 40 24 0.04"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/24_Catalog_Modules.png",
+      "bytes": 872879,
+      "sha256": "6143636c09edfe6867de591178530f478bebd1bbef05308d79751d45a44d28fe",
+      "shows": "12 modular pieces",
+      "sources": [
+        {
+          "raw": "raw_v2/S16_Modules.png",
+          "scene": "Demo_Catalog",
+          "shot": "fit S16_Modules 2400 1600 Catalog_MOD 9 44 24 0.04"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/25_FullCollection.png",
+      "bytes": 1261070,
+      "sha256": "002e18a7c16bd24aaf82a5ad0c1c045dcf3bb11433670f5a3f6043f02665b242",
+      "shows": "72 items in one frame",
+      "sources": [
+        {
+          "raw": "raw_v2/S17_FullCollection.png",
+          "scene": "Demo_MediaCatalog",
+          "shot": "fit S17_FullCollection 2400 1600 All72 0 46 22 0.03"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    },
+    {
+      "file": "Final_v2/26_Materials.png",
+      "bytes": 788978,
+      "sha256": "6f8fd327aa18c944b19f7d8f548bed02625c087dfc5a4705202027d2a17f670b",
+      "shows": "All 44 palette textures and three stations",
+      "sources": [
+        {
+          "raw": "raw_v2/S18_Materials.png",
+          "scene": "Demo_MediaCatalog",
+          "shot": "fit S18_Materials 2400 1600 Materials,Swatches 0 17 26 0.05"
+        }
+      ],
+      "processing": "none; no text",
+      "size": [
+        2400,
+        1600
+      ]
+    }
+  ]
+}

@@ -8,13 +8,15 @@
 import bpy, bmesh, math, os, sys, importlib
 from mathutils import Vector, Matrix
 
-ROOT = r"C:\Users\Sergv\orca\workspaces\VFX\master-2"
+ROOT = str(__import__('pathlib').Path(__file__).resolve().parents[4])      # the worktree this script lives in
+sys.dont_write_bytecode = True
 HERE = os.path.join(ROOT, '.work', 'models', 'Farm_Processing', 'TOL_Tools')
 COMMON = os.path.join(ROOT, '.work', 'models', 'Farm_Processing', '_common')
 if COMMON not in sys.path: sys.path.insert(0, COMMON)
 import processing_common as pc
 importlib.reload(pc)
 from processing_common import Part, ngon, chamf_rect, sweep, rect_prism
+import safe_publish
 
 ART = os.path.join(ROOT, 'art', 'Farm_Processing')
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -327,9 +329,10 @@ def build_hook():
     P = Part('Body'); Y = (0, 1, 0)
     sq = [(0.0085, 0.0045), (0.0045, 0.0085), (-0.0045, 0.0085), (-0.0085, 0.0045),
           (-0.0085, -0.0045), (-0.0045, -0.0085), (0.0045, -0.0085), (0.0085, -0.0045)]
-    ec = Vector((0.0, 0.0, 0.132)); er = 0.021
-    eye = [ec + Vector((er * math.cos(math.pi / 8 + i * math.pi / 4), 0, er * math.sin(math.pi / 8 + i * math.pi / 4))) for i in range(8)]
-    path_sweep(P, 'eye', eye, Y, [(x * 0.95, y * 0.85) for x, y in sq], METAL, METAL_D, closed=True)
+    # the eye stands in the YZ plane, i.e. across the smoking rail of FUR-10 (which runs along X); inner radius >= 0.023
+    ec = Vector((0.002, 0.0, 0.1421)); er = 0.0337
+    eye = [ec + Vector((0, er * math.cos(math.pi / 8 + i * math.pi / 4), er * math.sin(math.pi / 8 + i * math.pi / 4))) for i in range(8)]
+    path_sweep(P, 'eye', eye, (1, 0, 0), [(x * 0.95, y * 0.85) for x, y in sq], METAL, METAL_D, closed=True)
     pts = [Vector((x, 0, z)) for x, z in ((0.004, 0.106), (-0.012, 0.093), (-0.016, 0.078), (-0.006, 0.066), (0.016, 0.053),
                                           (0.027, 0.034), (0.022, 0.014), (0.006, 0.004), (-0.012, 0.009), (-0.021, 0.024), (-0.021, 0.040))]
     path_sweep(P, 'hook', pts, Y, sq, METAL, METAL_L)
@@ -800,7 +803,7 @@ def build_smoke_rail():
         rect_prism(P, 'band', x, 0, 0.19, 0.19, 0.026, [(0.56, 0), (0.66, 0)], RED, RED_D, RED_D)
         for d in (-1, 1):                                           # octagonal bosses either side of the upright
             oct_rod(P, 'boss', (x + d * 0.078, 0, ZB), (x + d * 0.135, 0, ZB), [(0, 0.080), (0.7, 0.080), (1, 0.064)], FOOT, FOOT, ref=(0, 0, 1))
-    oct_rod(P, 'bar', (-XU, 0, ZB), (XU, 0, ZB), [(0, 0.046), (1, 0.046)], METAL, METAL_L, ref=(0, 0, 1))
+    oct_rod(P, 'bar', (-XU, 0, ZB), (XU, 0, ZB), [(0, 0.020), (1, 0.020)], METAL, METAL_L, ref=(0, 0, 1))   # 40 mm rod: the loops go round it
     return P
 
 # ---------------- FUR-11 honey frame draining stand ----------------
@@ -1017,8 +1020,9 @@ def build_door():
     for z in (0.42, 1.38):                                      # cream battens + red caps
         plain_box(L, 'batten', -hl + 0.035, hl - 0.035, yf - 0.026, yf + 0.003, z - 0.075, z + 0.075, CREAM_D, CREAM_B)
         for x in (-hl + 0.085, hl - 0.085): red_cap(L, x, yf - 0.026, z, size=0.060, t=0.010)
-    sweep(L, 'zbrace', Vector((-hl + 0.085, yf - 0.013, 0.49)), Vector((hl - 0.085, yf - 0.013, 1.31)),
-          [(0.07, 0.0135), (-0.07, 0.0135), (-0.07, -0.0135), (0.07, -0.0135)], [(0, 1, 0), (1, 1, 0)], CREAM_D, CREAM_B, CREAM_B, ref=(0, 1, 0))
+    # profile (e1, e2) with ref=(0,1,0): e1 = depth (planks face .. 3 mm behind the batten face), e2 = in-plane width 140 mm
+    sweep(L, 'zbrace', Vector((-hl + 0.085, yf - 0.01125, 0.49)), Vector((hl - 0.085, yf - 0.01125, 1.31)),
+          [(0.01175, 0.07), (-0.01175, 0.07), (-0.01175, -0.07), (0.01175, -0.07)], [(0, 1, 0), (1, 1, 0)], CREAM_D, CREAM_B, CREAM_B, ref=(0, 1, 0))
     for z in (0.62, 1.40):                                      # strap hinges on the +X (hinge) side
         plain_box(L, 'strap', hl - 0.27, hl + 0.004, yf - 0.016, yf + 0.002, z - 0.045, z + 0.045, METAL, METAL_L)
         bolt(L, (hl - 0.22, yf - 0.016, z), (0, -1, 0), r=0.020, h=0.008)
@@ -1140,7 +1144,7 @@ def build():
     coll = clear_scene()
     pal = list(PAL)
     for k, v in CFG.get('pal', {}).items(): pal[k] = v          # per-item colour overrides (e.g. honey)
-    img = pc.atlas_image(TEX_NAME, os.path.join(ART, 'Textures', TEX_NAME), pal); mat = pc.material(MAT_NAME, img)
+    img = safe_publish.atlas(pc, TEX_NAME, os.path.join(ART, 'Textures', TEX_NAME), pal, ART, NAME); mat = pc.material(MAT_NAME, img)
     root = bpy.data.objects.new(NAME, None); root.empty_display_size = 0.1; coll.objects.link(root)
     res = CFG['build']()
     parts = res if isinstance(res, list) else [(res, (0, 0, 0))]     # moving parts: [(Part, pivot)], each a direct child of the root
@@ -1225,7 +1229,5 @@ if MODE == 'build':
     if len(ARGS) > 2:
         render(os.path.join(CHECK_DIR, f'{ID}_alt.png'), 40, tuple(float(x) for x in ARGS[2].split(',')))
 elif MODE == 'export':
-    _fbx = pc.export(NAME, COLL, ROOTOB, os.path.join(ART, 'Meshes', NAME + '.fbx'))
-    pc.save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), COLL, MAT, IMG)
-    render(os.path.join(ART, 'Previews', NAME + '_Preview.png'), 100)
+    _fbx = safe_publish.publish(pc, NAME, COLL, ROOTOB, MAT, IMG, ART, lambda p: render(p, 100))
     verify(_fbx)

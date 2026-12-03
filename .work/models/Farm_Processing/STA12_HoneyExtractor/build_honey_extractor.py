@@ -1,6 +1,6 @@
 import bpy, math, os, sys, bmesh
 from mathutils import Vector
-ROOT=r'C:\Users\Sergv\orca\workspaces\VFX\master-2'
+ROOT=str(__import__('pathlib').Path(__file__).resolve().parents[4])
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,os.path.join(os.path.dirname(HERE),'_common'))
 import processing_common as pc

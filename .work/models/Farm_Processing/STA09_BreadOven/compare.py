@@ -1,6 +1,6 @@
 from PIL import Image
 import os
-root=r'C:\Users\Sergv\orca\workspaces\VFX\master-2'
+root=str(__import__('pathlib').Path(__file__).resolve().parents[4])
 p=os.path.join(os.environ['TEMP'],'FarmProcessing_check','STA-09')
 ref=Image.open(os.path.join(root,'planning/FarmProcessing/references/STA-09.png')); ref.thumbnail((540,500))
 for tag in ['r1','r2','r3']:

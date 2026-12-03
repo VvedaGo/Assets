@@ -124,3 +124,7 @@ FBX re-import: 5 nodes (root + Frame/Roller_A/Roller_B/Crank), 1940 tris, dims 1
 FMS_Workshop_STA_04.fbm (256x256). Blender shows rot X 90 on re-import (Y-up FBX axis conversion, same as the other pack FBXs).
 Movement: Roller_A, Roller_B and Crank rotate about their local X axis (Unity X); Crank and Roller_A share the axle axis
 (y -0.07, z 0.873), Roller_B axis z 0.71 (counter-rotate for crushing).
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1452 tris (65 % of LOD0 2240; the old
+Decimate LOD1 had 1120). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-04.

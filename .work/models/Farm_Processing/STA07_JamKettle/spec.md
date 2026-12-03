@@ -78,3 +78,7 @@ Lid and paddle are baked in their leaning pose (object rotation identity); "lid 
    to the front so the bosses face the camera; loop top at rim level.
 3. Brick #B9533D -> #D0583F (lighter, more orange; mortar contrast reads at 128 px).
 Lid slide is now two-way (body vertices ray-cast onto the lid too) - the turned handle no longer pierces the lid.
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1964 tris (87 % of LOD0 2252; the old
+Decimate LOD1 had 1124). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-07.

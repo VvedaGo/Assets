@@ -9,7 +9,7 @@ from bpy_extras.object_utils import world_to_camera_view
 # ---------------- CONFIG ----------------
 SCENE_NAME = 'FMS_Workshop_STA_08_Build'   # build scene (only this asset; the user's scene/Cube untouched)
 COLLECTION = 'FMS_Workshop_STA_08'
-OUT = globals().get('OUT', r"C:\Users\Sergv\orca\workspaces\VFX\master-2\art\Farm_Processing\Previews\FMS_Workshop_STA_08_Preview.png")
+OUT = (globals().get('OUT') or str(__import__('pathlib').Path(__file__).resolve().parents[4]) + r'\art\Farm_Processing\Previews\FMS_Workshop_STA_08_Preview.png')
 FILL_W = 0.68                       # model width as a share of frame width (0.65-0.70)
 LOOK_AT = (0.0, 0.0, 0.80)          # target point ~ model centre (x, y, z) in metres
 VIEW_DIR = globals().get('VIEW_DIR', (-0.36, -1.0, 0.42))   # like the reference: front, camera on the -X side, slightly above

@@ -19,3 +19,7 @@ Outputs: art/Farm_Processing/Meshes/FMS_Workshop_PRD_17.fbx plus matching .fbm/T
 Round 1: topology/contact all pass, 590 tris. Worst differences: cut too small and round, red field too uniformly divided, and cord wraps visually narrow relative to mass. Fix: cut plane moved deeper into lower mass and tilted downward to make the larger lower-left cut; normalization keeps min z=0.
 
 Round 2: 590 tris, all topology/contact checks pass. Worst differences: cut faces downward and reads as a short oval, depth 0.145m instead of 0.16m, and meat has too few large regions. Fix: make cut plane closer to vertical, restore back depth, and keep broad red facets instead of adding noisy detail.
+
+## QA fix 2026-12-03 (D4)
+- PRD-17: the hanging loop now stands across the rail (YZ plane), inner half-width 22 mm; ham, wraps, bounds and pivot unchanged (120 triangles changed).
+- Export is atomic, atlas byte-identical; paths relative to the script.

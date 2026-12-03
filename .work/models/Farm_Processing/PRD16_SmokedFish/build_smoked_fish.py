@@ -4,7 +4,9 @@ from mathutils import Vector,kdtree
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
 sys.path.insert(0,str(HERE.parent/'_common'))
+sys.dont_write_bytecode=True
 import processing_common as pc
+import safe_publish
 NAME='FMS_Workshop_PRD_16'
 ART=ROOT/'art/Farm_Processing'
 CHECK=Path(os.environ['TEMP'])/'FarmProcessing_check/PRD16'
@@ -23,8 +25,8 @@ def plate(nm,outline,y0,y1,slot=5,bevel=False):
     else: rings=[[(x,y,z) for x,z in outline] for y in (y0,y1)]
     return P.loft(nm,rings,6 if slot==5 else 14,slot,slot)
 
-def path_loop(nm,pts,r):
-    pts=[Vector(p) for p in pts];up=Vector((0,1,0));rings=[]
+def path_loop(nm,pts,r,up=(0,1,0)):
+    pts=[Vector(p) for p in pts];up=Vector(up);rings=[]
     for i,c in enumerate(pts):
         d1=(c-pts[i-1]).normalized();d2=(pts[(i+1)%len(pts)]-c).normalized()
         t=(d1+d2).normalized();sd=t.cross(up).normalized();k=1/t.dot(d1)
@@ -94,6 +96,15 @@ top=max(P.bm.verts,key=lambda v:v.co.z).co.copy()
 for v in P.bm.verts:
     v.co.x-=top.x
     v.co.z*=.4/hi
+# The loop above only fixes the pose and the 0.40 height. The final loop stands ACROSS the rail it hangs on (YZ plane,
+# FUR-10 runs along X) and is wide enough for the 40 mm rod: inner half-width >= 0.022.
+_old=[c for c in P.comp if c[0]=='cordloop'][0]
+bmesh.ops.delete(P.bm,geom=list({v for f in _old[1] for v in f.verts}),context='VERTS')
+P.comp.remove(_old)
+xw=-top.x; zb=.287*.4/hi
+path_loop('cordloop',[(xw,0,zb),(xw*.6,.012,.321),(0,.027,.350),(0,.027,.376),(0,.017,.3915),(0,0,.395),(0,-.017,.3915),(0,-.027,.376),(0,-.027,.350),(xw*.6,-.012,.321)],.0048,(1,0,0))
+_lv={v for f in P.comp[-1][1] for v in f.verts};_top=max(v.co.z for v in _lv)
+for v in _lv: v.co.z=zb+(v.co.z-zb)*(.4-zb)/(_top-zb)
 print('HANG EXACT',tuple(max(P.bm.verts,key=lambda v:v.co.z).co))
 for nm,fs,_ in P.comp:print('COMPONENT',nm,'tris',sum(len(f.verts)-2 for f in fs))
 skip=[n for n,_,_ in P.comp]
@@ -103,16 +114,14 @@ assert not q['problems'],q['problems']
 print('CONTACTS OK; SNAP N/A; HANG z=.400 mouth minZ=0; mirror posed head intentionally asymmetric in Y')
 pal=['#B5835A','#7A5233','#9C6B44','#F2E6C9','#DCC9A0','#C8473B','#A8372E','#8E959B','#6E757B','#A9AFB4','#E39A3E','#5A3C26','#EAD6AE','#F0AF52','#C47A2A','#D2BA8A']
 tex='T_FarmProcessing_PRD16_BaseColor.png'
-img=pc.atlas_image(tex,str(ART/'Textures'/tex),pal);mat=pc.material('M_FarmProcessing_PRD16',img)
+img=safe_publish.atlas(pc,tex,str(ART/'Textures'/tex),pal,ART,NAME);mat=pc.material('M_FarmProcessing_PRD16',img)
 root=bpy.data.objects.new(NAME,None);coll.objects.link(root);root.location=(0,0,.4)
 body=pc.to_object(P,NAME,coll,mat,(0,0,.4),root,mirror_skip=skip);body.location=(0,0,0)
 bpy.context.view_layer.update();total=pc.report({'Body':body});assert total<=650
 exec((HERE/'render_preview.py').read_text(encoding='utf-8-sig'))
 render(str(CHECK/'front.png'),40)
 if MODE=='export':
-    fbx=str(ART/'Meshes'/(NAME+'.fbx'));pc.export(NAME,coll,root,fbx)
-    pc.save_lib(str(ART/'Blend'/(NAME+'.blend')),coll,mat,img)
-    render(str(ART/'Previews'/(NAME+'_Preview.png')),100)
+    fbx=safe_publish.publish(pc,NAME,coll,root,mat,img,ART,lambda p: render(p,100))
     render(str(CHECK/'side.png'),40,(1,0,.22));render(str(CHECK/'back.png'),40,(.22,1,.35));render(str(CHECK/'top.png'),40,(.1,-.3,1))
     pc.verify(fbx)
 

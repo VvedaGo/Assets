@@ -9,7 +9,7 @@ from bpy_extras.object_utils import world_to_camera_view
 # ---------------- CONFIG ----------------
 SCENE_NAME = bpy.context.scene.name        # headless factory-startup scene holding only this asset
 COLLECTION = 'FMS_Workshop_STA_03'
-OUT = globals().get('OUT', r"C:\Users\Sergv\orca\workspaces\VFX\master-2\art\Farm_Processing\Previews\FMS_Workshop_STA_03_Preview.png")
+OUT = (globals().get('OUT') or str(__import__('pathlib').Path(__file__).resolve().parents[4]) + r'\art\Farm_Processing\Previews\FMS_Workshop_STA_03_Preview.png')
 FILL_H = 0.88                       # tall model: fit by HEIGHT to 88% of frame height
 FILL_W = 0.92                       # ...unless the width would exceed this share
 PCT = globals().get('PCT', 100)     # resolution percentage (check renders at 50)

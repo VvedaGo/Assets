@@ -7,7 +7,7 @@ import bpy, bmesh, math, os, sys, importlib, tempfile
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-ROOT = r"C:\Users\Sergv\orca\workspaces\VFX\master-2"
+ROOT = str(__import__('pathlib').Path(__file__).resolve().parents[4])
 HERE = os.path.join(ROOT, '.work', 'models', 'Farm_Processing', 'STA07_JamKettle')
 COMMON = os.path.join(ROOT, '.work', 'models', 'Farm_Processing', '_common')
 if COMMON not in sys.path: sys.path.insert(0, COMMON)

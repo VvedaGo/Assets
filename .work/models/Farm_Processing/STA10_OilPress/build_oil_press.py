@@ -1,170 +1,362 @@
-# STA-10 Seed oil press (Farm Processing pack). Based on approved STA-05 primitives; rebuilds only its own
-# collection (in its own scene FMS_Workshop_STA_10_Build). Run inside Blender: MODE = 'build' | 'export'; exec(open(__file__).read())
-# Shared helpers: ../_common/processing_common.py (extracted from STA-02; build_cheese_press.py stays standalone).
-import bpy, math, os, sys, importlib
-from mathutils import Vector
+# STA-10 Horizontal seed-oil screw press -> FMS_Workshop_STA_10. Redesign 2026-12-03.
+# Headless: blender --background --factory-startup --python build_oil_press.py [-- check]
+#   no args  : build + checks + motion checks + FBX + .fbm + library .blend + preview
+#   -- check : build + checks + draft render to %TEMP% only
+# Then rebuild LOD1:  ... --python Tools/blender/make_lod1.py -- --art <repo>/art/Farm_Processing FMS_Workshop_STA_10
+import bpy, math, os, sys, tempfile
+from pathlib import Path
+from mathutils import Vector, Matrix
+sys.dont_write_bytecode = True                 # no __pycache__ in _common / Tools
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / '_common'))
+import station_kit as kit
+import station_render
+from station_kit import *
+import pack_shapes as ps
 
-ROOT = r"C:\Users\Sergv\orca\workspaces\VFX\master-2"
-COMMON = os.path.join(ROOT, '.work', 'models', 'Farm_Processing', '_common')
-if COMMON not in sys.path: sys.path.insert(0, COMMON)
-import processing_common as pc
-importlib.reload(pc)
-from processing_common import Part, ngon, chamf_rect, inset, sweep, zprism, chamf_spec, rect_prism
-
-ART = os.path.join(ROOT, 'art', 'Farm_Processing')
 NAME = 'FMS_Workshop_STA_10'
-TEX_NAME = 'T_FarmProcessing_STA10_BaseColor.png'
-MAT_NAME = 'M_FarmProcessing_STA10'
-MODE = globals().get('MODE', 'build')
+# 13 oil, 14 bottle glass, 15 seed cake
+st = kit.Station(NAME, 'STA10', ('#E3B01E', '#BCD5CB', '#A28C3C'), Path(__file__).resolve().parent)
+OIL, GLASS, CAKE = X13, X14, X15
 
-# ---------------- palette: cells 0-12 identical to STA-02 (mergeable), 13/14 = plate grey-beige, 15 spare ----------------
-PAL = ['#B5835A', '#7A5233', '#9C6B44', '#F2E6C9',
-       '#DCC9A0', '#C8473B', '#A8372E', '#8E959B',
-       '#6E757B', '#A9AFB4', '#C7B288', '#5A3C26',
-       '#EADAB4', '#B4AA9D', '#978D82', '#B5835A']
-WOOD, WOOD_D, WOOD_M, CREAM, CREAM_D, RED, RED_D, METAL, METAL_D, METAL_L, CREAM_IN, WOOD_DD, CREAM_B, PLATE, PLATE_D = range(15)
+# ---------------- dimensions (m), front = -Y, press axis along X ----------------
+AX_Z = 0.800                          # screw axis height
+BT_Z0, BT_Z1 = 0.460, 0.540           # bench top
+WHEEL_X, WHEEL_RO, WHEEL_RI, WHEEL_T = -0.468, 0.325, 0.268, 0.050
+GRIP_R = 0.246                        # crank grip radius on the wheel
+HOUS_X = (-0.300, -0.085)             # feed housing
+CAGE_X = (-0.085, 0.185)              # slotted press cage (screw visible)
+DIE_X = (0.185, 0.285)
+BORE = 0.095                          # housing / die inner apothem
+FL_R, CORE_R, FL_PITCH = 0.091, 0.054, 0.072
+FL_X = (-0.100, 0.172)
+BOT = (0.015, -0.378)                 # oil bottle
+CH_A, CH_B = Vector((0.292, -0.010, 0.690)), Vector((0.548, -0.222, 0.548))   # cake chute: from the die, down and to the front
+def chute_frame():
+    t = (CH_B - CH_A).normalized(); e1 = Vector((-t.y, t.x, 0)).normalized(); up = t.cross(e1)
+    return t, e1, up
+CAKE_STACK = (0.482, -0.372)          # finished cakes stacked on the ground below the chute
 
-# Dimensions metres, front -Y
-TT_X, TT_Y, TT_Z0, TT_Z1 = .37, .245, .335, .42
-BK_Z1, BK_AO, BK_AI, STAVES = .78, .25, .224, 22
-HOOPS = ((.710,.048),(.490,.048))
-HOOP_T, RIVET_EVERY = .013, 3
-PLATE_R, PLATE_Z0, PLATE_Z1, PLATE_N = .216,.698,.740,12
-COLLAR_Z1 = .801
-SP_R, SP_r, SP_Z0, SP_Z1, PITCH, TILT = .045,.037,.778,1.325,.057,.006
-HUB_W, HUB_Z0, HUB_Z1 = .115,1.28,1.39
-BAR_Z, BAR_HALF, BAR_R = 1.337,.325,.048
-SCREW_PIVOT_Z = 1.09
+def ax(x, ang, r):                    # point on a circle around the screw axis; ang 0 = front (-Y), 90 = up
+    a = math.radians(ang)
+    return Vector((x, -r * math.cos(a), AX_Z + r * math.sin(a)))
 
-def box(P,n,x,y,w,d,z0,z1,s=WOOD):
-    rect_prism(P,n,x,y,w,d,.008,[(z0,.004),(z0+.004,0),(z1-.008,0),(z1,.008)],s,s,s)
-
-def cap(P,x,y,z):
-    sweep(P,'redcap',(x,y,z),(x,y-.019,z),chamf_rect(.074,.074,.007),[(0,1,0),(1,1,.004)],RED,RED,RED,ref=(0,0,1))
-
+# ---------------- frame: bench, bearing, saddles, cake chute, hopper ----------------
 def build_frame():
-    P=Part('Frame')
-    box(P,'platform',0,0,2*TT_X,2*TT_Y,TT_Z0,TT_Z1)
-    # Four full-height legs: splayed feet, narrow top stance (side A-frames).
-    for sx in (-1,1):
-        for sy in (-1,1):
-            sweep(P,'leg',(sx*.421,sy*.29,0),(sx*.345,sy*.065,1.04),chamf_rect(.145,.145,.012),[(0,1.16,0),(1,1,0)],WOOD,WOOD_M,WOOD,flat0=True,ground=True)
-            box(P,'joint',sx*.39,sy*.205,.165,.20,.325,.445)
-            if sy==-1: cap(P,sx*.39,sy*.205-.10,.385)
-        box(P,'head',sx*.345,0,.16,.31,.935,1.085)
-        cap(P,sx*.345,-.155,1.005)
-    # Low stretcher frame intersects all legs.
-    for sy in (-1,1):
-        sweep(P,'rail',(-.415,sy*.255,.15),(.415,sy*.255,.15),chamf_rect(.080,.070,.008),[(0,1,0),(1,1,0)],WOOD_D,WOOD_D,WOOD_D,ref=(0,0,1))
-    for sx in (-1,1):
-        sweep(P,'rail',(sx*.410,-.26,.15),(sx*.410,.26,.15),chamf_rect(.080,.070,.008),[(0,1,0),(1,1,0)],WOOD_D,WOOD_D,WOOD_D,ref=(0,0,1))
-        sweep(P,'brace',(sx*.34,0,.69),(sx*.145,0,.97),chamf_rect(.085,.075,.009),[(0,1,0),(1,1,0)],WOOD_D,WOOD_D,WOOD_D,ref=(0,1,0))
-    box(P,'beam',0,0,.74,.145,.94,1.06,WOOD)
-    box(P,'nut',0,0,.18,.18,1.054,1.12,METAL)
-    # Left hopper on a substantial dark mounting block.
-    box(P,'hopper_block',-.345,0,.205,.18,1.065,1.115,WOOD_D)
-    # Tapered closed wall mesh, inner surface turns down to throat.
-    def ring(w,z): return [Vector((-.345+x,y,z)) for x,y in [(-w/2,-w/2),(w/2,-w/2),(w/2,w/2),(-w/2,w/2)]]
-    P.torus_loft('hopper',[ring(.105,1.115),ring(.255,1.255),ring(.255,1.277),ring(.219,1.277),ring(.219,1.255),ring(.081,1.13)],lambda j,k: METAL_L if j==2 else METAL)
-    zprism(P,'fill',-.345,0,[(-.101,-.101),(.101,-.101),(.101,.101),(-.101,.101)],[(1.237,0),(1.247,0)],CREAM_D,CREAM_D,CREAM)
+    P = Part('Frame')
+    box(P, 'top', -0.405, 0.345, -0.200, 0.200, BT_Z0, BT_Z1, WOOD, ch=0.016)
+    for fx, tx in ((-0.385, -0.335), (0.350, 0.285)):
+        for sy in (-1, 1):
+            leg(P, (fx, sy * 0.220, 0), (tx, sy * 0.145, 0.480), 0.118, 0.098)
+    for sy in (-1, 1):
+        beam(P, 'rail_x', (-0.372, sy * 0.198, 0.145), (0.335, sy * 0.198, 0.145), 0.052, 0.062, WOOD_D)
+    for x in (-0.372, 0.336):
+        beam(P, 'rail_y', (x, -0.198, 0.140), (x, 0.198, 0.140), 0.052, 0.055, WOOD_D)
+    slab(P, 'shelf', -0.375, 0.340, -0.155, 0.155, 0.150, 0.178, WOOD_M, WOOD, ch=0.007)
+    for x in (-0.345, 0.285):
+        sweep(P, 'redcap', (x, -0.196, 0.500), (x, -0.215, 0.500), chamf_rect(0.052, 0.052, 0.007),
+              [(0, 1, 0), (1, 1, 0.004)], RED, RED, RED, ref=(0, 0, 1))
+    # bearing pedestal next to the flywheel
+    extrude(P, 'bearing', [(-0.100, BT_Z1 - 0.002), (0.100, BT_Z1 - 0.002), (0.080, AX_Z + 0.040), (0.045, AX_Z + 0.075),
+                           (-0.045, AX_Z + 0.075), (-0.080, AX_Z + 0.040)], -0.405, -0.340, WOOD_D, WOOD_M, axis='x')
+    revolve(P, 'bush', [(-0.416, 0.052), (-0.404, 0.062), (-0.335, 0.062)], 8, METAL, axis='x', c=(0, 0, AX_Z), cap0=METAL_L, cap1=METAL)
+    # wooden saddles under the barrel flanges
+    for x in (-0.272, 0.209):
+        slab(P, 'saddle', x - 0.030, x + 0.030, -0.105, 0.105, BT_Z1 - 0.002, 0.668, WOOD_M, WOOD, ch=0.010)
+    # sloped cake chute on a strut at the outlet end
+    cp = [(-.096, -.018), (.096, -.018), (.096, .017), (.078, .017), (.078, 0), (-.078, 0), (-.078, .017), (-.096, .017)]
+    sweep(P, 'chute', CH_A, CH_B, cp, [(0, 1, 0), (1, 1, 0)], lambda j, k: (WOOD_M, WOOD_M, WOOD, WOOD_D, WOOD_D, WOOD_D, WOOD, WOOD_M)[k], WOOD, WOOD,
+          ref=chute_frame()[1])
+    mid = CH_A.lerp(CH_B, 0.60)
+    beam(P, 'strut', (0.322, -0.060, 0.468), (mid.x, mid.y, mid.z - 0.016), 0.060, 0.052, WOOD_D)
+    slab(P, 'die_seat', 0.270, 0.330, -0.085, 0.085, BT_Z1 - 0.002, 0.690, WOOD_D, WOOD_M, ch=0.008)
+    # wooden seed hopper with a metal throat and rim
+    hx = (HOUS_X[0] + HOUS_X[1]) / 2 - 0.002
+    def sq(w, d, z): return [Vector((hx + x, y, z)) for x, y in chamf_rect(w, d, 0.014)]
+    box(P, 'throat', hx - 0.062, hx + 0.062, -0.062, 0.062, AX_Z + 0.108, 0.975, METAL, METAL_L, ch=0.010)
+    P.loft('hopper', [sq(0.130, 0.130, 0.968), sq(0.335, 0.330, 1.215), sq(0.335, 0.330, 1.248), sq(0.290, 0.285, 1.248), sq(0.115, 0.115, 1.012)],
+           lambda j, k: (WOOD if k % 2 == 0 else WOOD_M, WOOD_D, WOOD_D, WOOD_M)[j], METAL, WOOD_D)
+    P.torus_loft('rim', [sq(0.347, 0.342, 1.208), sq(0.353, 0.348, 1.212), sq(0.353, 0.348, 1.238), sq(0.318, 0.313, 1.238), sq(0.318, 0.313, 1.208)], METAL_D)
     return P
+
+# ---------------- press chamber: feed housing, slotted cage, die, drip pan and oil spout ----------------
+def build_chamber():
+    P = Part('Chamber')
+    def tube_x(name, x0, x1, ro, ri, slot, face, n=8, ch=0.008):
+        prof = [(x0, ri), (x0, ro - ch), (x0 + ch, ro), (x1 - ch, ro), (x1, ro - ch), (x1, ri)] if ch else [(x0, ri), (x0, ro), (x1, ro), (x1, ri)]
+        cols = (face, face, slot, face, face, METAL_D) if ch else (face, slot, face, METAL_D)
+        revolve(P, name, prof, n, lambda j, k: cols[j], axis='x', c=(0, 0, AX_Z), closed=True)
+    tube_x('housing', HOUS_X[0] + 0.012, HOUS_X[1], 0.118, BORE + 0.0015, METAL_D, METAL, ch=0)      # bores differ: no coplanar walls
+    tube_x('flange_a', HOUS_X[0], HOUS_X[0] + 0.055, 0.136, BORE, METAL, METAL_L)
+    tube_x('flange_b', HOUS_X[1] - 0.030, HOUS_X[1] + 0.010, 0.136, BORE, METAL, METAL_L)
+    tube_x('flange_c', DIE_X[0], DIE_X[0] + 0.045, 0.136, BORE - 0.0012, METAL, METAL_L, ch=0)
+    # tapering die at the cake end
+    revolve(P, 'die', [(0.225, BORE), (0.225, 0.120), (0.300, 0.083), (0.318, 0.083), (0.318, 0.050), (0.225, 0.050)], 8,
+            lambda j, k: (METAL_D, METAL_D, METAL, METAL_L, METAL_D, METAL_D)[j], axis='x', c=(0, 0, AX_Z), closed=True)
+    # cage bars with open slots (oil runs out between them) and a middle ring
+    for k in range(8):
+        a = k * 45 + 22.5
+        beam(P, 'bar', ax(CAGE_X[0] - 0.006, a, 0.1135), ax(CAGE_X[1] + 0.010, a, 0.1135), 0.025, 0.018, METAL_D,
+             ref=ax(0, a, 1) - Vector((0, 0, AX_Z)), cap=METAL)
+    revolve(P, 'ring', [(0.038, 0.128), (0.064, 0.128), (0.064, 0.1135), (0.038, 0.1135)], 8, METAL, axis='x', c=(0, 0, AX_Z), closed=True)
+    # drip pan under the cage, filled with oil
+    ps.basin_loft(P, 'pan', 0.050, -0.008, BT_Z1 - 0.002, 0.584, 0.592, (0.250, 0.250), (0.276, 0.286), (0.288, 0.298), (0.252, 0.262),
+                  0.556, 0.030, METAL, METAL_L, METAL_D, OIL)
+    # open oil spout from the pan, falling towards the bottle
+    prof = [(-.045, -.016), (.045, -.016), (.045, .030), (.030, .030), (.030, 0), (-.030, 0), (-.030, .030), (-.045, .030)]
+    sweep(P, 'spout', (BOT[0], -0.138, 0.568), (BOT[0], -0.352, 0.505), prof, [(0, 1, 0), (1, 1, 0)], METAL, METAL_L, METAL_L, ref=(1, 0, 0))
+    return P
+
+def hopper_x(): return (HOUS_X[0] + HOUS_X[1]) / 2 - 0.002
+
+# ---------------- seeds heaped in the hopper ----------------
+SEEDS = [(-.095, -.085, 1.228, 0), (-.022, -.098, 1.232, 40), (.062, -.082, 1.226, 105), (-.100, -.008, 1.236, 75),
+         (-.034, -.030, 1.248, 130), (.040, -.026, 1.270, 15), (.098, .022, 1.244, 95), (-.070, .068, 1.240, 150),
+         (-.002, .030, 1.285, 60), (.058, .080, 1.250, 170), (-.020, .100, 1.234, 30), (-.108, .100, 1.224, 55)]
+
+def build_seeds():
+    P = Part('Seeds')
+    hx = hopper_x()
+    def sq(w, z): return [Vector((hx + x, y, z)) for x, y in chamf_rect(w, w - 0.006, 0.02)]
+    P.loft('heap', [sq(0.226, 1.135), sq(0.292, 1.214), sq(0.205, 1.262), sq(0.080, 1.296)], WOOD_DD, WOOD_DD, WOOD_DD)
+    for i, (x, y, z, r) in enumerate(SEEDS):
+        m = max(abs(x), abs(y))                                         # heap surface under the seed
+        surf = 1.296 if m <= 0.040 else (1.296 - (m - 0.040) * 0.544 if m <= 0.1025 else 1.262 - (m - 0.1025) * 1.10)
+        blob(P, 'seed', (hx + x, y, surf + 0.006 + (z - 1.22) * 0.08), 0.034, 0.022, 0.015, CREAM_B if i % 3 == 0 else (CAKE if i % 3 == 1 else CREAM_IN),
+             math.radians(r), math.radians(12))
+    return P
+
+# ---------------- horizontal press screw ----------------
 def build_screw():
     P = Part('Screw')
-    # Real helical crest around a solid core: three axial samples per pitch,
-    # ten angular facets; flat ends, no detached thread strips.
-    n=10
-    steps=math.ceil((SP_Z1-SP_Z0)/(PITCH/3))
-    rings=[]
-    for j in range(steps+1):
-        z=SP_Z0+(SP_Z1-SP_Z0)*j/steps
-        ring=[]
-        for k in range(n):
-            a=2*math.pi*k/n+math.pi/12
-            phase=(z/PITCH-a/(2*math.pi))%1
-            crest=max(0,1-2*abs(phase-.5))
-            r=SP_r+(SP_R-SP_r)*crest if 0<j<steps else SP_r
-            ring.append(Vector((r*math.cos(a),r*math.sin(a),z)))
-        rings.append(ring)
-    P.loft('spindle',rings,lambda j,k: METAL_D if ((SP_Z0+(SP_Z1-SP_Z0)*(j+.5)/steps)/PITCH-((k+.5)/n+1/24))%1 < .23 else METAL,METAL,METAL)
-    zprism(P,'hub',0,0,ngon(.070,6,math.pi/6),[(HUB_Z0,.008),(HUB_Z0+.008,0),(HUB_Z1-.010,0),(HUB_Z1,.010)],METAL,METAL_D,METAL_L)
-    zprism(P,'topcap',0,0,ngon(.045,8,math.pi/8),[(1.387,0),(1.40,0)],METAL,METAL,METAL_L)
-    # wooden T-bar: thin near the hub, thicker faceted ends with big end chamfers
-    sweep(P, 'bar', (-BAR_HALF, 0, BAR_Z), (BAR_HALF, 0, BAR_Z), ngon(BAR_R, 8, math.pi / 8),
-          [(0, 1, 0.009), (0.035, 1, 0), (0.12, 1, 0), (0.17, 0.75, 0), (0.83, 0.75, 0), (0.88, 1, 0), (0.965, 1, 0), (1, 1, 0.009)],
-          WOOD, WOOD, WOOD, ref=(0, 0, 1))
+    rod(P, 'shaft', (-0.530, 0, AX_Z), (-0.255, 0, AX_Z), 0.026, METAL_L, n=8)
+    rod(P, 'core', (-0.265, 0, AX_Z), (0.205, 0, AX_Z), CORE_R, WOOD_DD, n=10)
+    # helical flight (right hand), 12 segments per turn
+    seg = 10; turns = (FL_X[1] - FL_X[0]) / FL_PITCH; steps = round(turns * seg); rings = []
+    for i in range(steps + 1):
+        x = FL_X[0] + (FL_X[1] - FL_X[0]) * i / steps; a = 2 * math.pi * i / seg
+        d = Vector((0, math.cos(a), math.sin(a)))
+        c = Vector((x, 0, AX_Z))
+        rings.append([c + d * (CORE_R - 0.006) + Vector((-0.019, 0, 0)), c + d * FL_R + Vector((-0.012, 0, 0)),
+                      c + d * FL_R + Vector((0.012, 0, 0)), c + d * (CORE_R - 0.006) + Vector((0.019, 0, 0))])
+    P.loft('flight', rings, lambda j, k: (METAL_L, CREAM_IN, METAL_L, WOOD_DD)[k], METAL, METAL)
     return P
 
-def build_plate():
-    P = Part('Plate')
-    zprism(P, 'plate', 0, 0, ngon(PLATE_R, PLATE_N, math.pi / PLATE_N),
-           [(PLATE_Z0, 0.006), (PLATE_Z0 + 0.006, 0), (PLATE_Z1 - 0.02, 0), (PLATE_Z1, 0.02)], METAL_D, METAL_D, METAL)
-    oc = ngon(0.055, 6, math.pi / 6)
-    zprism(P, 'collar_base', 0, 0, ngon(0.068, 6, math.pi / 6), [(PLATE_Z1 - 0.01, 0), (PLATE_Z1 + 0.02, 0), (PLATE_Z1 + 0.03, 0.01)],
-           METAL, METAL, METAL)
-    zprism(P, 'collar', 0, 0, oc, [(PLATE_Z1 + 0.025, 0), (COLLAR_Z1 - 0.016, 0), (COLLAR_Z1, 0.014)], METAL, METAL, METAL_L)
+# ---------------- red spoked flywheel with crank grip ----------------
+def build_wheel():
+    P = Part('Wheel')
+    x0, x1 = WHEEL_X - WHEEL_T / 2, WHEEL_X + WHEEL_T / 2
+    revolve(P, 'rim', [(x0, WHEEL_RI), (x1, WHEEL_RI), (x1, WHEEL_RO - 0.012), (x1 - 0.012, WHEEL_RO), (x0 + 0.012, WHEEL_RO),
+                       (x0, WHEEL_RO - 0.012)], 16, lambda j, k: (RED_D, RED, RED, RED_D, RED, RED)[j], axis='x', c=(0, 0, AX_Z), closed=True)
+    for k in range(4):
+        a = math.radians(90 * k + 45); d = Vector((0, math.cos(a), math.sin(a))); c = Vector((WHEEL_X, 0, AX_Z))
+        beam(P, 'spoke', c + d * 0.045, c + d * (WHEEL_RI + 0.012), 0.034, 0.048, RED, ref=(1, 0, 0), ch=0.009)
+    revolve(P, 'hub', [(WHEEL_X - 0.052, 0.052), (WHEEL_X - 0.038, 0.068), (WHEEL_X + 0.034, 0.068), (WHEEL_X + 0.046, 0.054)], 8, METAL,
+            axis='x', c=(0, 0, AX_Z), cap0=METAL_L, cap1=METAL)
+    rod(P, 'nut', (WHEEL_X - 0.074, 0, AX_Z), (WHEEL_X - 0.048, 0, AX_Z), 0.032, METAL_L, n=6, ch=0.005)
+    # crank grip at the top of the wheel in the rest pose
+    pz = AX_Z + GRIP_R * math.sqrt(0.5); py = -GRIP_R * math.sqrt(0.5)
+    k = Vector((WHEEL_X, py, pz))
+    rod(P, 'boss', k + Vector((-0.036, 0, 0)), k + Vector((0.0, 0, 0)), 0.040, METAL, cap=METAL_L, n=8)
+    rod(P, 'grip', k + Vector((-0.124, 0, 0)), k + Vector((-0.030, 0, 0)), 0.029, WOOD, cap=WOOD_D, n=8, ch=0.010)
     return P
 
-def build_basket():
+# ---------------- pressed seed cake: pushed out of the die, on the chute, and stacked on the shelf ----------------
+def cake(P, name, c, axis, r=0.074, h=0.030):
+    a = Vector(axis).normalized()
+    sweep(P, name, Vector(c) - a * h / 2, Vector(c) + a * h / 2, ngon(r, 8, math.pi / 8),
+          [(0, 1, 0), (0.65, 1, 0), (1, 1, 0.008)], lambda j, k: WOOD_DD if j == 0 and k % 2 == 0 else CAKE,
+          CAKE, CAKE, ref=(0, 1, 0))
+
+def build_cakes():
+    P = Part('Cakes')
+    rod(P, 'extrude', (0.255, 0, AX_Z), (0.368, 0, AX_Z), 0.0548, CAKE, cap=WOOD_DD, n=8, ch=0.006)
+    t, e1, nrm = chute_frame()
+    for i, (q, side) in enumerate(((0.34, 0.008), (0.66, -0.009), (0.95, 0.006))):
+        cake(P, 'disc', CH_A.lerp(CH_B, q) + nrm * 0.0195 + e1 * side, nrm, r=0.060, h=0.040)
+    for i, (x, y) in enumerate(((0.0, 0.0), (0.008, -0.006), (-0.006, 0.007), (0.004, 0.002))):
+        cake(P, 'stack', (CAKE_STACK[0] + x, CAKE_STACK[1] + y, 0.020 + i * 0.039), (0, 0, 1), r=0.086 - i * 0.003, h=0.040)
+    return P
+
+# ---------------- oil bottle with funnel on the ground, under the spout ----------------
+def build_bottle():
+    P = Part('Bottle')
+    c = (BOT[0], BOT[1], 0)
+    prof = [(0.0, 0.092), (0.018, 0.108), (0.150, 0.110), (0.205, 0.108), (0.268, 0.052), (0.288, 0.038), (0.340, 0.036)]
+    revolve(P, 'glass', prof, 10, lambda j, k: OIL if j < 3 else GLASS, c=c, cap0=OIL, cap1=GLASS, ground=True)
+    revolve(P, 'label', [(0.062, 0.107), (0.064, 0.114), (0.122, 0.114), (0.124, 0.107)], 10, CREAM, c=c, closed=True)
+    revolve(P, 'funnel', [(0.326, 0.032), (0.366, 0.034), (0.430, 0.087), (0.430, 0.073), (0.378, 0.030)], 10,
+            lambda j, k: (METAL, METAL, METAL_L, METAL_D, METAL_D)[j], c=c, closed=True)
+    revolve(P, 'oil', [(0.380, 0.031), (0.406, 0.058)], 10, OIL, c=c, cap0=OIL, cap1=OIL)
+    return P
+
+def build_stream():
+    P = Part('Stream')
+    sweep(P, 'film', (BOT[0], -0.126, 0.5775), (BOT[0], -0.3515, 0.5112), [(-.0305, -.004), (.0305, -.004), (.0305, .007), (-.0305, .007)],
+          [(0, 1, 0), (1, 1, 0)], OIL, OIL, OIL, ref=(1, 0, 0))
+    path = [(-0.346, 0.5170), (-0.364, 0.505), (-0.374, 0.478), (-0.377, 0.440), (-0.378, 0.403)]
+    ps.path_sweep(P, 'drip', [Vector((BOT[0], y, z)) for y, z in path], (1, 0, 0),
+                  [(-0.0045, -0.011), (0.0045, -0.011), (0.0045, 0.011), (-0.0045, 0.011)], OIL, OIL)
+    return P
+
+st.add(build_frame())
+st.add(build_chamber(), (0, 0, BT_Z1))
+st.add(build_screw(), (0, 0, AX_Z))
+st.add(build_wheel(), (WHEEL_X, 0, AX_Z))
+st.add(build_seeds(), (hopper_x(), 0, 1.135))
+st.add(build_cakes(), (0.255, 0, AX_Z))
+st.add(build_bottle(), (BOT[0], BOT[1], 0))
+st.add(build_stream(), (BOT[0], -0.138, 0.568))
+# ================================ authored LOD1 (same parts and pivots, ~55 % of the triangles) ================================
+# Built from the same dimensions: chamfers and small steps are removed, colour borders stay on polygon edges.
+def lod_frame():
+    P = Part('Frame')
+    slab(P, 'top', -0.405, 0.345, -0.200, 0.200, BT_Z0, BT_Z1, WOOD, ch=0.012)
+    for fx, tx in ((-0.385, -0.335), (0.350, 0.285)):
+        for sy in (-1, 1):
+            lleg(P, (fx, sy * 0.220, 0), (tx, sy * 0.145, 0.480), 0.118, 0.098)
+    for sy in (-1, 1):
+        lbeam(P, 'rail_x', (-0.372, sy * 0.198, 0.145), (0.335, sy * 0.198, 0.145), 0.052, 0.062, WOOD_D)
+    for x in (-0.372, 0.336):
+        lbeam(P, 'rail_y', (x, -0.198, 0.140), (x, 0.198, 0.140), 0.052, 0.055, WOOD_D)
+    slab(P, 'shelf', -0.375, 0.340, -0.155, 0.155, 0.150, 0.178, WOOD_M, WOOD)
+    for x in (-0.345, 0.285):
+        lbeam(P, 'redcap', (x, -0.196, 0.500), (x, -0.215, 0.500), 0.050, 0.050, RED)
+    extrude(P, 'bearing', [(-0.100, BT_Z1 - 0.002), (0.100, BT_Z1 - 0.002), (0.080, AX_Z + 0.040), (0.045, AX_Z + 0.075),
+                           (-0.045, AX_Z + 0.075), (-0.080, AX_Z + 0.040)], -0.405, -0.340, WOOD_D, WOOD_M, axis='x')
+    revolve(P, 'bush', [(-0.416, 0.058), (-0.335, 0.060)], 6, METAL, axis='x', c=(0, 0, AX_Z), cap0=METAL_L, cap1=METAL)
+    for x in (-0.272, 0.209):
+        slab(P, 'saddle', x - 0.030, x + 0.030, -0.105, 0.105, BT_Z1 - 0.002, 0.668, WOOD_M, WOOD)
+    cp = [(-.096, -.018), (.096, -.018), (.096, .017), (.078, .017), (.078, 0), (-.078, 0), (-.078, .017), (-.096, .017)]
+    sweep(P, 'chute', CH_A, CH_B, cp, [(0, 1, 0), (1, 1, 0)], lambda j, k: (WOOD_M, WOOD_M, WOOD, WOOD_D, WOOD_D, WOOD_D, WOOD, WOOD_M)[k],
+          WOOD, WOOD, ref=chute_frame()[1])
+    mid = CH_A.lerp(CH_B, 0.60)
+    lbeam(P, 'strut', (0.322, -0.060, 0.468), (mid.x, mid.y, mid.z - 0.016), 0.060, 0.052, WOOD_D)
+    slab(P, 'die_seat', 0.270, 0.330, -0.085, 0.085, BT_Z1 - 0.002, 0.690, WOOD_D, WOOD_M)
+    hx = hopper_x()
+    def sq(w, d, z): return [Vector((hx + x, y, z)) for x, y in ((w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2), (-w / 2, -d / 2))]
+    slab(P, 'throat', hx - 0.062, hx + 0.062, -0.062, 0.062, AX_Z + 0.108, 0.975, METAL, METAL_L)
+    P.loft('hopper', [sq(0.128, 0.128, 0.968), sq(0.333, 0.328, 1.215), sq(0.333, 0.328, 1.248), sq(0.290, 0.285, 1.248), sq(0.115, 0.115, 1.012)],
+           lambda j, k: (WOOD_M, WOOD_D, WOOD_D, WOOD_M)[j], METAL, WOOD_D)
+    P.torus_loft('rim', [sq(0.351, 0.346, 1.208), sq(0.351, 0.346, 1.238), sq(0.318, 0.313, 1.238), sq(0.318, 0.313, 1.208)], METAL_D)
+    return P
+
+def lod_chamber():
     P = Part('Chamber')
-    d = 2 * math.pi / STAVES; gap = 0.0025; ch = 0.004; tch = 0.006
-    for k in range(STAVES):
-        c = -math.pi / 2 + k * d; a, b = c - d / 2, c + d / 2
-        ro = BK_AO / math.cos(d / 2); ri = BK_AI / math.cos(d / 2)
-        ua, ub = Vector((math.cos(a), math.sin(a))), Vector((math.cos(b), math.sin(b)))
-        na, nb = Vector((-ua.y, ua.x)), Vector((-ub.y, ub.x))
-        fa = (ub * ro - ua * ro).normalized()
-        pts = [ua * ri + na * gap, ua * (ro - ch) + na * gap, ua * ro + fa * (ch + gap),
-               ub * ro - fa * (ch + gap), ub * (ro - ch) - nb * gap, ub * ri - nb * gap]
-        prof = [(p.x, p.y) for p in pts]
-        rings = [[Vector((x, y, z)) for x, y in inset(prof, dd)] for z, dd in ((TT_Z1, 0), (BK_Z1 - tch, 0), (BK_Z1, tch))]
-        outer = CREAM if k % 2 == 0 else CREAM_B
-        sides = {0: CREAM_D, 1: CREAM_D, 2: outer, 3: CREAM_D, 4: CREAM_D, 5: CREAM_IN}
-        P.loft('stave', rings, lambda j, kk: sides[kk] if j == 0 else (CREAM_IN if kk == 5 else CREAM), CREAM_IN, CREAM)
-    # Hoops align to the stave faces; eight evenly spaced mirror-symmetric hex rivets.
-    for hi, (zc, h) in enumerate(HOOPS):
-        aoi, aoo = BK_AO - 0.004, BK_AO + HOOP_T
-        def hring(apo, z):
-            r = apo / math.cos(d / 2)
-            return [Vector((r * math.cos(-math.pi / 2 + (k + 0.5) * d), r * math.sin(-math.pi / 2 + (k + 0.5) * d), z)) for k in range(STAVES)]
-        P.torus_loft('hoop', [hring(aoi, zc - h / 2), hring(aoo, zc - h / 2), hring(aoo, zc + h / 2), hring(aoi, zc + h / 2)], METAL)
-        for k in sorted({round(j*STAVES/8) % STAVES for j in range(8)}):
-            if hi == 1 and k == 0: continue                    # front rivet of the lower hoop sits under the spout flange
-            c = -math.pi / 2 + k * d; u = Vector((math.cos(c), math.sin(c), 0))
-            p0 = Vector((0, 0, zc)) + u * (aoo - 0.003); p1 = Vector((0, 0, zc)) + u * (aoo + 0.016)
-            sweep(P, 'rivet', p0, p1, ngon(0.019, 6, math.pi / 2), [(0, 1, 0), (1, 0.72, 0)], METAL, METAL, METAL_L, ref=(0, 0, 1))
-    # Three solid walls form an open U-channel (no top, visibly open along its length).
-    a=Vector((0,-.237,.490)); b=Vector((0,-.451,.383))
-    # A concave U cross section is watertight as a solid extrusion.
-    prof=[(-.050,-.028),(.050,-.028),(.050,.030),(.037,.030),(.037,-.014),(-.037,-.014),(-.037,.030),(-.050,.030)]
-    sweep(P,'spout',a,b,prof,[(0,1,0),(1,1,0)],METAL,METAL_D,METAL_L,ref=(1,0,0))
+    # feed housing with both of its flanges as one shell
+    a0, a1, b0, b1 = HOUS_X[0], HOUS_X[0] + 0.055, HOUS_X[1] - 0.030, HOUS_X[1] + 0.010
+    revolve(P, 'housing', [(a0, BORE), (a0, 0.136), (a1, 0.136), (a1, 0.118), (b0, 0.118), (b0, 0.136), (b1, 0.136), (b1, BORE)], 8,
+            lambda j, k: (METAL_L, METAL, METAL_L, METAL_D, METAL_L, METAL, METAL_L, METAL_D)[j], axis='x', c=(0, 0, AX_Z), closed=True)
+    # last flange and the tapering die as one shell
+    revolve(P, 'die', [(0.185, 0.136), (0.230, 0.136), (0.230, 0.118), (0.300, 0.083), (0.318, 0.083), (0.318, 0.050), (0.185, BORE)], 8,
+            lambda j, k: (METAL, METAL_L, METAL_D, METAL, METAL_L, METAL_D, METAL_L)[j], axis='x', c=(0, 0, AX_Z), closed=True)
+    for k in range(8):
+        a = k * 45 + 22.5
+        lbeam(P, 'bar', ax(CAGE_X[0] - 0.006, a, 0.1135), ax(CAGE_X[1] + 0.010, a, 0.1135), 0.025, 0.018, METAL_D, cap=METAL,
+              ref=ax(0, a, 1) - Vector((0, 0, AX_Z)))
+    revolve(P, 'ring', [(0.038, 0.128), (0.064, 0.128), (0.051, 0.1135)], 8, METAL, axis='x', c=(0, 0, AX_Z), closed=True)
+    def rect(w, d, z): return [Vector((x, -0.008 + y, z)) for x, y in ((0.050 + w / 2, -d / 2), (0.050 + w / 2, d / 2),
+                                                                     (0.050 - w / 2, d / 2), (0.050 - w / 2, -d / 2))]
+    P.loft('pan', [rect(0.250, 0.250, BT_Z1 - 0.002), rect(0.284, 0.294, 0.592), rect(0.252, 0.262, 0.592), rect(0.200, 0.210, 0.556)],
+           lambda j, k: (METAL, METAL_L, METAL_D)[j], METAL, OIL)
+    prof = [(-.045, -.016), (.045, -.016), (.045, .030), (.030, .030), (.030, 0), (-.030, 0), (-.030, .030), (-.045, .030)]
+    sweep(P, 'spout', (BOT[0], -0.138, 0.568), (BOT[0], -0.352, 0.505), prof, [(0, 1, 0), (1, 1, 0)], METAL, METAL_L, METAL_L, ref=(1, 0, 0))
     return P
 
-def build():
-    coll=pc.clear_collection(NAME)
-    bpy.context.window.scene=bpy.data.scenes[NAME+'_Build']
-    img=pc.atlas_image(TEX_NAME,os.path.join(ART,'Textures',TEX_NAME),PAL); mat=pc.material(MAT_NAME,img)
-    root=bpy.data.objects.new(NAME,None); coll.objects.link(root)
-    obs={}
-    for P,piv,skip in ((build_frame(),(0,0,0),('hopper','hopper_block','fill')),(build_screw(),(0,0,SCREW_PIVOT_Z),('spindle',)),(build_plate(),(0,0,(PLATE_Z0+PLATE_Z1)/2),()),(build_basket(),(0,0,TT_Z1),())):
-        obs[P.name]=pc.to_object(P,NAME,coll,mat,piv,root,mirror_skip=skip)
-    bpy.context.view_layer.update()
-    total=pc.report(obs)
-    assert 1800 <= total <= 3500, total
-    print('CONTACTS platform top = chamber base',TT_Z1,'plate radius',PLATE_R,'< inner apothem',BK_AI,'plate top',PLATE_Z1,'< rim',BK_Z1)
-    print('CONTACTS screw bottom',SP_Z0,'<= collar top',COLLAR_Z1,'nut rests on beam 1.06; hopper rests on block 1.115; feet z=0; SNAP n/a freestanding')
-    fbx=pc.export(NAME,coll,root,os.path.join(ART,'Meshes',NAME+'.fbx')); pc.verify(fbx)
-    pc.save_lib(os.path.join(ART,'Blend',NAME+'.blend'),coll,mat,img)
-    return obs
-# Convert the shared diagnostic to a hard acceptance gate locally, without editing common code.
-_check=pc.comp_checks
-def checked(P,mirror_skip=()):
-    result=_check(P,mirror_skip)
-    assert result['nonmanifold']==result['loose']==result['degenerate']==0,result
-    assert result['mirror']<1e-5 and not result['problems'],result
-    return result
-pc.comp_checks=checked
-OBS=build()
-args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-OUT=args[0] if args else os.path.join(ART,'Previews',NAME+'_Preview.png')
-PCT=50 if len(args)>1 and args[1]=='check' else 100
-exec(compile(open(os.path.join(os.path.dirname(__file__),'render_preview.py'),encoding='utf8').read(),'render_preview.py','exec'))
+def lod_screw():
+    P = Part('Screw')
+    rod(P, 'shaft', (-0.530, 0, AX_Z), (-0.255, 0, AX_Z), 0.026, METAL_L, n=6)
+    rod(P, 'core', (-0.265, 0, AX_Z), (0.205, 0, AX_Z), CORE_R, WOOD_DD, n=6)
+    seg = 6; turns = (FL_X[1] - FL_X[0]) / FL_PITCH; steps = round(turns * seg); rings = []
+    for i in range(steps + 1):
+        x = FL_X[0] + (FL_X[1] - FL_X[0]) * i / steps; a = 2 * math.pi * turns * i / steps
+        d = Vector((0, math.cos(a), math.sin(a))); c = Vector((x, 0, AX_Z))
+        rings.append([c + d * (CORE_R - 0.012) + Vector((-0.019, 0, 0)), c + d * FL_R + Vector((-0.012, 0, 0)),
+                      c + d * FL_R + Vector((0.012, 0, 0)), c + d * (CORE_R - 0.012) + Vector((0.019, 0, 0))])
+    P.loft('flight', rings, lambda j, k: (METAL_L, CREAM_IN, METAL_L, WOOD_DD)[k], METAL, METAL)
+    return P
+
+def lod_wheel():
+    P = Part('Wheel')
+    x0, x1 = WHEEL_X - WHEEL_T / 2, WHEEL_X + WHEEL_T / 2
+    revolve(P, 'rim', [(x0, WHEEL_RI), (x1, WHEEL_RI), (x1, WHEEL_RO - 0.003), (x0, WHEEL_RO - 0.003)], 16,
+            lambda j, k: (RED_D, RED, RED_D, RED)[j], axis='x', c=(0, 0, AX_Z), closed=True)
+    for k in range(4):
+        a = math.radians(90 * k + 45); d = Vector((0, math.cos(a), math.sin(a))); c = Vector((WHEEL_X, 0, AX_Z))
+        lbeam(P, 'spoke', c + d * 0.045, c + d * (WHEEL_RI + 0.012), 0.034, 0.048, RED, ref=(1, 0, 0))
+    revolve(P, 'hub', [(WHEEL_X - 0.052, 0.062), (WHEEL_X + 0.046, 0.062)], 8, METAL, axis='x', c=(0, 0, AX_Z), cap0=METAL_L, cap1=METAL)
+    rod(P, 'nut', (WHEEL_X - 0.074, 0, AX_Z), (WHEEL_X - 0.048, 0, AX_Z), 0.032, METAL_L, n=6)
+    k = Vector((WHEEL_X, -GRIP_R * math.sqrt(0.5), AX_Z + GRIP_R * math.sqrt(0.5)))
+    rod(P, 'boss', k + Vector((-0.036, 0, 0)), k, 0.040, METAL, cap=METAL_L, n=6)
+    rod(P, 'grip', k + Vector((-0.124, 0, 0)), k + Vector((-0.030, 0, 0)), 0.030, WOOD, cap=WOOD_D, n=6)
+    return P
+
+LOD_SEEDS = (0, 2, 3, 5, 7, 8, 9, 11)                                      # indices into SEEDS
+
+def lod_seeds():
+    P = Part('Seeds')
+    hx = hopper_x()
+    def sq(w, z): return [Vector((hx + x, y, z)) for x, y in chamf_rect(w, w - 0.006, 0.02)]
+    P.loft('heap', [sq(0.226, 1.135), sq(0.292, 1.214), sq(0.205, 1.262), sq(0.080, 1.296)], WOOD_DD, WOOD_DD, WOOD_DD)
+    for i in LOD_SEEDS:
+        x, y, z, r = SEEDS[i]; m = max(abs(x), abs(y))
+        surf = 1.296 if m <= 0.040 else (1.296 - (m - 0.040) * 0.544 if m <= 0.1025 else 1.262 - (m - 0.1025) * 1.10)
+        blob(P, 'seed', (hx + x, y, surf + 0.005 + (z - 1.22) * 0.08), 0.040, 0.027, 0.016,
+             CREAM_B if i % 3 == 0 else (CAKE if i % 3 == 1 else CREAM_IN), math.radians(r), math.radians(12), n=4)
+    return P
+
+def lod_cakes():
+    P = Part('Cakes')
+    rod(P, 'extrude', (0.255, 0, AX_Z), (0.368, 0, AX_Z), 0.0548, CAKE, cap=WOOD_DD, n=8)
+    def disc(name, c, axis, r, h):
+        a = Vector(axis).normalized()
+        sweep(P, name, Vector(c) - a * h / 2, Vector(c) + a * h / 2, ngon(r, 8, math.pi / 8), [(0, 1, 0), (1, 0.97, 0)],
+              lambda j, k: WOOD_DD if k % 2 == 0 else CAKE, CAKE, CAKE, ref=(0, 1, 0))
+    t, e1, nrm = chute_frame()
+    for q, side in ((0.34, 0.008), (0.66, -0.009), (0.95, 0.006)):
+        disc('disc', CH_A.lerp(CH_B, q) + nrm * 0.0195 + e1 * side, nrm, 0.060, 0.040)
+    for i, (x, y) in enumerate(((0.0, 0.0), (0.008, -0.006), (-0.006, 0.007), (0.004, 0.002))):
+        disc('stack', (CAKE_STACK[0] + x, CAKE_STACK[1] + y, 0.020 + i * 0.039), (0, 0, 1), 0.086 - i * 0.003, 0.040)
+    return P
+
+def lod_bottle():
+    P = Part('Bottle')
+    c = (BOT[0], BOT[1], 0)
+    # the label is a whole colour band of the glass: straight borders at any distance
+    prof = [(0.0, 0.095), (0.018, 0.109), (0.062, 0.112), (0.124, 0.112), (0.205, 0.108), (0.268, 0.052), (0.340, 0.036)]
+    revolve(P, 'glass', prof, 10, lambda j, k: (OIL, OIL, CREAM, OIL, GLASS, GLASS)[j], c=c, cap0=OIL, cap1=GLASS, ground=True)
+    revolve(P, 'funnel', [(0.326, 0.032), (0.366, 0.034), (0.430, 0.087), (0.430, 0.073), (0.378, 0.030)], 8,      # keeps the neck stem
+            lambda j, k: (METAL, METAL, METAL_L, METAL_D, METAL_D)[j], c=c, closed=True)
+    revolve(P, 'oil', [(0.380, 0.032), (0.406, 0.058)], 8, OIL, c=c, cap0=OIL, cap1=OIL)
+    return P
+
+def lod_stream():
+    P = Part('Stream')
+    sweep(P, 'film', (BOT[0], -0.126, 0.5775), (BOT[0], -0.3515, 0.5112), [(-.0305, -.004), (.0305, -.004), (.0305, .007), (-.0305, .007)],
+          [(0, 1, 0), (1, 1, 0)], OIL, OIL, OIL, ref=(1, 0, 0))
+    path = [(-0.346, 0.5170), (-0.373, 0.485), (-0.378, 0.403)]
+    ps.path_sweep(P, 'drip', [Vector((BOT[0], y, z)) for y, z in path], (1, 0, 0),
+                  [(-0.0045, -0.011), (0.0045, -0.011), (0.0045, 0.011), (-0.0045, 0.011)], OIL, OIL)
+    return P
+
+for _P in (lod_frame(), lod_chamber(), lod_screw(), lod_wheel(), lod_seeds(), lod_cakes(), lod_bottle(), lod_stream()):
+    st.add_lod1(_P)
+st.build((1800, 3500))
+st.connectivity()
+st.coplanar()
+if 'tris' in sys.argv: st.tri_table()
+
+def pose(deg):
+    R = Matrix.Translation((0, 0, AX_Z)) @ Matrix.Rotation(math.radians(deg), 4, 'X') @ Matrix.Translation((0, 0, -AX_Z))
+    return {'Screw': R, 'Wheel': R}
+allowed = {('Screw.shaft', 'Frame.bearing'), ('Screw.shaft', 'Frame.bush'),
+           ('Screw.core', 'Cakes.extrude'), ('Wheel.hub', 'Screw.shaft'), ('Wheel.nut', 'Screw.shaft')}
+st.motion('crank', [(f'{d} deg', pose(d)) for d in range(0, 360, 15)], allowed)
+
+PREVIEW = dict(view=(-0.62, -1.0, 0.46), fill_h=0.86, fill_w=0.74)
+if 'check' in sys.argv:
+    out = os.path.join(tempfile.gettempdir(), 'FarmProcessing_check', 'STA10'); os.makedirs(out, exist_ok=True)
+    print('ERRORS', st.errors)
+    station_render.preview(list(st.obs.values()), os.path.join(out, 'draft.png'), **PREVIEW)
+    print('draft', out)
+else:
+    st.finish(PREVIEW)

@@ -1,0 +1,64 @@
+# Store stills v2. Syntax: see FarmProcessingMediaCapture. Output: AssetStore/FarmProcessing/Media/raw_v2 (no text).
+# Press poses: STA_02 lever up 1.5 s / full pressure 6.3 s; STA_05 screw up 0 s / down 4.4 s (juice 1.4-5.6 s);
+# STA_10 turns all the time (oil stream 1.2-5.0 s). t=4.42 shows all three at work.
+
+# ---------- workshop (the buyer's demo scene) ----------
+scene Demo_WorkshopCourtyard
+cam K3_Cover      1950 1300   -0.20 5.70 -2.90   0.00 -0.12 3.20   44   t=2.60 STA_09=2.2 STA_11=1.4 front=1.25
+cam K4_Social     1200 630    -0.15 5.10 -2.55   0.05 0.60 3.75   40   t=4.42 STA_09=2.2 STA_11=1.4
+cam S01_Workshop  2400 1600   -2.30 5.05 -2.35   0.25 0.55 3.95   40   t=4.42 STA_09=2.2 STA_11=1.4
+cam S04_Juice     2400 1600    3.00 2.95 -1.45   0.10 0.75 2.55   32   t=3.00
+cam S05_Dairy     2400 1600    0.30 3.20 -0.95  -2.45 0.75 3.15   34   t=6.30 STA_01=0.6
+cam S06_Bakery    2400 1600    0.70 4.05  1.95  -0.45 0.70 6.75   40   t=2.20
+cam S07_SmokeOil  2400 1600   -0.75 3.55  0.75   2.60 0.85 5.15   35   t=2.70
+
+# ---------- media stage ----------
+scene Demo_Media
+fit K1_Icon       1024 1024   Icon/FMS_Workshop_STA_05_Animated   -28 18 26 0.07   t=1.80 ss=4
+cam K2_Card       1260 840    175.00 3.05 -5.35   175.00 0.30 0.60   26.5 t=2.60 ss=3
+cam S02_Presses   2400 1600   175.00 2.75 -5.00   175.02 0.78 0.60   27   t=2.90
+fit S03a_JuicePress   2400 1600   Presses/FMS_Workshop_STA_05_Animated   -30 24 28 0.04   t=2.60
+fit S03b_CheesePress  2400 1600   Presses/FMS_Workshop_STA_02_Animated    28 18 28 0.04   t=6.30
+fit S03c_OilPress     2400 1600   Presses/FMS_Workshop_STA_10_Animated   -18 24 28 0.04   t=4.42
+
+# moving parts: pairs with an identical camera
+fit M1_DoorsTrays_a   2400 900   Moving/FMS_Workshop_STA_09_Animated,Moving/FMS_Workshop_STA_11_Animated,Moving/FMS_Workshop_STA_08_Animated   -12 20 28 0.05   t=0 STA_11=5.9
+fit M1_DoorsTrays_b   2400 900   Moving/FMS_Workshop_STA_09_Animated,Moving/FMS_Workshop_STA_11_Animated,Moving/FMS_Workshop_STA_08_Animated   -12 20 28 0.05   t=2.2 STA_11=1.4 STA_08=4.4
+cam M2_Presses_a      2400 900    175.00 2.45 -5.25   175.02 0.74 0.60   22   t=0 STA_02=1.5
+cam M2_Presses_b      2400 900    175.00 2.45 -5.25   175.02 0.74 0.60   22   t=4.42 STA_02=6.3
+
+# level of detail: one station, one camera
+fit L_lod0        1200 900    Lod/FMS_Workshop_STA_05   -24 22 28 0.08   lod=0
+fit L_lod1        1200 900    Lod/FMS_Workshop_STA_05   -24 22 28 0.08   lod=1
+fit L_lod0_wire   1200 900    Lod/FMS_Workshop_STA_05   -24 22 28 0.08   lod=0 wire=Lod ss=1
+fit L_lod1_wire   1200 900    Lod/FMS_Workshop_STA_05   -24 22 28 0.08   lod=1 wire=Lod ss=1
+
+# modular kit
+cam S11_ModulesApart  2400 1600   125.30 6.90 -7.40   125.30 0.55 1.20   34
+cam S11_ModulesBay    2400 1600   145.90 5.10 -5.20   149.85 1.05 1.90   28
+
+# ---------- compositions (buyer's demo scene), one cell of the 4 x 2 grid each ----------
+scene Demo_Compositions
+fit C_CMP_01  900 750   CMP_01_Dairy        40 33 23 0.03   t=0
+fit C_CMP_02  900 750   CMP_02_Juice        40 33 23 0.03
+fit C_CMP_03  900 750   CMP_03_Grain        40 33 23 0.03
+fit C_CMP_04  900 750   CMP_04_JamDrying    40 33 23 0.03
+fit C_CMP_05  900 750   CMP_05_Bakery       40 33 23 0.03
+fit C_CMP_06  900 750   CMP_06_SeedOil      40 33 23 0.03
+fit C_CMP_07  900 750   CMP_07_Smokehouse   40 33 23 0.03
+fit C_CMP_08  900 750   CMP_08_Honey        40 33 23 0.03
+
+# ---------- catalogue (buyer's demo scene) ----------
+scene Demo_Catalog
+fit S12_Stations   2400 1600   Catalog_STA   9 45 24 0.04
+fit S13_Tools      2400 1600   Catalog_TOL   9 52 24 0.04
+fit S14_Products   2400 1600   Catalog_PRD   9 50 24 0.04
+fit S15_Furniture  2400 1600   Catalog_FUR   9 40 24 0.04
+fit S16_Modules    2400 1600   Catalog_MOD   9 44 24 0.04
+
+# ---------- media catalogue stage ----------
+scene Demo_MediaCatalog
+fit S17_FullCollection  2400 1600   All72       0 46 22 0.03
+origin 60 0
+swatches -2.37 1.95 1.55   11 0.36 0.07
+fit S18_Materials       2400 1600   Materials,Swatches   0 17 26 0.05

@@ -32,3 +32,7 @@ Verdict SHIP WITH NOTES: minor reference differences above; Unity import remains
 Round1: arch visibly too thin relative to dome; incorrect dark exterior triangle from centroid-only chamber colouring; camera too far left. Increased outer arch radius .38 to .425 and plaster support to .443, classify chamber faces by inward normal, yaw reduced to19deg and elevation18deg. Body/door 2492/410=2902 tris; topology0, mirror0, gaps0; thumbnail readable.
 
 Round2: 2902 tris, all mesh/mirror/contact checks zero. Back and door-open100deg views inspected: chamber open, hollow chimney readable, no detached parts. Three remaining differences: cream bridge halo too wide, handle thin, footprint too deep (1.506m). Reduced bridge to .430, handle to45mm, moved leg Y centres40mm inward; camera elevation21deg for round3. Stand feet now only4cm splay in depth relative to top caps; tops still overlap caps.
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 2270 tris (78 % of LOD0 2902; the old
+Decimate LOD1 had 1450). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-09.

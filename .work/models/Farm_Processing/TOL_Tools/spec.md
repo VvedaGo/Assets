@@ -123,3 +123,10 @@ Deliberate deviation: the MOD-09 ref has an ARCHED frame + leaf; the leaf is rec
 MOD-06/07 are simpler than their catalogue budget minimum (the refs are plain blocks); tris are a ceiling, not a target.
 Rounds: 1 + final gate. Fixes: MOD-11 degenerate faces (zero-height bands) → 3 stacked solids (572 → 180 tris); MOD-10 rail/plank gap; MOD-09 bigger handle/hinges; MOD-12 caps were hidden by the braces → braces turned along the wall as in the ref.
 Checks: non-manifold/loose/degenerate 0, no gaps, SNAP OK; FBX re-import 2 nodes, tris/dims match, texture found. Unity not verified.
+
+## QA fixes 2026-12-03 (independent QA D1, D4)
+- MOD-09: the diagonal brace was extruded 140 mm in DEPTH (profile axes swapped for `ref=(0,1,0)`); now 140 mm wide in the door
+  plane, 23.5 mm thick, 3 mm behind the batten face. Only these 12 triangles changed; bounds 0.96 x 0.185 x 2.02 unchanged.
+- TOL-15: the hanging eye now stands across the rail (YZ plane), radius 33.7 mm (was 21 mm, in XZ). Size 0.066 x 0.078 x 0.186.
+- FUR-10: rail diameter 40 mm (was 92 mm); bounds unchanged.
+- Export: `-- <ID> export` is atomic and refuses to change an atlas PNG. Paths are relative to the script.

@@ -1,5 +1,7 @@
 # Каталог Farm Processing & Workshops
 
+> **Исторический документ.** Актуально: [AssetStore/FarmProcessing/PACKAGE_METADATA.md](../../AssetStore/FarmProcessing/PACKAGE_METADATA.md).
+
 Проектные цели, 2026-11-13. Размеры: X × Z × Y, метры. Все 72 позиции пока planned.
 Одна строка — самостоятельное семейство предмета, а не гарантированно один mesh datablock.
 Внутренние подвижные детали, LOD и готовые композиции считаются отдельно после производства.

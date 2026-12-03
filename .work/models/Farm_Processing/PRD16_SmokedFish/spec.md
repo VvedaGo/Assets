@@ -55,3 +55,7 @@ Rebuild: headless Blender5.2 --python build_smoked_fish.py -- export. Local scri
 
 
 Latest cleanup note: automatic approval review rejected deletion of C:/Users/Sergv/AppData/Local/Temp/FarmProcessing_check/PRD16 as blocked by policy; final check renders remain there. Art folder has exactly one final preview.
+
+## QA fix 2026-12-03 (D4)
+- PRD-16: the cord loop now stands across the rail (YZ plane), inner half-width 22 mm; fish, height 0.40 and pivot unchanged (120 triangles changed). Depth 0.064 (was 0.061).
+- Export is atomic, atlas byte-identical; paths relative to the script.

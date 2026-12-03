@@ -60,3 +60,7 @@ Checks: 0 non-manifold / loose / degenerate per part; X-mirror exact on all part
 lid bottom = barrel top 0.585; rod-to-grommet clearance 9.7 mm (rod apothem 16.2 mm, grommet 25.9 mm, lid hole 27.5 mm).
 Dasher slides along local Z (Unity Y): up to 0.49 m (cross reaches the lid), down 0.04 m (cross reaches the bottom board).
 FBX re-import: 4 nodes (root + Body/Lid/Dasher), 1448 tris, dims 0.449/0.449/1.0, texture found in FMS_Workshop_STA_03.fbm (256x256).
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1128 tris (78 % of LOD0 1448; the old
+Decimate LOD1 had 724). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-03.

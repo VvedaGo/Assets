@@ -2,7 +2,7 @@
 import sys, os, tempfile
 from PIL import Image
 tag = sys.argv[1]; d = os.path.join(tempfile.gettempdir(), 'FarmProcessing_check', 'STA-01')
-ref = Image.open(r"C:\Users\Sergv\orca\workspaces\VFX\master-2\planning\FarmProcessing\references\STA-01.png").convert('RGB')
+ref = Image.open((str(__import__('pathlib').Path(__file__).resolve().parents[4]) + r'\planning\FarmProcessing\references\STA-01.png')).convert('RGB')
 ren = Image.open(os.path.join(d, tag + '_ref.png')).convert('RGB')
 H = 400
 ref = ref.resize((round(ref.width * H / ref.height), H)); ren = ren.resize((round(ren.width * H / ren.height), H))

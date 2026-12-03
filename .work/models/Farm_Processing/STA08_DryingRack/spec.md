@@ -51,3 +51,7 @@ QA verdict: SHIP WITH NOTES for documented footprint deviation and minor stylist
 - art/Farm_Processing/Previews/FMS_Workshop_STA_08_Preview.png
 
 Check/compare PNGs were inspected then removed from the STA08 temporary directory; art contains exactly one final preview.
+
+## LOD1 2026-12-03 (independent QA D2)
+LOD1 is now made by `_common/build_lod1_clean.py` (chamfer removal, no Decimate): 1252 tris (72 % of LOD0 1740; the old
+Decimate LOD1 had 870). LOD0 is unchanged. Do not run `Tools/blender/make_lod1.py` on STA-08.

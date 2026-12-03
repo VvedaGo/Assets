@@ -1,6 +1,6 @@
 import bpy,bmesh,math,os,sys,tempfile
 from mathutils import Vector
-ROOT=r'C:\Users\Sergv\orca\workspaces\VFX\master-2'
+ROOT=str(__import__('pathlib').Path(__file__).resolve().parents[4])
 HERE=os.path.join(ROOT,'.work/models/Farm_Processing/STA09_BreadOven')
 sys.path.insert(0,os.path.join(ROOT,'.work/models/Farm_Processing/_common'))
 import processing_common as pc

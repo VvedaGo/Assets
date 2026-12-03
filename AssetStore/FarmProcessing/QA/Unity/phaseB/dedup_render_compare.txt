@@ -1,0 +1,15 @@
+Atlas/material sharing, render comparison (24 framing cameras of the 4 scenes, 1920x1080, 2x supersampling), 2026-12-03
+
+Before sharing: 73 textures (44 byte-unique), 73 model materials (44 unique settings). Identical groups: 26 + 3 + 3.
+After sharing:  44 textures, 44 model materials; 58 redundant files removed (29 png + 29 mat), canonical GUIDs kept;
+no reference to a removed GUID remains in Assets/. No byte-identical non-meta files left in Assets/FarmProcessing.
+
+A) same saved scenes, before vs after sharing:
+   18 of 24 shots pixel-identical.
+   5 shots differ in 2..194 pixels (of 2 073 600), max channel delta 27, only along coplanar overlaps where draw order
+   (which depends on the material) decides z-fighting: Courtyard Hero/Alt/Cover/Social, Media Card.
+   CMP_06_SeedOil: 5 pixels, delta 13 - also differs between two runs with no change at all (nondeterministic).
+   The largest of those strips (canopy beam MOD-07 coplanar with the post MOD-06) was then removed by moving the two
+   beams 3 mm forward; later courtyard differences come from that move and its shadow.
+B) shared light backdrop (Catalog + Compositions): Catalog, Compositions and Media shots unchanged.
+C) courtyard rebuilt twice without changes: identical (apart from the CMP_06 pixels in the compositions scene).

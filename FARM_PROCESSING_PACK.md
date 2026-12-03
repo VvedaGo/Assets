@@ -1,5 +1,7 @@
 # Farm Processing & Workshops — детальный план
 
+> **Исторический документ.** Актуально: [AssetStore/FarmProcessing/PACKAGE_METADATA.md](AssetStore/FarmProcessing/PACKAGE_METADATA.md).
+
 Дата: 2026-11-13. Версия плана: 0.1. Статус: тема выбрана пользователем, состав и цена предложены для производства.
 
 Это план нового продукта, а не отчёт о готовом ассете. Модели, анимации, сцены и проверенный экспорт пока отсутствуют. Все размеры, tris, сроки и расходы ниже — оценки. Источники стандартов: [REQUIREMENTS.md](REQUIREMENTS.md), [PLAN.md](PLAN.md), планы Farm Yard и Farm Nature из соседних рабочих папок.

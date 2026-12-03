@@ -1,4 +1,34 @@
-﻿# STA-11 Smoking cabinet
+# STA-11 Smoking cabinet - FMS_Workshop_STA_11
+
+## Fix 2026-12-03 (current state; supersedes the door, rack, size, tris and pipeline statements below)
+Defects found by Unity QA: D handle and hinges were on the inner face, the closed door sat ~15 mm inside the front frame (handle
+through the upper rack), the rack edges ran 10 mm into the front posts.
+
+- Door: 0.66 x 0.67 x 0.05 m overlay door, closed it sits in front of the frame (door back y -0.340, frame ends y -0.336).
+  Strap hinges and the D handle are on the OUTER face; inner face has two ledges and two through-bolt plates. Real hinge: vertical
+  axis (-0.33, -0.408) in front of the left edge, fixed half (leaf + knuckle) on the left post, door half on the door.
+- Pose in the file: OPEN by 100 deg (as before: same look in compositions and scenes, racks visible). Closed = +100 deg about
+  Blender Z from the file pose. Opening angle 0..110 deg checked without intersections.
+- Racks: 0.516 x 0.52 m (rest on widened cleats, clear of posts and back boards). Slide -Y 0..0.22 m, clean with the door at
+  >= 88 deg opening.
+- Z-fighting: caps, rails, boards, corner bricks and rack rails offset by 0.5-1 mm; no same-facing coplanar overlaps remain.
+- LOD1 is authored in the build script (bricks = 6-tri pyramids buried in the mortar, merged slabs/boards/gable, bolts dropped).
+  Tris LOD0 2988 (Body 2308, Door 416, Rack_1 132, Rack_2 132; budget 1600-3000) / LOD1 1728 (1192, 272, 132, 132 = 58 %).
+- Size, stored pose: 0.952 x 1.474 x 1.800 m; door closed 0.906 x 0.873 x 1.800 (previous stored 0.907 x 1.363).
+- Atlas and material unchanged (PNG byte-identical). Node names unchanged; LOD1 nodes are `<part>_Low1` (art/ had old `_LOD1`).
+- Preview camera unchanged (+X side, like the reference): it shows the inner face of the open door, the handle peeks past it.
+
+### Rebuild (headless, paths relative to the script)
+1. `blender --background --factory-startup --python .work/models/Farm_Processing/STA11_Smoker/build_smoker.py`
+   (LOD0 + LOD1, checks, motion checks, export, `.fbm`, library `.blend`, preview; swapped into `art/` atomically; `-- check` = draft only)
+2. `blender ... --python .work/models/Farm_Processing/_common/qa_verify.py` (re-import check, STA-02/05/10/11)
+3. QA sheets: `qa_sta11.py -- render <art> <previous art> <tmp>`, then `python -I qa_sta11.py sheets <tmp> <repo>`
+**Do not run `Tools/blender/make_lod1.py` on this asset.**
+
+---
+
+# History: first build (2026-11)
+
 
 Material class: flat palette, one 256x256 atlas, no noise.
 Anchors: STA07_JamKettle brick proud-of-mortar construction, parametric voussoirs and slab seams; MOD04_WallWindow chunky posts and red square caps. Shared processing_common imported read-only.

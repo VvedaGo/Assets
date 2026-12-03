@@ -1,0 +1,49 @@
+prefabs=93 models=73 scenes=3 materials=46 textures=44 clips(assets)=19 controllers=15 scripts=0 shaders=0
+instantiateFail=0 missingTotal=0 rootsNotIdentity=0
+base prefabs=73 LOD0 sum=65544 avg=897.9 LOD1 sum=19848 box colliders=77 lodGroups=12 animators on base=0
+  FUR n=12 min=412 max=1244 sum=8308
+  MOD n=13 min=28 max=784 sum=4670
+  PRD n=18 min=160 max=1504 sum=10828
+  STA n=12 min=1448 max=3992 sum=29914
+  TOL n=18 min=164 max=1996 sum=11824
+shader art Universal Render Pipeline/Lit x44
+shader demo Universal Render Pipeline/Lit x2
+texture 256x256 filter=Point type=Default mip=False compr=Uncompressed ext=.png x44
+model meshes=175 uv0=175 uv1=0 skinned=0 avatars=0 fbxClips=0 empty=0
+clip FMS_Workshop_STA_01_Stir len=2.4 loop=True curves=7 events=0
+clip FMS_Workshop_STA_02_Press len=8 loop=True curves=13 events=0
+clip FMS_Workshop_STA_03_Churn len=1.4 loop=True curves=6 events=0
+clip FMS_Workshop_STA_04_Crush len=2 loop=True curves=9 events=0
+clip FMS_Workshop_STA_05_Press len=7 loop=True curves=13 events=0
+clip FMS_Workshop_STA_06_Grind len=3 loop=True curves=3 events=0
+clip FMS_Workshop_STA_07_Stir len=2 loop=True curves=7 events=0
+clip FMS_Workshop_STA_08_Trays len=6 loop=True curves=9 events=0
+clip FMS_Workshop_STA_09_DoorClose len=1 loop=False curves=3 events=0
+clip FMS_Workshop_STA_09_DoorCycle len=4.5 loop=True curves=3 events=0
+clip FMS_Workshop_STA_09_DoorOpen len=1 loop=False curves=3 events=0
+clip FMS_Workshop_STA_10_Press len=6 loop=True curves=7 events=0
+clip FMS_Workshop_STA_11_DoorClose len=1.2 loop=False curves=9 events=0
+clip FMS_Workshop_STA_11_DoorOpen len=1.2 loop=False curves=9 events=0
+clip FMS_Workshop_STA_11_SmokerCycle len=8 loop=True curves=9 events=0
+clip FMS_Workshop_STA_12_Extract len=1.6 loop=True curves=7 events=0
+clip Demo_Catalog_CameraTour len=25 loop=True curves=8 events=0
+clip Demo_Compositions_CameraTour len=32 loop=True curves=8 events=0
+clip Demo_WorkshopCourtyard_CameraTour len=62.9 loop=True curves=8 events=0
+controller FMS_Workshop_STA_01_Animated params=0 layers=1 : Stir*=FMS_Workshop_STA_01_Stir tr=0; 
+controller FMS_Workshop_STA_02_Animated params=0 layers=1 : Press*=FMS_Workshop_STA_02_Press tr=0; 
+controller FMS_Workshop_STA_03_Animated params=0 layers=1 : Churn*=FMS_Workshop_STA_03_Churn tr=0; 
+controller FMS_Workshop_STA_04_Animated params=0 layers=1 : Crush*=FMS_Workshop_STA_04_Crush tr=0; 
+controller FMS_Workshop_STA_05_Animated params=0 layers=1 : Press*=FMS_Workshop_STA_05_Press tr=0; 
+controller FMS_Workshop_STA_06_Animated params=0 layers=1 : Grind*=FMS_Workshop_STA_06_Grind tr=0; 
+controller FMS_Workshop_STA_07_Animated params=0 layers=1 : Stir*=FMS_Workshop_STA_07_Stir tr=0; 
+controller FMS_Workshop_STA_08_Animated params=0 layers=1 : Trays*=FMS_Workshop_STA_08_Trays tr=0; 
+controller FMS_Workshop_STA_09_Animated params=0 layers=1 : DoorCycle*=FMS_Workshop_STA_09_DoorCycle tr=0; DoorOpen=FMS_Workshop_STA_09_DoorOpen tr=0; DoorClose=FMS_Workshop_STA_09_DoorClose tr=0; 
+controller FMS_Workshop_STA_10_Animated params=0 layers=1 : Press*=FMS_Workshop_STA_10_Press tr=0; 
+controller FMS_Workshop_STA_11_Animated params=0 layers=1 : SmokerCycle*=FMS_Workshop_STA_11_SmokerCycle tr=0; DoorOpen=FMS_Workshop_STA_11_DoorOpen tr=0; DoorClose=FMS_Workshop_STA_11_DoorClose tr=0; 
+controller FMS_Workshop_STA_12_Animated params=0 layers=1 : Extract*=FMS_Workshop_STA_12_Extract tr=0; 
+controller Demo_Catalog_CameraTour params=0 layers=1 : Tour*=Demo_Catalog_CameraTour tr=0; 
+controller Demo_Compositions_CameraTour params=0 layers=1 : Tour*=Demo_Compositions_CameraTour tr=0; 
+controller Demo_WorkshopCourtyard_CameraTour params=0 layers=1 : Tour*=Demo_WorkshopCourtyard_CameraTour tr=0; 
+longest asset path=82
+external deps: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat, Packages/com.unity.render-pipelines.universal/Editor/AssetVersion.cs, Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader, Packages/com.unity.render-pipelines.universal/Runtime/UniversalAdditionalCameraData.cs
+

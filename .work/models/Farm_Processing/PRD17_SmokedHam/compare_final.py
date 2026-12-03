@@ -1,6 +1,6 @@
 from PIL import Image,ImageOps
 import os
-root=r'C:\Users\Sergv\orca\workspaces\VFX\master-2'
+root=str(__import__('pathlib').Path(__file__).resolve().parents[4])
 c=os.path.join(os.environ['TEMP'],'FarmProcessing_check/PRD17')
 ref=Image.open(os.path.join(root,'planning/FarmProcessing/references/PRD-17.png')).convert('RGB').crop((370,35,900,1095))
 im=Image.open(os.path.join(root,'art/Farm_Processing/Previews/FMS_Workshop_PRD_17_Preview.png')).convert('RGB').crop((450,35,830,766))

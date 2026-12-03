@@ -1,0 +1,57 @@
+[FarmProcessing] 11 clips, 9 animated prefab variants
+FMS_Workshop_STA_01_Stir  2,4 s  loop  parts: Paddle  (default state)
+FMS_Workshop_STA_03_Churn  1,4 s  loop  parts: Dasher  (default state)
+FMS_Workshop_STA_04_Crush  2,0 s  loop  parts: Crank, Roller_A, Roller_B  (default state)
+FMS_Workshop_STA_06_Grind  3,0 s  loop  parts: UpperStone (with hopper and Crank)  (default state)
+FMS_Workshop_STA_07_Stir  2,0 s  loop  parts: Paddle  (default state)
+FMS_Workshop_STA_08_Trays  6,0 s  loop  parts: Tray_1, Tray_2, Tray_3  (default state)
+FMS_Workshop_STA_09_DoorCycle  4,5 s  loop  parts: Door  (default state)
+FMS_Workshop_STA_09_DoorOpen  1,0 s  once  parts: Door
+FMS_Workshop_STA_09_DoorClose  1,0 s  once  parts: Door
+FMS_Workshop_STA_11_Racks  8,0 s  loop  parts: Rack_1, Rack_2, Door (30 deg swing)  (default state)
+FMS_Workshop_STA_12_Extract  1,6 s  loop  parts: Crank, Basket  (default state)
+
+== STA-01  Variant of FMS_Workshop_STA_01  animator True (base: False)  box kept True  LOD renderers 3/3
+  FMS_Workshop_STA_01_Stir: 2,40 s, loop True, curves 7, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 9 mm per 1/48
+    new crossings Paddle x static: 1286 (rest 140), t 0,20..2,35, x -0,274..-0,127 y 0,810..0,876 z -0,227..-0,048
+== STA-03  Variant of FMS_Workshop_STA_03  animator True (base: False)  box kept True  LOD renderers 3/3
+  FMS_Workshop_STA_03_Churn: 1,40 s, loop True, curves 6, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 16 mm per 1/48
+    no new crossings
+== STA-04  Variant of FMS_Workshop_STA_04  animator True (base: False)  box kept True  LOD renderers 4/4
+  FMS_Workshop_STA_04_Crush: 2,00 s, loop True, curves 9, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 0 mm per 1/48
+    no new crossings
+== STA-06  Variant of FMS_Workshop_STA_06  animator True (base: False)  box kept True  LOD renderers 3/3
+  FMS_Workshop_STA_06_Grind: 3,00 s, loop True, curves 3, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 0 mm per 1/48
+    no new crossings
+== STA-07  Variant of FMS_Workshop_STA_07  animator True (base: False)  box kept True  LOD renderers 3/3
+  FMS_Workshop_STA_07_Stir: 2,00 s, loop True, curves 7, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 13 mm per 1/48
+    new crossings Paddle x static: 1010 (rest 36), t 0,00..2,00, x -0,252..-0,061 y 0,724..0,724 z -0,069..0,202
+== STA-08  Variant of FMS_Workshop_STA_08  animator True (base: False)  box kept True  LOD renderers 4/4
+  FMS_Workshop_STA_08_Trays: 6,00 s, loop True, curves 9, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 68 mm per 1/48
+    no new crossings
+== STA-09  Variant of FMS_Workshop_STA_09  animator True (base: False)  box kept True  LOD renderers 2/2
+  FMS_Workshop_STA_09_DoorCycle: 4,50 s, loop True, curves 3, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 0 mm per 1/48
+    no new crossings
+  FMS_Workshop_STA_09_DoorOpen: 1,00 s, loop False, curves 3, missing paths 0, LOD1 follows True, largest part step 0 mm per 1/48
+    no new crossings
+  FMS_Workshop_STA_09_DoorClose: 1,00 s, loop False, curves 3, missing paths 0, LOD1 follows True, largest part step 0 mm per 1/48
+    no new crossings
+== STA-11  Variant of FMS_Workshop_STA_11  animator True (base: False)  box kept True  LOD renderers 4/4
+  FMS_Workshop_STA_11_Racks: 8,00 s, loop True, curves 9, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 68 mm per 1/48
+    new crossings Rack_2 x static: 496 (rest 416), t 0,67..2,33, x -0,280..0,280 y 0,980..1,015 z 0,292..0,320
+    new crossings Rack_1 x static: 496 (rest 416), t 2,17..3,83, x -0,280..0,280 y 0,720..0,755 z 0,292..0,320
+    new crossings Door x static: 188 (rest 36), t 5,17..6,83, x 0,284..0,320 y 0,520..1,118 z 0,320..0,336
+== STA-12  Variant of FMS_Workshop_STA_12  animator True (base: False)  box kept True  LOD renderers 4/4
+  FMS_Workshop_STA_12_Extract: 1,60 s, loop True, curves 7, missing paths 0, LOD1 follows True, seam 0,00 mm / 0,000 deg, largest part step 0 mm per 1/48
+    no new crossings
+
+Demo_WorkshopCourtyard: 9 animated stations
+  FMS_Workshop_STA_01_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_03_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_04_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_06_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_07_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_08_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_09_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_11_Animated: rest crossings with neighbours 0, new while moving 0
+  FMS_Workshop_STA_12_Animated: rest crossings with neighbours 0, new while moving 0

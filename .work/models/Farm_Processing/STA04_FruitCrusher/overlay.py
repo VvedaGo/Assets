@@ -2,7 +2,7 @@
 import sys, os, tempfile
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 tag = sys.argv[1]; d = os.path.join(tempfile.gettempdir(), 'FarmProcessing_check', 'STA-04')
-ref = Image.open(r"C:\Users\Sergv\orca\workspaces\VFX\master-2\planning\FarmProcessing\references\STA-04.png").convert('RGB')
+ref = Image.open((str(__import__('pathlib').Path(__file__).resolve().parents[4]) + r'\planning\FarmProcessing\references\STA-04.png')).convert('RGB')
 ren = Image.open(os.path.join(d, tag + '_ref.png')).convert('RGB')
 def bbox(im):
     bg = Image.new('RGB', im.size, im.getpixel((5, 5)))
