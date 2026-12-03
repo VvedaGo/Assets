@@ -98,6 +98,13 @@ Report: <fields from the brief>
   list of REQUIREMENTS 7.4 (or a recorded change).
 - Never: paid `generate_3d` or other paid 3D generators, asset downloads, Asset Store submission or publishing, pushing,
   reading secrets. Store images must be real Unity renders (MKT-01).
+- Store acceptance gates: AGENT_PIPELINE.md section 9 and REQUIREMENTS.md section 11 (STORE-01…19). Put the rules of the
+  current stage into the task envelope.
+- Э14 is checked by a fresh QA session that authored nothing in the pack. After fixes: new export, new QA round.
+- Before Э15 verify every description yourself against the final `.unitypackage` (card, pack README, release notes,
+  AI description, media manifest); mark stale documents as historical. List the owner-only items (personal edit of
+  Description and AI description, AI questions, publisher website, price, category, email).
+- One agent per live Blender and one per live Unity Editor; hand the Editor over between roles sequentially.
 
 ## Portion report to the owner (Russian, short)
 

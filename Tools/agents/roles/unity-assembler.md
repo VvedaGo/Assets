@@ -30,3 +30,12 @@ Edit shared PackTools code, lose `.meta`/GUIDs, put production tools or temp fil
 ## Report
 Prefab count vs accepted IDs; issues from ImportReport; real tris min/max/total LOD0, materials, textures; per shot:
 layout path, render path, rounds, remaining differences.
+
+## Store acceptance (REQUIREMENTS 11, STORE-07…11)
+- Animations: uniquely named clips and controllers on separate prefab variants; base prefabs without Animator; no
+  runtime scripts. Verify in Play Mode with sampled transform/scale/active, loop seams and intersections over phases.
+- Every shipped demo scene has exactly one enabled Main Camera; the media staging scene stays outside the pack folder.
+- Merge byte-identical atlases/materials in the builder, remove unused files, measure floating/intersecting items from
+  meshes, build colliders from a sensible pose (not an open door).
+- A second rebuild changes nothing meaningful; manual fixes are reproduced by the builder.
+- Do not commit or export files the Editor adds by itself (ProjectSettings churn, `Assets/MobileDependencyResolver`).
