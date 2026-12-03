@@ -87,9 +87,5 @@ LIMITATIONS
 Art pack with demo-level scripts: no physics simulation, no terrain following, no soil, crop or fluid simulation,
 no inventory, economy or saving, no characters, no sound. The cabs have a simple interior.
 
-FULL VERSION
-Farm Machinery (Full) adds harvesting machines and grain handling. Full contains this Lite folder (same file names
-and GUIDs), so importing Full over Lite updates it in place.
-
 SUPPORT
 Contact us through the publisher profile on the Asset Store.

@@ -123,10 +123,10 @@ namespace FarmMachinery.Editor
                     var big = Tractor("TRC-02", "Blue", 5.5f, 1f, 270f);
                     Hitch(big, Machine("TRL-01", 20f, -30f, 0f, "Grain"));
                     Drive(big, 1.5f, 0.6f, -0.06f);
-                    var green = Tractor("TRC-01", "Green", -9f, 9f, 115f);
+                    var green = Tractor("TRC-01", "Green", 0f, 13f, 115f);
                     Hitch(green, Machine("IMP-02", 30f, -30f, 0f));
-                    Machine("TRL-02", 4f, 12.5f, 200f, "Cargo");
-                    Machine("TRL-03", 10f, 13f, 160f);
+                    Machine("TRL-02", 8f, 13f, 200f, "Cargo");
+                    Machine("TRL-03", 14f, 12f, 160f);
                     return (V(-17.5f, 8.2f, -20f), V(-1.5f, 0.6f, -1f), 34f);
                 },
             };
@@ -232,7 +232,7 @@ namespace FarmMachinery.Editor
                     var tank = Machine("TRL-03", 0.9f, 9.4f, 222f);
                     Pose(tank, 1f);
                     Machine("TRL-01", 5.0f, 10.4f, 222f, "Grain");
-                    return (V(-5.2f, 6.4f, -0.6f), V(0.9f, 1.1f, 10.2f), 39f);
+                    return (V(-6.5f, 7.5f, -2.9f), V(0.9f, 1.1f, 10.2f), 39f);
                 },
             };
             yield return new Still
@@ -247,7 +247,7 @@ namespace FarmMachinery.Editor
                     weight.transform.position += Vector3.down * 0.07f;
                     var mower = Machine("IMP-04", 3.7f, 9.8f, 200f);
                     Pose(mower, 1f);
-                    return (V(-1.6f, 5.0f, 1.0f), V(0.4f, 0.55f, 9.0f), 40f);
+                    return (V(-2.0f, 5.8f, -0.4f), V(0.1f, 0.55f, 9.0f), 40f);
                 },
             };
             yield return new Still
@@ -262,8 +262,8 @@ namespace FarmMachinery.Editor
                     Machine("TRL-02", -1.5f, 15.5f, 205f, "Cargo");
                     Machine("TRL-03", 3.5f, 15f, 205f);
                     Machine("IMP-03", 9f, 15.5f, 200f);
-                    Machine("IMP-02", -8.5f, 0.2f, 200f);
-                    Machine("IMP-06", 9.5f, 0.6f, 160f);
+                    Machine("IMP-02", -6.0f, 0.2f, 200f);
+                    Machine("IMP-06", 6.6f, 0.6f, 160f);
                     return (V(0.5f, 11f, -15.5f), V(0.4f, 0.4f, 7.5f), 38f);
                 },
             };
@@ -297,7 +297,7 @@ namespace FarmMachinery.Editor
                     var big = Tractor("TRC-02", null, 0f, 1f, 270f);
                     Hitch(big, Machine("TRL-01", 25f, -30f, 0f, "Grain"));
                     Drive(big, 0.4f, 0f, 0f);
-                    Tractor("TRC-01", "Green", -6.2f, 8.0f, 230f);
+                    Tractor("TRC-01", "Green", -2.4f, 9.8f, 230f);
                     return (V(-8.6f, 4.8f, -11.6f), V(2.0f, 1.4f, 1.6f), 34f);
                 },
             };
@@ -609,6 +609,30 @@ namespace FarmMachinery.Editor
 
         // ------------------------------------------------------------------ neutral renders (Edit Mode, Demo_Catalog_Lite)
 
+        /// <summary>Moves the camera, keeping its direction, until the items under <paramref name="root"/> (not the backdrop) fill the frame.</summary>
+        private static (Vector3 From, Vector3 At) Fit(Camera camera, Transform root, Vector3 from, Vector3 at, float fov, float aspect, float fill)
+        {
+            var corners = root.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => !r.name.EndsWith("_Low1") && !r.name.StartsWith("Backdrop"))
+                .SelectMany(r => Enumerable.Range(0, 8).Select(i => r.transform.TransformPoint(r.localBounds.center +
+                    Vector3.Scale(r.localBounds.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)))))
+                .ToArray();
+            var forward = (at - from).normalized;
+            var rotation = Quaternion.LookRotation(forward);
+            var tanV = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            var tanH = tanV * aspect;
+            for (var pass = 0; pass < 30; pass++)
+            {
+                var local = corners.Select(c => Quaternion.Inverse(rotation) * (c - from)).ToArray();
+                float minU = local.Min(p => p.x / (p.z * tanH)), maxU = local.Max(p => p.x / (p.z * tanH));
+                float minV = local.Min(p => p.y / (p.z * tanV)), maxV = local.Max(p => p.y / (p.z * tanV));
+                var depth = local.Average(p => p.z);
+                var size = Mathf.Max(maxU - minU, maxV - minV) * 0.5f / fill;
+                from += rotation * new Vector3((minU + maxU) * 0.5f * tanH * depth, (minV + maxV) * 0.5f * tanV * depth, depth * (1f - size));
+            }
+            return (from, from + forward * 30f);
+        }
+
         /// <summary>Edit Mode: LOD0 | LOD1 pairs, colour line-up, catalogue sheet and icon. The scene is not saved.</summary>
         public static string RenderNeutral(string folder)
         {
@@ -620,9 +644,10 @@ namespace FarmMachinery.Editor
             var sheetFov = camera.fieldOfView;
             // the sheet camera is fitted for 16:9; keep its width on the 3:2 store frame
             var wide = Mathf.Atan(Mathf.Tan(sheetFov * 0.5f * Mathf.Deg2Rad) * (16f / 9f) / 1.5f) * 2f * Mathf.Rad2Deg;
-            Render(sheetFrom, sheetAt, wide, 2400, 1600, $"{folder}/19_Catalog.png");
-
             var root = scene.GetRootGameObjects().First(g => g.name == FarmMachineryPackBuilder.Config.Tag + "_Demo").transform;
+            foreach (var group in root.GetComponentsInChildren<LODGroup>()) group.ForceLOD(0);
+            var fitted = Fit(camera, root, sheetFrom, sheetAt, wide, 1.5f, 0.94f);
+            Render(fitted.From, fitted.At, wide, 2400, 1600, $"{folder}/19_Catalog.png");
             foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)).ToArray())
                 t.gameObject.SetActive(false);
 

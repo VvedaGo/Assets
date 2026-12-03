@@ -3,13 +3,15 @@
     python compose_media.py                 # images -> ../final_v2, manifest, contact sheet
     python compose_media.py video <frames>  # frames of FarmMachineryMedia.RenderSegment -> V1_Mechanisms.mp4 + upload copy
 
-Text is added only to the card, the cover, the first two seconds of the video (title and a short tagline) and the two LOD
-images (triangle counts). Everything else is copied or resized. No generative tools.
+Text is added only to the icon (series corner badge "3D" and a "LITE" plate, owner decision 2026-12-03), the card, the
+cover, the first two seconds of the video (title and a short tagline) and the two LOD images (triangle counts).
+Everything else is copied or resized. No generative tools.
 """
 import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
@@ -18,9 +20,11 @@ MEDIA = Path(__file__).resolve().parent.parent
 RAW, FINAL, ALT = MEDIA / "raw_v2", MEDIA / "final_v2", MEDIA / "alt"
 FONT = MEDIA.parent.parent / "Media" / "layout" / "fonts" / "Montserrat.ttf"
 
+UPLOAD_BYTES = 8_800_000
 TITLE = "Farm Machinery Lite"
 TAGLINE = "Hitch up and get to work"
 CREAM, SHADOW = (255, 247, 226), (24, 28, 34)
+RED, WHITE = (200, 71, 59), (255, 255, 255)   # series badge colour (Media/layout/build_media.py)
 
 SCREENSHOTS = [
     "05_FieldWork", "06_Articulated", "07_Cab", "08_PloughTurnover", "09_Tipping", "10_Spraying", "11_Mowing",
@@ -59,12 +63,23 @@ def icon():
     image = Image.open(RAW / "01_Icon.png").convert("RGB")
     background = Image.new("RGB", image.size, image.getpixel((4, 4)))
     box = ImageChops.difference(image, background).convert("L").point(lambda v: 255 if v > 10 else 0).getbbox()
-    side = int(max(box[2] - box[0], box[3] - box[1]) * 1.10)
+    # a little room to the top left for the two badges: the tractor sits right of and below the centre
+    side = int(max(box[2] - box[0], box[3] - box[1]) * 1.20)
     cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
     canvas = Image.new("RGB", (side, side), image.getpixel((4, 4)))
-    canvas.paste(image, (side // 2 - cx, side // 2 - cy))
+    canvas.paste(image, (int(side * 0.540) - cx, int(side * 0.545) - cy))
     canvas = ImageEnhance.Brightness(canvas).enhance(1.06)
-    return canvas.resize((1024, 1024), Image.LANCZOS)
+    return badges(canvas.resize((1024, 1024), Image.LANCZOS))
+
+
+def badges(image):
+    """the corner badge of the series, red triangle with a white 3D, and the LITE plate under it"""
+    draw = ImageDraw.Draw(image)
+    draw.polygon(((0, 0), (310, 0), (0, 310)), fill=RED)
+    draw.text((104, 88), "3D", font=font(112, "Black"), anchor="mm", fill=WHITE)
+    draw.rectangle((38, 328, 282, 424), fill=RED)
+    draw.text((160, 376), "LITE", font=font(74, "Black"), anchor="mm", fill=WHITE)
+    return image
 
 
 def compose():
@@ -76,7 +91,7 @@ def compose():
         manifest.append({"file": name, "size": list(image.size), "render": source, "processing": processing})
 
     big = icon()
-    save(big, "01_Icon_1024.png", "01_Icon.png (Demo_Catalog_Lite, Edit Mode)", "cropped to the tractor, brightness +6 %, resized")
+    save(big, "01_Icon_1024.png", "01_Icon.png (Demo_Catalog_Lite, Edit Mode)", "cropped to the tractor, brightness +6 %, resized, 3D corner badge and LITE plate")
     save(big.resize((160, 160), Image.LANCZOS), "01_Icon_160x160.png", "01_Icon.png", "as 1024, resized")
 
     card = titled("02_Card.png", None, 0.072, 0.13)
@@ -117,6 +132,25 @@ def contact(files):
     sheet.save(MEDIA / "FINAL_CONTACT_SHEET_v2.jpg", quality=88)
 
 
+def upload_copy(master, seconds):
+    """The copy for the Publisher Portal. Uploads of 20 MB and more ended in "Upload failed" at 99 %, 8.8 MB went through
+    in 1080p and 720p (2026-12-03), so the copy is encoded in two passes to stay under 9 MB. The master keeps the full
+    range of the JPEG frames (yuvj420p); web players expect TV range."""
+    target = ALT / "V1_Mechanisms_upload.mp4"
+    video_rate = str(int(UPLOAD_BYTES * 8 / seconds - 64000))
+    picture = ["-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
+               "-c:v", "libx264", "-preset", "veryslow", "-b:v", video_rate, "-profile:v", "high", "-level", "4.0",
+               "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+    source = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(master)]
+    with tempfile.TemporaryDirectory() as work:
+        log = ["-passlogfile", str(Path(work) / "pass")]
+        subprocess.run([*source, *picture, "-pass", "1", *log, "-an", "-f", "null", "-"], check=True)
+        subprocess.run([*source, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", *picture, "-pass", "2", *log,
+                        "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", str(target)], check=True)
+    if target.stat().st_size > 9_000_000:
+        raise SystemExit(f"{target.name} is {target.stat().st_size} bytes, over the 9 MB that the portal is known to take")
+
+
 def video(frames):
     frames = Path(frames)
     count = len(list(frames.glob("f*.jpg")))
@@ -140,11 +174,7 @@ def video(frames):
                     "-loop", "1", "-framerate", "30", "-i", str(overlay), "-filter_complex", graph,
                     "-frames:v", str(count), "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-movflags", "+faststart",
                     str(master)], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(master), "-f", "lavfi", "-i",
-                    "anullsrc=r=48000:cl=stereo", "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-profile:v", "high",
-                    "-level", "4.0", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart",
-                    str(ALT / "V1_Mechanisms_upload.mp4")], check=True)
+    upload_copy(master, count / 30)
     overlay.unlink()
     for path in (master, ALT / "V1_Mechanisms_upload.mp4"):
         print(path.name, round(path.stat().st_size / 1e6, 1), "MB", count / 30, "s")
