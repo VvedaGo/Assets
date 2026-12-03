@@ -43,7 +43,7 @@ def titled(im):
     d = ImageDraw.Draw(im)
     title, tag = font(int(h * 0.098), 'ExtraBold'), font(int(h * 0.040), 'SemiBold')
     d.text((w / 2, h * 0.862), 'FARM MACHINERY', font=title, fill=(242, 230, 201), anchor='mm')
-    d.text((w / 2, h * 0.945), 'LOW POLY', font=tag, fill=(255, 255, 255), anchor='mm')
+    d.text((w / 2, h * 0.945), 'ANIMATED LOW POLY', font=tag, fill=(255, 255, 255), anchor='mm')
     return im
 
 

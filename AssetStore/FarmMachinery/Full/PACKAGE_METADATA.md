@@ -8,7 +8,7 @@ Fields and rules: REQUIREMENTS.md 7.1–7.3 and section 11.
 ## Package Title
 
 ```text
-Farm Machinery - Low Poly Tractors & Harvesters
+Farm Machinery - Animated Low Poly Tractors & Harvesters
 ```
 
 ## Category
@@ -20,29 +20,29 @@ Farm Machinery - Low Poly Tractors & Harvesters
 ## Keywords / Tags
 
 ```text
-low poly, farm, tractor, combine, harvester, trailer, plough, baler, agriculture, machinery, vehicles, stylized, LOD, URP
+low poly, farm, animated, animation, tractor, combine, harvester, trailer, plough, baler, agriculture, machinery, vehicles, stylized, LOD, URP
 ```
 
 ## Summary
 
-<!-- characters incl. spaces: 185 -->
+<!-- characters incl. spaces: 177 -->
 
 ```text
-Low poly farm machines with moving parts: combine and forage harvesters with detachable headers, tractors, trailers, implements and grain yard. Prefabs, animations, playable demos. URP.
+Low poly farm machines with animations: combine and forage harvesters with detachable headers, trailers, baler and grain yard, plus tractors and implements. Playable demos. URP.
 ```
 
 ## Description
 
 ```text
-Farm Machinery is a set of 26 low poly farm machines built to work together: tractors, implements, trailers, a combine and a forage harvester with detachable headers, a round baler, a hay rake and a grain yard.
-
-MOVING PARTS
-Wheels, doors, headers, reels, augers, folding arms, tipping and opening bodies are separate objects with the pivot on their axis. Both harvesters have a modelled cab interior behind transparent glass.
+Farm Machinery is a set of 26 low poly farm machines built to work together: tractors, implements, trailers, a combine and a forage harvester with detachable headers, a round baler, a hay rake and a grain yard. The harvest machines, headers, trailers and grain yard come with ready-made animations.
 
 ANIMATIONS AND SCRIPTS
 - Animator variants of the 12 Full machines with moving parts: a Work loop (rotating parts) and a Cycle loop (mechanisms open and close).
 - Playable variants with plain C# scripts: drive the harvesters, pick up and drop headers, tow and unfold trailers and implements. No rigidbody physics.
 - Playable demo scenes driven from the keyboard.
+
+MOVING PARTS
+Wheels, doors, headers, reels, augers, folding arms, tipping and opening bodies are separate objects with the pivot on their axis. Both harvesters have a modelled cab interior behind transparent glass.
 
 READY FOR YOUR GAME
 - Named attach points: header feeder, drawbar, three-point linkage, PTO, unload outlets.
@@ -131,14 +131,15 @@ Third-party content: none in the package.
 ## Media
 
 Files in `Media/final/`, made from the Unity renders in `Media/rework/` by `../Media/layout/build_media_full.py`
-(resize, grid layout, product name on Card and Cover; nothing else). Video: `Media/rework/FarmMachinery_Full_mechanisms.mp4`
-(40 s, upload before the gallery). [LITE] Frames with Lite machines show the pilot state: re-render after the Lite merge.
+(resize, grid layout, product name on Card and Cover; nothing else). Videos (upload before the gallery): first
+`Media/rework/FarmMachinery_Full_animations.mp4` (48 s, the 12 animated Full machines posed only by the shipped clips,
+Cycle at double speed), second `Media/rework/FarmMachinery_Full_mechanisms.mp4` (40 s, playable scenes). [LITE] Frames with Lite machines show the pilot state: re-render after the Lite merge.
 
 | File | Size | Content |
 |---|---|---|
 | 01_Icon.png / 01_Icon_1024.png | 160×160 / 1024×1024 | Combine with grain header, Unity render, no text |
-| 02_Card.png / 02_Card_1260x840.png | 420×280 / 1260×840 | Combine; product name and tagline |
-| 03_Cover.png | 1950×1300 | Harvest scene; product name and tagline |
+| 02_Card.png / 02_Card_1260x840.png | 420×280 / 1260×840 | Combine; product name and tagline ANIMATED LOW POLY |
+| 03_Cover.png | 1950×1300 | Harvest scene; product name and tagline ANIMATED LOW POLY |
 | 04_Social.png | 1200×630 | Harvest scene, no text |
 | 05_Hero.png | 2400×1600 | Harvest and haymaking scene |
 | 06_FullCollection.png | 2400×1600 | All 42 base and variant prefabs |
@@ -167,6 +168,8 @@ The pack is split into Assets/FarmMachinery/Lite (shared with Farm Machinery Lit
 ```
 
 ## Notes (not for the portal)
+
+Title is 56 characters: check the portal limit before submission (shorter: "Farm Machinery - Animated Low Poly Vehicles").
 
 Owner questions before submission:
 1. Which product generated the reference images (ChatGPT, the Codex image tool, an API)? Were other people's images given to it?

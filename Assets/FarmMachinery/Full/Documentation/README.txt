@@ -1,4 +1,4 @@
-FARM MACHINERY  (v1.0.0)
+FARM MACHINERY - ANIMATED LOW POLY TRACTORS & HARVESTERS  (v1.0.0)
 Stylized low poly farm machinery for URP: 26 models of tractors, implements, trailers, harvesters, headers and grain
 yard equipment, with moving parts, named attach points, LOD1, colliders, animation clips and playable demo scenes.
 

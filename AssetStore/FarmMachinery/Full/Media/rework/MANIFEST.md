@@ -35,6 +35,11 @@ placed at machines of the shipped Demo_Harvest (scene not saved). No processing 
 | details/header.png | Demo_Harvest |
 | details/overview.png | Demo_Harvest |
 
+Video `FarmMachinery_Full_animations.mp4` (48 s, 1920×1080, 30 fps): the 12 animated Full prefabs one after another on the
+field of Demo_HarvestPlay, posed only by their shipped clips (Work at normal speed, Cycle at double speed):
+`FM_FRAMES=<dir> Unity -batchmode -quit -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.AnimationShowcase`,
+encoded with the ffmpeg line below.
+
 Video `FarmMachinery_Full_mechanisms.mp4` (40 s, 1920×1080, 30 fps): scripted Play Mode run of Demo_HarvestPlay and
 Demo_FullYard, one JPG per frame:
 `FM_FRAMES=<dir> Unity -batchmode -executeMethod FarmMachinery.Editor.FarmMachineryFullMedia.Video` (without -quit), then

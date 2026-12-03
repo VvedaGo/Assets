@@ -91,6 +91,91 @@ namespace FarmMachinery.Editor
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
+        // ------------------------------------------------------------------ animation showcase
+
+        private const float ShowSeconds = 4f, CycleSpeed = 2f;
+
+        /// <summary>
+        /// Every animated Full machine in turn, posed only by the shipped clips (Work at normal speed, Cycle at double speed)
+        /// on the field of Demo_HarvestPlay; one JPG per frame into FM_FRAMES. Edit mode, the scene is not saved.
+        /// </summary>
+        [MenuItem("Tools/Farm Machinery/Full/Media/Render Animation Showcase")]
+        public static void AnimationShowcase()
+        {
+            Directory.CreateDirectory(FrameDir);
+            var scene = EditorSceneManager.OpenScene(FarmMachineryRelease.ScenePath(FarmMachineryFullScenes.HarvestScene), OpenSceneMode.Single);
+            var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToArray();
+            Object.DestroyImmediate(all.First(t => t.name == "Playground").gameObject);
+            var camera = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)).First(c => c.CompareTag("MainCamera"));
+            // viewing direction in the machine's space, chosen so that its moving parts face the camera
+            var views = new (string Id, Vector3 View, float Zoom)[]
+            {
+                ("HRV-01", new Vector3(-0.85f, 0.48f, 0.30f), 0.70f), ("HRV-03", new Vector3(-0.80f, 0.42f, -0.45f), 0.72f),
+                ("HRV-02", new Vector3(-0.75f, 0.38f, -0.62f), 0.72f), ("IMP-07", new Vector3(-0.45f, 0.45f, 0.80f), 0.70f),
+                ("ATT-04", new Vector3(-0.45f, 0.70f, 0.70f), 0.68f), ("ATT-03", new Vector3(-0.50f, 0.55f, 0.75f), 0.68f),
+                ("ATT-05", new Vector3(-0.40f, 0.45f, 0.85f), 0.74f), ("TRL-05", new Vector3(-0.65f, 0.42f, 0.70f), 0.70f),
+                ("TRL-06", new Vector3(-0.85f, 0.52f, 0.35f), 0.68f), ("EQP-02", new Vector3(0.30f, 0.30f, 0.92f), 0.74f),
+                ("EQP-01", new Vector3(0.92f, 0.30f, -0.20f), 0.52f), ("TRL-04", new Vector3(-0.62f, 0.50f, -0.75f), 0.52f),
+            };
+            var frame = 0;
+            foreach (var (id, view, zoom) in views)
+            {
+                var name = FarmMachineryCatalog.Prefix + FarmMachineryCatalog.Item(id).Name;
+                var prefab = FarmMachineryFullBuilder.Load($"{FarmMachineryFullBuilder.AnimatedDir}/{name}_Animated.prefab");
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                go.transform.SetPositionAndRotation(new Vector3(-6f, 0.02f, -8f), Quaternion.identity);
+                foreach (var lod in go.GetComponentsInChildren<LODGroup>()) lod.ForceLOD(0);
+                var work = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{FarmMachineryFullBuilder.AnimationDir}/{name}_Work.anim");
+                var cycle = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{FarmMachineryFullBuilder.AnimationDir}/{name}_Cycle.anim");
+
+                void Pose(float t)
+                {
+                    if (cycle != null) cycle.SampleAnimation(go, Mathf.Repeat(t * CycleSpeed, cycle.length));
+                    if (work != null) work.SampleAnimation(go, Mathf.Repeat(t, work.length));
+                }
+
+                // frame the machine so that it fits both closed and fully open
+                Pose(0f);
+                var bounds = Bounds(go);
+                Pose(ShowSeconds * 0.5f);
+                bounds.Encapsulate(Bounds(go));
+                const float fov = 32f;
+                var distance = bounds.extents.magnitude / Mathf.Sin(fov * 0.5f * Mathf.Deg2Rad) * zoom;
+                // the auger drive and the trailer boards are small: look at their end of the machine
+                if (id == "EQP-01") bounds.center = FarmMachineryCatalog.Require(go, "Pulley_Drive").position * 0.65f + bounds.center * 0.35f;
+                if (id == "TRL-04") bounds.center = FarmMachineryCatalog.Require(go, "Board_L").position * 0.55f + bounds.center * 0.45f;
+                var count = Mathf.RoundToInt(ShowSeconds * Fps);
+                for (var i = 0; i < count; i++)
+                {
+                    Pose(i * Step);
+                    var turn = Quaternion.Euler(0f, Mathf.Lerp(-9f, 9f, (float)i / (count - 1)), 0f);
+                    camera.transform.position = bounds.center + turn * view.normalized * distance;
+                    camera.transform.LookAt(bounds.center);
+                    camera.fieldOfView = fov;
+                    camera.nearClipPlane = 0.1f;
+                    _frame = frame++;
+                    CaptureFrom(camera);
+                }
+                Object.DestroyImmediate(go);
+            }
+            Debug.Log($"[FullShowcase] {frame} frames, {views.Length} machines");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        private static Bounds Bounds(GameObject go)
+        {
+            var first = true;
+            var b = new Bounds();
+            foreach (var filter in go.GetComponentsInChildren<MeshFilter>().Where(f => !f.name.EndsWith("_Low1")))
+                foreach (var vertex in filter.sharedMesh.vertices)
+                {
+                    var p = filter.transform.TransformPoint(vertex);
+                    if (first) { b = new Bounds(p, Vector3.zero); first = false; }
+                    else b.Encapsulate(p);
+                }
+            return b;
+        }
+
         // ------------------------------------------------------------------ video
 
         private const int Fps = 30;
@@ -154,9 +239,10 @@ namespace FarmMachinery.Editor
             EditorApplication.Exit(code);
         }
 
-        private static void Capture()
+        private static void Capture() => CaptureFrom(Camera.main);
+
+        private static void CaptureFrom(Camera camera)
         {
-            var camera = Camera.main;
             if (_target == null)
             {
                 _target = new RenderTexture(1920, 1080, 24) { antiAliasing = 4 };
