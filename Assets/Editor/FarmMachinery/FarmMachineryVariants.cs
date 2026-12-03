@@ -63,7 +63,7 @@ namespace FarmMachinery.Editor
                     foreach (var atlas in Atlases)
                         SaveVariant(id, atlas, scene, log, go =>
                         {
-                            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                            foreach (var r in go.GetComponentsInChildren<Renderer>(true).Where(r => !FarmMachineryGlass.IsGlass(r)))
                                 r.sharedMaterials = Enumerable.Repeat(materials[atlas], r.sharedMaterials.Length).ToArray();
                             return $"material {materials[atlas].name}";
                         });

@@ -55,3 +55,14 @@ plough shares at Y 0. Headless export reproduces the live model (identical finge
   1674); preview unchanged (fork not visible; file kept byte-identical).
 - Mating after the fix: IMP-03 and IMP-05 on Hitch_Rear error 0, 0 overlapping face pairs (eye 10 mm from the plate),
   IMP-03 PTO_Front = PTO_Rear; IMP-01, IMP-02, IMP-04 on Link3P_Rear error 0, 0 overlaps (IMP-04 PTO 0, stubs 1 mm apart).
+
+## Deep rework 2026-12-03 (REWORK_LITE.md) — supersedes the geometry notes above
+- `build.py -- build|export` (headless), shared code `../_common/fm_common.py`; LOD1 authored in the same run.
+- LOD0 8264, LOD1 3408 tris. Bbox X ±1.20, Z ±2.21, top 3.04 (beacon).
+- Cab with interior behind transparent panes (`Body_Glass`, `Door_L_Glass`). Door pivot (−0.50, 1.41, 0.19), opens +Y,
+  lower rear corner cut along the rear mudguard; hinge leaves stay on the pillar.
+- `Steer_FL/FR` (pivot = wheel centre) carry the front mudguards; `Wheel_FL/FR` are their children. Lock ±30°.
+- `SteeringWheel` axis in part space (0, 0.41, −0.29). `Linkage_Rear` raises with +X, 24° used by the demo.
+- Struts: `Piston_*_Cyl` (child of root, pivot top), `Piston_*_Rod` (child of Linkage_Rear, pivot bottom): aimed by FarmLinkage.
+- `TopLink` pivot (0, 1.15, −1.76), free end (0, 1.27, −2.165).
+- Hitch_Rear, Link3P_Rear, PTO_Rear unchanged. Seat now (0, 1.66, −0.70).

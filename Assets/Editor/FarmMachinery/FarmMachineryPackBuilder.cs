@@ -19,15 +19,16 @@ namespace FarmMachinery.Editor
         };
 
         [MenuItem("Tools/Farm Machinery/Build Prefabs")]
-        public static string Build() => FarmMachineryRelease.Staged(() => PackPrefabBuilder.Build(Config));
+        public static string Build() => FarmMachineryRelease.Staged(() => PackPrefabBuilder.Build(Config) + FarmMachineryGlass.Apply());
 
-        /// <summary>Base prefabs (shared builder) → variants → compositions → checks. Variants and compositions depend on the bases,
-        /// so rerun them after every Build Prefabs.</summary>
+        /// <summary>Base prefabs (shared builder, then glass) → variants → compositions → playable variants → checks. Everything after
+        /// the bases depends on them, so rerun after every Build Prefabs.</summary>
         [MenuItem("Tools/Farm Machinery/Build All")]
         public static string BuildAll() => FarmMachineryRelease.Staged(() => new StringBuilder()
             .AppendLine(Build())
             .AppendLine(FarmMachineryVariants.Build())
             .AppendLine(FarmMachineryCompositions.Build())
+            .AppendLine(FarmMachineryPlayable.BuildPrefabs())
             .AppendLine(FarmMachineryChecks.Run())
             .ToString());
     }

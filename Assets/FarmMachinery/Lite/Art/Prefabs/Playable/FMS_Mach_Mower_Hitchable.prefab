@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8075879987064384512
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1332838114759046419, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_Name
+      value: FMS_Mach_Mower_Hitchable
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4850652148846724274, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1332838114759046419, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3321955070921369519}
+    - targetCorrespondingSourceObject: {fileID: 1332838114759046419, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8627794382025369166}
+  m_SourcePrefab: {fileID: 100100000, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+--- !u!1 &7092179007893461267 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1332838114759046419, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+  m_PrefabInstance: {fileID: 8075879987064384512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3321955070921369519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7092179007893461267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3581a6134c21f4bbba2a6e2baf458b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
+  label: fold cutter bar
+  duration: 2.5
+  motions:
+  - part: {fileID: 8192161027731013400}
+    axis: {x: 0, y: 0, z: 1}
+    angle: -90
+    shift: {x: 0, y: 0, z: 0}
+    delay: 0
+  hideWhenOpen: []
+--- !u!114 &8627794382025369166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7092179007893461267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5f2f64f0e2532340b0f57ab33db879d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
+  displayName: Mower
+  mount: 0
+  frontPoint: {fileID: 8626062822575114450}
+  rearHitch: {fileID: 0}
+  axleZ: 0
+  wheels: []
+  mechanism: {fileID: 3321955070921369519}
+--- !u!4 &8192161027731013400 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 117987503819723544, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+  m_PrefabInstance: {fileID: 8075879987064384512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8626062822575114450 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 551308738106205394, guid: 4a8f08cea2f245b40b54f90a05404355, type: 3}
+  m_PrefabInstance: {fileID: 8075879987064384512}
+  m_PrefabAsset: {fileID: 0}

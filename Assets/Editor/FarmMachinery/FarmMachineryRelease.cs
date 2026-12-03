@@ -29,7 +29,7 @@ namespace FarmMachinery.Editor
         public const string FullRoot = PackRoot + "/Full";
         public const string DevRoot = "Assets/_FarmMachineryDev";
         public const string Version = "1.0.0";
-        public static readonly string[] LiteScenes = { "Demo_FieldWork", "Demo_Catalog_Lite" };
+        public static readonly string[] LiteScenes = { "Demo_Playground", "Demo_FieldWork", "Demo_Catalog_Lite" };
         public static readonly string[] FullScenes = { "Demo_Harvest", "Demo_Catalog" };
         public static IEnumerable<string> ShippedScenes => LiteScenes.Concat(FullScenes);
         /// <summary>Camera that stays active in each shipped scene (the others are kept as inactive viewpoints).</summary>
@@ -111,6 +111,8 @@ namespace FarmMachinery.Editor
             roots.AddRange(LiteScenes.Select(WorkScenePath));
             roots = roots.Where(r => AssetDatabase.LoadMainAssetAtPath(r) != null).ToList();
             var set = new HashSet<string>(AssetDatabase.GetDependencies(roots.ToArray(), true).Where(p => p.StartsWith(LiteRoot + "/")));
+            set.UnionWith(FilesUnder($"{LiteRoot}/Scripts"));
+            set.UnionWith(FilesUnder(FarmMachineryPlayable.PrefabDir));
             set.UnionWith(FilesUnder($"{LiteRoot}/Art/Materials"));
             set.UnionWith(FilesUnder($"{LiteRoot}/Art/Textures"));
             set.UnionWith(FilesUnder($"{LiteRoot}/Documentation"));

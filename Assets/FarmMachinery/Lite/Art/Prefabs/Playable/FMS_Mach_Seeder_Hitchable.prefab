@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2723905671074665366
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5554311918829461236, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_Name
+      value: FMS_Mach_Seeder_Hitchable
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7241372175367578001, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5554311918829461236, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3337628414017235230}
+  m_SourcePrefab: {fileID: 100100000, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+--- !u!4 &3076019139569548144 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1116178963720022246, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7554066194615674207 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5555241718318200521, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7555246346129608034 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5554311918829461236, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3337628414017235230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7555246346129608034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5f2f64f0e2532340b0f57ab33db879d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
+  displayName: Seeder
+  mount: 0
+  frontPoint: {fileID: 7554066194615674207}
+  rearHitch: {fileID: 0}
+  axleZ: 0
+  wheels:
+  - wheel: {fileID: 3076019139569548144}
+    radius: 0.35
+  - wheel: {fileID: 8908212017617728371}
+    radius: 0.35
+  mechanism: {fileID: 0}
+--- !u!4 &8908212017617728371 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6804114847696658661, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}

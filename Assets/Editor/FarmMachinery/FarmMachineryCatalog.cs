@@ -26,7 +26,7 @@ namespace FarmMachinery.Editor
     {
         // ID | Name | LOD0 budget | LOD | Lite | points (empties) | moving parts
         private const string Table = @"
-TRC-01|Tractor_Cab|7000|1|1|Hitch_Rear,Link3P_Rear,PTO_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Linkage_Rear,Door_L
+TRC-01|Tractor_Cab|11000|1|1|Hitch_Rear,Link3P_Rear,PTO_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Linkage_Rear,Door_L,Steer_FL,Steer_FR,SteeringWheel,Beacon,TopLink,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod
 TRC-02|Tractor_Large|9000|1|1|Hitch_Rear,Link3P_Rear,Link3P_Front,PTO_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Linkage_Rear,Linkage_Front,Door_L
 IMP-01|Plough|2500|1|1|Link3P_Front|Wheel_Gauge
 IMP-02|Seeder|3500|1|1|Link3P_Front|Lid,Marker_L,Marker_R,Wheel_L,Wheel_R

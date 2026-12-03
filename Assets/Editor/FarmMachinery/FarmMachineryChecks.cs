@@ -164,7 +164,7 @@ namespace FarmMachinery.Editor
                 {
                     if (m == null) { yield return $"{r.name}: null material (pink)"; continue; }
                     if (m.shader == null || !m.shader.isSupported || m.shader.name != "Universal Render Pipeline/Lit") yield return $"{r.name}: shader {m.shader?.name} (pink risk)";
-                    if (m.GetTexture("_BaseMap") == null) yield return $"{r.name}: {m.name} without _BaseMap";
+                    if (m.GetTexture("_BaseMap") == null && m.name != FarmMachineryGlass.MaterialName) yield return $"{r.name}: {m.name} without _BaseMap";
                 }
         }
 

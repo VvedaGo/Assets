@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &256491090333459016
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1193279039397988608, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_Name
+      value: FMS_Mach_Trailer_Flatbed_Hitchable
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6566714929394600065, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1193279039397988608, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1483340164573071244}
+  m_SourcePrefab: {fileID: 100100000, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+--- !u!4 &1359171171910870640 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1248486328376624184, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1369197363425209160 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1193279039397988608, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1483340164573071244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369197363425209160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5f2f64f0e2532340b0f57ab33db879d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
+  displayName: Flatbed trailer
+  mount: 1
+  frontPoint: {fileID: 4283553951131604095}
+  rearHitch: {fileID: 5636705684146961338}
+  axleZ: -1.8204
+  wheels:
+  - wheel: {fileID: 7570696316972409305}
+    radius: 0.5
+  - wheel: {fileID: 3090885437406977872}
+    radius: 0.5
+  - wheel: {fileID: 3425649848090290412}
+    radius: 0.5
+  - wheel: {fileID: 1359171171910870640}
+    radius: 0.5
+  mechanism: {fileID: 0}
+--- !u!4 &3090885437406977872 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2984262181240110360, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3425649848090290412 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3172054945711655588, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4283553951131604095 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4106439355261482551, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5636705684146961338 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5599844318880848370, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7570696316972409305 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7683063421949920145, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
