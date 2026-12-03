@@ -1,3 +1,15 @@
+# HRV-03 ForageHarvester - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 10544 tris, LOD1 4124; bbox 3.50 x 4.87 x 6.52 m; FBX re-import 58 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # HRV-03 ForageHarvester (`FMS_Mach_ForageHarvester`) — builder notes (Э7 series batch 2, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `HRV-03_ForageHarvester`), final export headless (identical

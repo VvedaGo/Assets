@@ -1,3 +1,15 @@
+# PRP-01 Windrow - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 1234 tris, LOD1 330; bbox 1.40 x 0.43 x 4.00 m; FBX re-import 3 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # PRP-01 Windrow (`FMS_Mach_Windrow`) — builder notes (Э7 series batch 3, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `PRP-01_Windrow`, removed afterwards), final export headless

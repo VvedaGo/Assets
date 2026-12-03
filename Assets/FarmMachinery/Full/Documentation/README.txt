@@ -1,114 +1,72 @@
 FARM MACHINERY  (v1.0.0)
-Stylized low poly farm machinery: 26 models (41 prefabs with colour, pose and load variants) + 5 ready compositions.
-Tractors, implements, trailers, combine and forage harvesters with swappable headers, round baler and grain yard.
-Gameplay-ready hierarchy: separate wheels, named attach points, moving parts on their pivots, LOD1, Box Colliders.
+Stylized low poly farm machinery for URP: 26 models of tractors, implements, trailers, harvesters, headers and grain
+yard equipment, with moving parts, named attach points, LOD1, colliders, animation clips and playable demo scenes.
 
 REQUIREMENTS
 - Unity 6000.3 (built with 6000.3.10f1).
 - Universal Render Pipeline (URP) 17.3. Built-in Render Pipeline and HDRP are not supported.
-- No scripts, no other packages.
-
-QUICK START
-1. Open Full/Demo/Scenes/Demo_Harvest.unity or Lite/Demo/Scenes/Demo_FieldWork.unity and press Play (or look through the
-   Game view).
-2. Full/Demo/Scenes/Demo_Catalog.unity shows all 41 prefabs in rows.
-3. Drag any prefab from Lite/Art/Prefabs/<Category> or Full/Art/Prefabs/<Category> into your scene. Art/Prefabs/CMP in
-   both folders holds the ready compositions.
+- Scripts are plain C# (assemblies FarmMachinery.Runtime and FarmMachinery.Full.Runtime). The keyboard demo uses the
+  Input System package when it is installed and enabled, otherwise the built-in Input Manager.
 
 FOLDERS
-Assets/FarmMachinery/Lite   The Lite content (also part of this pack): 13 tractor, implement and trailer models, the
-                            shared materials and atlases, Demo_FieldWork, Demo_Catalog_Lite, README_Lite and the changelog
-Assets/FarmMachinery/Full   The content added by the full pack: harvesters, headers, baler, hay rake, grain cart, bale and
-                            header trailers, grain yard, windrow, CMP_04-05, Demo_Harvest, Demo_Catalog and this file.
-                            Full prefabs and scenes use the shared materials and tractors from Lite: keep both folders.
-Inside each folder:
-  Art/Models        FBX meshes (LOD0 + LOD1 parts), one FBX per model, grouped by category
-  Art/Textures      3 colour atlases, 256 x 256 PNG (Red, Green, Blue) - Lite only
-  Art/Materials     3 URP/Lit materials: M_FarmMachinery_Red / Green / Blue - Lite only
-  Art/Prefabs       Prefabs by category (TRC, IMP, TRL, ATT, HRV, EQP, PRP) and compositions (CMP)
-  Demo              Demo scenes and demo-only assets (island ground, fields, wheat, road, grass, bales, clouds,
-                    sky, post-processing volume). Not counted as product models. Safe to delete.
-  Documentation     Readme and changelog
+Assets/FarmMachinery/Lite   13 tractor, implement and trailer models, shared materials and atlases, the base scripts and
+                            the Lite demo scenes. See Lite/Documentation/README_Lite.txt.
+Assets/FarmMachinery/Full   harvesters, headers, round baler, hay rake, grain cart, bale and header trailers, grain yard,
+                            windrow. Full prefabs and scenes use the materials, scripts and tractors from Lite: keep both.
+Inside Full:
+  Art/Models               13 FBX, one per model, LOD0 and LOD1 parts inside
+  Art/Prefabs/<Category>   base prefabs and colour / pose / load variants, compositions in CMP
+  Art/Prefabs/Playable     18 Prefab Variants with the runtime components
+  Art/Prefabs/Animated     17 Prefab Variants with an Animator
+  Art/Animations           12 controllers, 23 clips
+  Scripts                  FarmHarvester, FarmHeader, FarmWorkingParts, FarmRams, FarmHarvestDemo
+  Demo                     demo scenes and demo-only environment
 
-PREFABS  (naming: FMS_Mach_<Name> for a base prefab, FMS_Mach_<Name>_<Variant> for a Prefab Variant)
-TRC Tractors (2)    Tractor_Cab, Tractor_Large                         + _Green, _Blue of each
-IMP Implements (7)  Plough, Seeder, Sprayer, Mower, DiscHarrow, Cultivator, HayRake
-                    + Sprayer_Work, Mower_Work, DiscHarrow_Work, HayRake_Work (work poses; the base is the transport pose)
-TRL Trailers (6)    Trailer_Tipper, Trailer_Flatbed, Trailer_Tank, GrainCart, Trailer_Bale, Trailer_Header
-                    + Trailer_Tipper_Grain, GrainCart_Full (grain load on; the base is empty)
-ATT Attachments (5) QuickHitch, FrontWeight, Header_Grain, Header_Corn, Header_Pickup
-HRV Harvesters (3)  Combine, ForageHarvester (+ _Green, _Blue of each), Baler_Round (+ Baler_Round_Open)
-EQP Grain yard (2)  GrainAuger, GrainBin
-PRP Field prop (1)  Windrow (4 m module, snaps end to end)
-CMP Compositions(5) CMP_01_Ploughing, CMP_02_GrainHaul, CMP_03_MachineYard, CMP_04_Harvest, CMP_05_Haymaking
-                    (built only from the prefabs above; they add no new models)
+THE 13 FULL MODELS (triangles LOD0 / LOD1)
+HRV Combine 10520 / 4480          HRV ForageHarvester 10544 / 4124     HRV Baler_Round 7288 / 2636
+ATT Header_Grain 4776 / 1924      ATT Header_Corn 5428 / 1776          ATT Header_Pickup 2572 / 1088
+TRL GrainCart 4600 / 2224         TRL Trailer_Bale 7868 / 3128         TRL Trailer_Header 5532 / 2624
+EQP GrainAuger 3984 / 2020        EQP GrainBin 3596 / 2652             IMP HayRake 5244 / 2280
+PRP Windrow 1234 / 330
 
-GAMEPLAY-READY CONTRACT
-- Scale 1 unit = 1 m, Y up, every machine faces +Z. The root pivot is on the ground (Y = 0) at the centre of the
-  footprint; root scale 1, rotation 0.
-- Wheels: every wheel is its own child object (tyre + rim) with the pivot at the wheel centre and the spin axis on
-  local X. Names: Wheel_<Axle><Side> - axles F / M / R from front to rear, sides L / R (Wheel_FL, Wheel_RR);
-  a single axle uses Wheel_L / Wheel_R, a plough gauge wheel is Wheel_Gauge. Steer by rotating about local Y.
-  The pack has no WheelCollider: add your own on empty objects at the wheel centres if you use Unity physics.
-- Attach points are empty GameObjects (+Z forward, +Y up). A pair matches in position and rotation:
-    Hitch_Rear  (tractor / combine drawbar pin)  <->  Hitch_Front  (trailer or trailed implement drawbar eye)
-    Link3P_Rear (tractor 3-point linkage)        <->  Link3P_Front (mounted implement)
-    PTO_Rear    (tractor PTO shaft end)          <->  PTO_Front    (implement PTO input)
-    Feeder_Front (combine / forage harvester)    <->  Feeder_Rear  (header)
-    Link3P_Front of Tractor_Large                <->  Link3P_Rear of FrontWeight
-  Standard rest heights: Hitch 0.55 m, Link3P 0.60 m, PTO 0.70 m. Link3P_* points are children of the Linkage_*
-  part and rise with it. Service points: Seat, Auger_Out, Spout_Out, Bale_Out (baler) and Header_Rest (header trailer).
-- To attach B to A: rotate and move B so that B's point lies exactly on A's point, e.g. in a script
-      Quaternion rel = Quaternion.Inverse(b.rotation) * bPoint.rotation;
-      Vector3 local = b.InverseTransformPoint(bPoint.position);
-      Quaternion rot = aPoint.rotation * Quaternion.Inverse(rel);
-      b.SetPositionAndRotation(aPoint.position - rot * local, rot);
-      b.SetParent(aPoint, true);   // optional: B now follows A
-  All 5 compositions are assembled this way (0.0 mm joint error).
-- Combine and forage harvester prefabs come without a header: put Header_Grain, Header_Corn or Header_Pickup on
-  Feeder_Front. QuickHitch, FrontWeight and the headers are modelled at their mounted height, so they float above
-  Y = 0 when placed alone.
-- Moving parts are separate objects with the pivot on their hinge axis (rest = transport / closed): doors (Door_L),
-  tractor links (Linkage_Rear / Linkage_Front), tipper Bed and Tailgate, sprayer Boom_L/R, seeder Lid and
-  Marker_L/R, mower Bar, harrow Wing_L/R, cultivator Roller, tank Hatch, combine Feeder, Reel_Arm / Reel,
-  Auger_Cross and Auger_Unload, forage Spout / Spout_Tip, baler Pickup and Tailgate, rake Arm_L/R and Rotor_L/R,
-  grain cart Auger_Unload, bin Door and Roof_Hatch. Load_Grain is a child mesh switched on in the _Grain / _Full variants.
-  These are not animations: rotate them from your own code or animation clips.
+VARIANTS AND COMPOSITIONS
+Combine and ForageHarvester: Red, Green, Blue. HayRake_Work (arms down), Baler_Round_Open (tailgate up),
+GrainCart_Full (grain on), Trailer_Bale_Loaded (round bales on). CMP_04_Harvest and CMP_05_Haymaking.
 
-COLOUR VARIANTS
-- One material per prefab. Green and Blue differ from Red only in the body-colour cells of the atlas.
-- Tractors, combine and forage harvester ship as Red / Green / Blue prefabs. Implements and trailers ship in Red:
-  assign M_FarmMachinery_Green or M_FarmMachinery_Blue to all their renderers to recolour them.
+HIERARCHY
+- Scale 1 unit = 1 m, Y up, machines face +Z, root on the ground at the centre of the footprint (grain bin: on its axis).
+- Wheels and moving parts are separate objects with the pivot on their axis. Rest pose = transport / closed (the combine
+  grain tank covers rest open). LOD1 meshes are children of their parts, so both levels move together.
+- Attach points are empty objects: Feeder_Front (harvester) <-> Feeder_Rear (header), Hitch_Front <-> Hitch_Rear,
+  PTO_Front <-> PTO_Rear, Header_Rest (header trailer), plus Seat, Auger_Out, Spout_Out, Bale_Out.
+- Cab glass is a separate transparent material; combine and forage harvester have a modelled cab interior.
 
-LOD AND COLLIDERS
-- LOD Group with LOD0 + LOD1 (about 50% triangles) on 22 of 26 models; LOD1 meshes are children of their moving
-  parts (*_Low1), so a rotated wheel or part keeps both levels aligned. No LOD on QuickHitch, FrontWeight,
-  Trailer_Header and Windrow.
-- One BoxCollider per prefab around the whole model (including wheels); pose variants have their own box.
-- Triangles LOD0: 76 (Windrow) to 3,708 (DiscHarrow) per model, 54,464 for all 26 models.
+PLAYABLE PREFABS (Art/Prefabs/Playable)
+- Combine / ForageHarvester _Drivable: FarmHarvester. Rear-wheel steering without rigidbody physics, rolling wheels,
+  lifting feeder, header pick-up, unloading auger or spout, covers and side panels, door.
+- Headers _Attachable: FarmHeader with rotating working organs and one adjustable part (reel, divider hoods, wind guard).
+- Trailers and implements _Hitchable: FarmImplement (Lite), towed by the Lite tractor prefabs; one mechanism each
+  (unload auger, tailgate, rake arms, racks and stakes, latches and boards, parking stand).
+- GrainBin _Operable: door, roof hatch and level marker mechanism, running fan and roof vent.
+Call Toggle() on FarmMechanism, ToggleHeader / ToggleLift / ToggleWork on FarmHarvester, or drive with FarmHarvester.Tick.
 
-URP SETUP
-- The materials use Universal Render Pipeline/Lit. The project must use a URP pipeline asset.
-- The demo scenes use a URP Volume (Lite/Demo/Settings/FarmMachinery_DemoVolume_V2) for post-processing, a panorama sky and
-  unlit clouds (Demo/Shaders). Post-processing must be enabled on the URP renderer / camera to see the grade.
+ANIMATED PREFABS (Art/Prefabs/Animated)
+Each controller has up to two states without transitions: Work (2 s loop of the rotating and sliding parts, default
+where present) and Cycle (8 s loop that opens and closes the mechanisms). Switch with Animator.Play("Cycle").
+No runtime scripts are needed.
 
-DEMO SCENES (4)
-- Demo_FieldWork (Lite folder): ploughing, grain haul and the machine yard (CMP_01-03) on a farm island.
-- Demo_Harvest: harvest and haymaking (CMP_04-05), forage harvester with pickup header and a tipper, combine with corn
-  header, header trailer with grain header, grain bins and auger, on a farm island with wheat and stubble.
-- Demo_Catalog: all 41 prefabs in rows on a neutral background.
-- Demo_Catalog_Lite (Lite folder): the 21 Lite prefabs in rows.
-- Each demo scene has one active camera (Cam_Overview / Main Camera). Other Cam_* objects are inactive viewpoints:
-  activate one and deactivate the others to look through it. There is no camera controller.
+DEMO SCENES (Full/Demo/Scenes)
+- Demo_HarvestPlay (playable): W A S D drive, Space brake, E attach / drop header, R raise feeder, F start / stop work,
+  U unload auger or spout, T covers and panels, G door, Tab next harvester, C camera, H help.
+- Demo_FullYard (playable): two tractors and the Full trailers and implements. W A S D drive, E couple / uncouple,
+  F mechanism of the coupled machine, Tab next tractor, C camera.
+- Demo_Harvest: static harvest and haymaking farm. Demo_Catalog: all 42 prefabs in rows (13 Lite and 13 Full models
+  with their colour, pose and load variants).
+Each scene has one active camera.
 
-NOT INCLUDED
-No scripts, driving physics, WheelColliders, Rigidbodies, rigs or animation clips. Cab glass is opaque, no cab
-interior. Drive shafts are not modelled. Blender files and build scripts are not included.
-
-LITE VERSION
-Farm Machinery Lite is a free subset of this pack (13 tractor, implement and trailer models): it is the
-Assets/FarmMachinery/Lite folder of this pack, with the same file names and GUIDs, so importing this pack over Lite
-updates it in place and only adds the Full folder.
+LIMITATIONS
+No Rigidbody or WheelCollider physics, no skinned rigs, no sound, no crop cutting, grain flow or bale spawning logic.
+Box colliders only. Drive shafts are partly modelled. Blender files and build scripts are not included.
 
 SUPPORT
-Contact us through the publisher profile on the Asset Store. Reviews are appreciated.
+Contact us through the publisher profile on the Asset Store.

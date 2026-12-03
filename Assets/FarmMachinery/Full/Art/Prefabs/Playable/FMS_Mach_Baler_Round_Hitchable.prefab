@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8099563398926606721
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5235760448511874206, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6986850327925876573, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      propertyPath: m_Name
+      value: FMS_Mach_Baler_Round_Hitchable
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6986850327925876573, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5224518733471276672}
+    - targetCorrespondingSourceObject: {fileID: 6986850327925876573, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5667968172169165238}
+    - targetCorrespondingSourceObject: {fileID: 6986850327925876573, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9033182668402300723}
+    - targetCorrespondingSourceObject: {fileID: 6986850327925876573, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7399125152533069109}
+  m_SourcePrefab: {fileID: 100100000, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+--- !u!1 &1193782266704250588 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6986850327925876573, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5224518733471276672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193782266704250588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ca48dbe0739da446a79087e095572ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Full.Runtime::FarmMachinery.FarmWorkingParts
+  rotors:
+  - part: {fileID: 7318279812991739970}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 8265063570687522246}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 7889795959280938898}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 8266862975427556902}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 6866766491673249494}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 6304624546778144560}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 8676069820409644141}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 8826134100111754829}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 3522515138131092884}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 7503065443896330488}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 9221054624736892324}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 360
+  - part: {fileID: 3709608430417870673}
+    axis: {x: 1, y: 0, z: 0}
+    degreesPerSecond: 180
+  sliders: []
+  running: 0
+  runWhenMoving: 1
+--- !u!114 &5667968172169165238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193782266704250588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd5d8cadddd5394bbd5656e10c0379c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Full.Runtime::FarmMachinery.FarmRams
+  rams:
+  - cylinder: {fileID: 2312393285948048103}
+    rod: {fileID: 8711036564235587415}
+  - cylinder: {fileID: 6696946143191722472}
+    rod: {fileID: 5432146685581993301}
+--- !u!114 &9033182668402300723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193782266704250588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3581a6134c21f4bbba2a6e2baf458b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
+  label: tailgate
+  duration: 2.5
+  motions:
+  - part: {fileID: 7941218638042437984}
+    axis: {x: 1, y: 0, z: 0}
+    angle: 80
+    shift: {x: 0, y: 0, z: 0}
+    delay: 0
+  - part: {fileID: 4373569877741346750}
+    axis: {x: 1, y: 0, z: 0}
+    angle: -8
+    shift: {x: 0, y: 0, z: 0}
+    delay: 0
+  hideWhenOpen: []
+--- !u!114 &7399125152533069109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193782266704250588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5f2f64f0e2532340b0f57ab33db879d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
+  displayName: Round baler
+  mount: 1
+  frontPoint: {fileID: 2251491215129235125}
+  rearHitch: {fileID: 0}
+  axleZ: -0.7
+  wheels:
+  - wheel: {fileID: 6270260353276689348}
+    radius: 0.5011854
+  - wheel: {fileID: 7380177610380018873}
+    radius: 0.5011854
+  mechanism: {fileID: 9033182668402300723}
+--- !u!4 &2251491215129235125 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8023596681141841716, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2312393285948048103 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5796177312272098150, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3522515138131092884 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4649141043508003861, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3709608430417870673 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4835811335983816400, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4373569877741346750 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5536444973833633343, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5432146685581993301 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4253000441566627028, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6270260353276689348 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2838144550915217989, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6304624546778144560 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2817541840590208689, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6696946143191722472 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3213099490313226345, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6866766491673249494 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3399314201149957975, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7318279812991739970 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1578702194957240771, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7380177610380018873 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1588861991646700856, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7503065443896330488 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1749459046390671737, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7889795959280938898 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2096780081661087251, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7941218638042437984 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2185246072480053473, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8265063570687522246 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 203799395733296199, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8266862975427556902 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 206780671882336167, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8676069820409644141 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 576736144814220780, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8711036564235587415 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 613822592691023574, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8826134100111754829 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 728413040182634444, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &9221054624736892324 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1121582863635772453, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}
+  m_PrefabInstance: {fileID: 8099563398926606721}
+  m_PrefabAsset: {fileID: 0}

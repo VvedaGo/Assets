@@ -1,3 +1,15 @@
+# TRL-06 Trailer_Bale - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 7868 tris, LOD1 3128; bbox 2.52 x 3.46 x 8.99 m; FBX re-import 27 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # TRL-06 Trailer_Bale (`FMS_Mach_Trailer_Bale`) — builder notes (Э7 series batch 3, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `TRL-06_Trailer_Bale`, removed afterwards), final export

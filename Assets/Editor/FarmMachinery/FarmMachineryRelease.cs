@@ -30,7 +30,7 @@ namespace FarmMachinery.Editor
         public const string DevRoot = "Assets/_FarmMachineryDev";
         public const string Version = "1.0.0";
         public static readonly string[] LiteScenes = { "Demo_Playground", "Demo_FieldWork", "Demo_Catalog_Lite" };
-        public static readonly string[] FullScenes = { "Demo_Harvest", "Demo_Catalog" };
+        public static readonly string[] FullScenes = { "Demo_Harvest", "Demo_Catalog", "Demo_HarvestPlay", "Demo_FullYard" };
         public static IEnumerable<string> ShippedScenes => LiteScenes.Concat(FullScenes);
         /// <summary>Camera that stays active in each shipped scene (the others are kept as inactive viewpoints).</summary>
         private static readonly Dictionary<string, string> MainCamera = new Dictionary<string, string>
@@ -52,6 +52,8 @@ namespace FarmMachinery.Editor
         // ------------------------------------------------------------------ staging (one PackConfig root for the shared tools)
 
         private static int _stageDepth;
+        /// <summary>Full folders the shared builders never touch; they stay in Full while the rest is staged.</summary>
+        private static readonly string[] FullOnlyFolders = { "Documentation", "Scripts", "Art/Animations", "Art/Prefabs/Playable", "Art/Prefabs/Animated" };
         public static bool IsStaged => _stageDepth > 0;
 
         public static string Staged(System.Func<string> work)
@@ -72,7 +74,7 @@ namespace FarmMachinery.Editor
         public static string Stage()
         {
             var moved = 0;
-            foreach (var p in FilesUnder(FullRoot).Where(p => !p.StartsWith(FullRoot + "/Documentation/")))
+            foreach (var p in FilesUnder(FullRoot).Where(p => !FullOnlyFolders.Any(f => p.StartsWith($"{FullRoot}/{f}/"))))
             {
                 Move(p, LiteRoot + p.Substring(FullRoot.Length));
                 moved++;

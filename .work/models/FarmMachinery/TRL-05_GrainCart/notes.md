@@ -1,3 +1,15 @@
+# TRL-05 GrainCart - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 4600 tris, LOD1 2224; bbox 3.64 x 3.60 x 6.81 m; FBX re-import 20 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # TRL-05 GrainCart (`FMS_Mach_GrainCart`) — builder notes (Э7 series batch 3, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `TRL-05_GrainCart`, removed afterwards), final export

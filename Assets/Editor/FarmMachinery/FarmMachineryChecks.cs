@@ -71,7 +71,7 @@ namespace FarmMachinery.Editor
             }
 
             // ---- variants and compositions
-            md.AppendLine("\n## Variants (15)\n");
+            md.AppendLine($"\n## Variants ({Variants.Length})\n");
             md.AppendLine("| ID | Prefab | Prefab Variant of | Material | Size X×Y×Z, m | min Y | Issues |");
             md.AppendLine("|---|---|---|---|---|---:|---|");
             foreach (var (id, variant) in Variants)
@@ -85,16 +85,17 @@ namespace FarmMachinery.Editor
                 if (!isVariant || source == null || AssetDatabase.GetAssetPath(source) != BasePath(id)) own.Add("not a Prefab Variant of the base");
                 var b = BoundsAll(go);
                 if (Mathf.Abs(b.min.y) > 0.005f) own.Add($"min Y {b.min.y:F3}");
-                var load = Find(go, "Load_Grain");
-                if (load != null && load.gameObject.activeSelf != (variant == "Grain" || variant == "Full")) own.Add("Load_Grain state wrong");
+                var loadName = id == "TRL-06" ? "Load_Bales" : "Load_Grain";
+                var load = id.StartsWith("TRL") ? Find(go, loadName) : null;      // the combine keeps its grain in every prefab
+                if (load != null && load.gameObject.activeSelf != (variant == "Grain" || variant == "Full" || variant == "Loaded")) own.Add($"{loadName} state wrong");
                 var mats = string.Join(",", go.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m != null).Select(m => m.name).Distinct());
                 issues.AddRange(own.Select(o => $"{id} {variant}: {o}"));
                 md.AppendLine($"| {id} {variant} | {go.name} | {(source != null ? source.name : "—")} | {mats} | {b.size.x:F2}×{b.size.y:F2}×{b.size.z:F2} | {b.min.y:F3} | {(own.Count == 0 ? "—" : string.Join("; ", own))} |");
             }
-            foreach (var (id, variant) in new[] { ("TRL-01", (string)null), ("TRL-05", null) })
+            foreach (var (id, loadName) in new[] { ("TRL-01", "Load_Grain"), ("TRL-05", "Load_Grain"), ("TRL-06", "Load_Bales") })
             {
-                var load = Find(LoadPrefab(id), "Load_Grain");
-                if (load == null || load.gameObject.activeSelf) issues.Add($"{id} base: Load_Grain should be inactive (Empty)");
+                var load = Find(LoadPrefab(id), loadName);
+                if (load == null || load.gameObject.activeSelf) issues.Add($"{id} base: {loadName} should be inactive (Empty)");
             }
 
             md.AppendLine("\n## Compositions\n");
@@ -139,7 +140,7 @@ namespace FarmMachinery.Editor
                 return $"{t.name} {t.width}×{t.height} {imp.filterMode}, mipmaps {(imp.mipmapEnabled ? "on" : "off")}, {imp.textureCompression}, sRGB {imp.sRGBTexture}";
             })));
             var basePrefabs = rows.Count; var variants = Variants.Count(v => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(v.Id, v.Variant)) != null);
-            md.AppendLine($"- Prefabs: {basePrefabs} base + {variants} variants = {basePrefabs + variants} (CATALOG «Итоги»: 41); compositions {comps.Count} (CATALOG: 5).");
+            md.AppendLine($"- Prefabs: {basePrefabs} base + {variants} variants = {basePrefabs + variants}; compositions {comps.Count} (CATALOG: 5).");
             var envPrefabs = AssetDatabase.IsValidFolder($"{FarmMachineryEnvironment.Root}/Prefabs")
                 ? AssetDatabase.FindAssets("t:Prefab", new[] { $"{FarmMachineryEnvironment.Root}/Prefabs" }).Length : 0;
             md.AppendLine($"- Environment (DEM-01…05, demo only, not counted above): {envPrefabs} prefabs in {FarmMachineryEnvironment.Root}, " +

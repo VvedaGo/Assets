@@ -1,3 +1,15 @@
+# TRL-04 Trailer_Header - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 5532 tris, LOD1 2624; bbox 2.20 x 1.02 x 7.23 m; FBX re-import 23 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # TRL-04 Trailer_Header (`FMS_Mach_Trailer_Header`) — builder notes (Э7 series batch 2, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `TRL-04_Trailer_Header`), final export headless (identical

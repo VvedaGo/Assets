@@ -1,3 +1,15 @@
+# EQP-01 GrainAuger - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 3984 tris, LOD1 2020; bbox 1.60 x 5.01 x 10.73 m; FBX re-import 19 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # EQP-01 GrainAuger (`FMS_Mach_GrainAuger`) — builder notes (Э7 series batch 3, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `EQP-01_GrainAuger`, removed afterwards), final export

@@ -1,3 +1,38 @@
+# HRV-01 Combine - deep rework 2026-12-03 (REWORK_FULL.md, portion 1)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`):
+`blender --background --factory-startup --python build.py -- build|export`. LOD0 and LOD1 in one run.
+
+## Result
+LOD0 10520 / 12000 tris, LOD1 4480 (43 %). bbox 3.60 x 3.99 x 8.40. FBX re-import 59 nodes, 0 differences.
+Unchanged contract: Feeder_Front (0, 0.80, 4.20) and the 1.60 x 0.90 interface frame, Hitch_Rear (0, 0.55, -4.13),
+Seat (0, 2.45, 2.25), Auger_Out (-1.25, 3.25, 2.20). Mating with ATT-03 / ATT-04 / ATT-05: error 0, no mesh overlaps.
+
+## Moving parts and checked ranges (Unity axes, degrees from rest)
+| Part | Axis | Range | Result |
+|---|---|---|---|
+| Door_L (hinge at the front edge, moved to Z 2.94) | Y | 0..+85 | clear |
+| Feeder | X | -6 (lift)..+6 | only the part of the housing that sits inside the body |
+| Piston_L/R_Cyl, Piston_L/R_Rod (child of Feeder) | aimed by script | | not aimed in Blender |
+| Auger_Unload | Y | 0..-95 (unfold) | only the swivel joint |
+| Tank_Cover_L / _R (rest = open) | Z | 0..-100 / 0..+100 (close) | clear |
+| Load_Grain (pivot at the tank floor) | scale / active | | |
+| Panel_L / _R | Z | 0..-65 / 0..+65 (open) | clear |
+| Pulley_L / _R | X | free | |
+| Screen_Rotor, Spreader_L / _R, Beacon | Y | free | |
+| Steer_RL / _RR (Wheel_RL / _RR inside, pivot = king pin X 0.72) | Y | -28..+28 | only the king pin joint |
+| SteeringWheel | column axis (0, 0.51, -0.22) | free | |
+| Wheel_FL / FR / RL / RR | X | free | |
+
+Glass: `Body_Glass`, `Door_L_Glass` (material M_FarmMachinery_Glass, Unity step re-parents them under the part).
+
+## Not checked
+Unity import, prefabs, colliders, compositions, scenes. Ranges were checked in Blender only.
+
+---
+
+# First version (kept for history)
+
 # HRV-01 Combine (`FMS_Mach_Combine`) — builder notes (Э7, 2026-11-24)
 
 Built by Claude Opus; look rounds in the owner's live Blender 5.2 via MCP (own scene + collection `HRV-01_Combine`),

@@ -1,3 +1,15 @@
+# ATT-03 Header_Grain - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 4776 tris, LOD1 1924; bbox 6.21 x 1.40 x 2.11 m; FBX re-import 20 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # ATT-03 Header_Grain (`FMS_Mach_Header_Grain`) — builder notes (Э7, 2026-11-24)
 
 Built by Claude Opus; look rounds in the owner's live Blender 5.2 via MCP (own scene + collection

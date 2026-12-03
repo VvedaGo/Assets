@@ -1,3 +1,15 @@
+# ATT-05 Header_Pickup - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 2572 tris, LOD1 1088; bbox 3.30 x 1.15 x 1.80 m; FBX re-import 10 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # ATT-05 Header_Pickup (`FMS_Mach_Header_Pickup`) — builder notes (owner decision 2026-11-24)
 
 Former built-in HRV-03 `Header` (geometry accepted in review b2), made detachable. Look check in the owner's live Blender

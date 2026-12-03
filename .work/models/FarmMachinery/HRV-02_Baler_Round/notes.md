@@ -1,3 +1,15 @@
+# HRV-02 Baler_Round - deep rework 2026-12-03 (REWORK_FULL.md)
+
+Source of truth `build.py` (shared `../_common/fm_common.py`, `fm_full.py`):
+`blender --background --factory-startup --python build.py -- quick|build|export`; LOD0 and LOD1 in one run.
+
+LOD0 7288 tris, LOD1 2636; bbox 2.72 x 2.45 x 4.52 m; FBX re-import 48 nodes, 0 differences.
+Ranges of the moving parts: the travel_check lines at the end of build.py (checked in Blender).
+
+---
+
+# First version (kept for history)
+
 # HRV-02 Baler_Round (`FMS_Mach_Baler_Round`) — builder notes (Э7 series batch 2, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `HRV-02_Baler_Round`), final export headless (identical

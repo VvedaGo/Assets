@@ -39,7 +39,8 @@ namespace FarmMachinery.Editor
 
         private static readonly string[] ColourIds = { "TRC-01", "TRC-02", "HRV-01", "HRV-03" };
         private static readonly string[] Atlases = { "Green", "Blue" };
-        private static readonly (string Id, string Variant)[] LoadVariants = { ("TRL-01", "Grain"), ("TRL-05", "Full") };
+        private static readonly (string Id, string Variant, string Load)[] LoadVariants =
+            { ("TRL-01", "Grain", "Load_Grain"), ("TRL-05", "Full", "Load_Grain"), ("TRL-06", "Loaded", "Load_Bales") };
 
         /// <summary>TRL-05 Full in CMP-04: auger unfolded, +150° about Y (builder notes: Auger_Out at (−3.29, 2.95, +1.99)).</summary>
         public static void UnfoldGrainCartAuger(GameObject cart)
@@ -54,7 +55,7 @@ namespace FarmMachinery.Editor
         private static string BuildStaged()
         {
             var log = new StringBuilder("[FarmMachinery] variants\n");
-            foreach (var (id, _) in LoadVariants) EmptyBase(id, log);
+            foreach (var (id, _, load) in LoadVariants) EmptyBase(id, load, log);
             var materials = Atlases.ToDictionary(a => a, AtlasMaterial);
 
             InPreviewScene(scene =>
@@ -80,11 +81,16 @@ namespace FarmMachinery.Editor
                         return $"{info}; size {b.size.x:F2}x{b.size.y:F2}x{b.size.z:F2}, min Y {b.min.y:F3}";
                     });
 
-                foreach (var (id, variant) in LoadVariants)
+                foreach (var (id, variant, load) in LoadVariants)
                     SaveVariant(id, variant, scene, log, go =>
                     {
-                        Require(go, "Load_Grain").gameObject.SetActive(true);
-                        return "Load_Grain on";
+                        Require(go, load).gameObject.SetActive(true);
+                        var box = go.GetComponent<BoxCollider>();       // a load can reach above the empty box
+                        var b = Lod0Bounds(go);
+                        box.center = b.center - go.transform.position;
+                        box.size = b.size;
+                        go.GetComponent<LODGroup>()?.RecalculateBounds();
+                        return $"{load} on";
                     });
                 return 0;
             });
@@ -122,20 +128,25 @@ namespace FarmMachinery.Editor
 
         private static string AxisName(Vector3 a) => a == Vector3.up ? "Y" : a == Vector3.right ? "X" : "Z";
 
-        /// <summary>Base of a load variant = Empty: Load_Grain inactive (PackPrefabBuilder exports it active).</summary>
-        private static void EmptyBase(string id, StringBuilder log)
+        /// <summary>Base of a load variant = Empty: the load node inactive (PackPrefabBuilder exports it active).</summary>
+        private static void EmptyBase(string id, string loadName, StringBuilder log)
         {
             var path = BasePath(id);
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                var load = Require(root, "Load_Grain").gameObject;
+                var load = Require(root, loadName).gameObject;
                 if (load.activeSelf)
                 {
                     load.SetActive(false);
+                    var box = root.GetComponent<BoxCollider>();
+                    var b = Lod0Bounds(root);
+                    box.center = b.center - root.transform.position;
+                    box.size = b.size;
+                    root.GetComponent<LODGroup>()?.RecalculateBounds();
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
-                log.AppendLine($"{id} base: Load_Grain off");
+                log.AppendLine($"{id} base: {loadName} off");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }

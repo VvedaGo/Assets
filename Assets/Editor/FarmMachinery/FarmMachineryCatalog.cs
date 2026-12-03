@@ -39,19 +39,19 @@ TRL-02|Trailer_Flatbed|2500|1|1|Hitch_Front,Hitch_Rear|Wheel_FL,Wheel_FR,Wheel_R
 TRL-03|Trailer_Tank|3500|1|1|Hitch_Front|Hatch,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
 ATT-01|QuickHitch|400|0|1|Link3P_Front,Link3P_Rear|
 ATT-02|FrontWeight|600|0|1|Link3P_Rear|
-HRV-01|Combine|12000|1|0|Feeder_Front,Auger_Out,Hitch_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Feeder,Auger_Unload,Door_L
-ATT-03|Header_Grain|5000|1|0|Feeder_Rear|Reel_Arm,Reel,Auger_Cross
-ATT-04|Header_Corn|4500|1|0|Feeder_Rear|
-ATT-05|Header_Pickup|2500|1|0|Feeder_Rear|Pickup
-TRL-04|Trailer_Header|2000|0|0|Hitch_Front,Header_Rest|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
-HRV-02|Baler_Round|5000|1|0|Hitch_Front,PTO_Front,Bale_Out|Pickup,Tailgate,Wheel_L,Wheel_R
-HRV-03|ForageHarvester|11000|1|0|Feeder_Front,Spout_Out,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Feeder,Spout,Spout_Tip,Door_L
-TRL-05|GrainCart|5000|1|0|Hitch_Front,PTO_Front,Auger_Out|Auger_Unload,Wheel_L,Wheel_R,Load_Grain
-TRL-06|Trailer_Bale|3000|1|0|Hitch_Front,Hitch_Rear|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
-EQP-01|GrainAuger|3000|1|0|Hitch_Front,Auger_Out|Wheel_L,Wheel_R
-EQP-02|GrainBin|3500|1|0||Door,Roof_Hatch
-IMP-07|HayRake|5000|1|0|Hitch_Front,PTO_Front|Arm_L,Arm_R,Rotor_L,Rotor_R,Wheel_L,Wheel_R
-PRP-01|Windrow|300|0|0||";
+HRV-01|Combine|12000|1|0|Feeder_Front,Auger_Out,Hitch_Rear,Seat|Feeder,Auger_Unload,Door_L,SteeringWheel,Beacon,Load_Grain,Screen_Rotor,Tank_Cover_L,Panel_L,Pulley_L,Spreader_L,Piston_L_Cyl,Piston_L_Rod,Tank_Cover_R,Panel_R,Pulley_R,Spreader_R,Piston_R_Cyl,Piston_R_Rod,Wheel_FL,Wheel_FR,Steer_RL,Wheel_RL,Steer_RR,Wheel_RR
+ATT-03|Header_Grain|5000|1|0|Feeder_Rear|Knife,Auger_Cross,Reel_Arm,Reel,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod
+ATT-04|Header_Corn|6000|1|0|Feeder_Rear|Auger_Cross,Snout_1,Snout_2,Snout_3,Snout_4,Snout_5,Snout_6,Snout_7,StalkRoll_01,StalkRoll_02,StalkRoll_03,StalkRoll_04,StalkRoll_05,StalkRoll_06,StalkRoll_07,StalkRoll_08,StalkRoll_09,StalkRoll_10,StalkRoll_11,StalkRoll_12
+ATT-05|Header_Pickup|3000|1|0|Feeder_Rear|Pickup,Auger_Cross,Guard
+TRL-04|Trailer_Header|6000|1|0|Hitch_Front,Header_Rest|Jack,Latches_L,Board_L,Latches_R,Board_R,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
+HRV-02|Baler_Round|8000|1|0|Hitch_Front,PTO_Front,Bale_Out|Tailgate,Pickup,Pickup_Rotor,Load_Bale,Net_Roll,Roller_01,Roller_02,Roller_03,Roller_04,Roller_05,Roller_06,Roller_07,Roller_08,Roller_09,Roller_10,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod,Wheel_L,Wheel_R
+HRV-03|ForageHarvester|11000|1|0|Feeder_Front,Spout_Out,Seat|Feeder,Door_L,SteeringWheel,Beacon,Spout,Spout_Tip,Screen_Rotor,Roll_Upper,Roll_Lower,Panel_L,Pulley_L,Panel_R,Pulley_R,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod,Piston_Tip_Cyl,Piston_Tip_Rod,Wheel_FL,Wheel_FR,Steer_RL,Wheel_RL,Steer_RR,Wheel_RR
+TRL-05|GrainCart|6000|1|0|Hitch_Front,PTO_Front,Auger_Out|Hopper,Load_Grain,Floor_Auger,Auger_Unload,Spout_Flap,Jack,Wheel_L,Wheel_R
+TRL-06|Trailer_Bale|9000|1|0|Hitch_Front,Hitch_Rear|Rack_Front,Rack_Rear,Jack,Winch,Stakes_L,Stakes_R,Load_Bales,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
+EQP-01|GrainAuger|5000|1|0|Hitch_Front,Auger_Out|Intake_Screw,Winch,Jack,Pulley_Motor,Pulley_Drive,Wheel_L,Wheel_R
+EQP-02|GrainBin|6000|1|0||Door,Roof_Hatch,Vent_Turbine,Fan_Rotor,Level_Marker,Unload_Screw
+IMP-07|HayRake|5500|1|0|Hitch_Front,PTO_Front|Jack,Arm_L,Rotor_L,Arm_R,Rotor_R,Wheel_L,Wheel_R
+PRP-01|Windrow|1600|1|0||";
 
         public static readonly IReadOnlyList<FarmMachineryItem> Items = Table.Trim().Split('\n').Select(line =>
         {
@@ -70,7 +70,7 @@ PRP-01|Windrow|300|0|0||";
         {
             ("TRC-01", "Green"), ("TRC-01", "Blue"), ("TRC-02", "Green"), ("TRC-02", "Blue"), ("HRV-01", "Green"), ("HRV-01", "Blue"),
             ("HRV-03", "Green"), ("HRV-03", "Blue"), ("IMP-03", "Work"), ("IMP-04", "Work"), ("IMP-05", "Work"), ("IMP-07", "Work"),
-            ("HRV-02", "Open"), ("TRL-01", "Grain"), ("TRL-05", "Full"),
+            ("HRV-02", "Open"), ("TRL-01", "Grain"), ("TRL-05", "Full"), ("TRL-06", "Loaded"),
         };
 
         /// <summary>Composition prefabs CMP-01..05: Art/Prefabs/CMP/FMS_Mach_CMP_XX_&lt;Name&gt;.prefab (PackSceneBuilder 'comp' folder).</summary>
