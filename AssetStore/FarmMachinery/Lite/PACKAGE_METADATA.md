@@ -2,7 +2,7 @@
 
 **Единственная актуальная карточка Lite.** Обновлено: 2026-12-03, после отказа 2026-12-02 (§1.1.a «Package is too
 simple», §1.6.a «Generated content»). Числа сверены с файлом `.work/export/FarmMachinery_Lite_1.0.0.unitypackage`
-(sha256 `2824f28200470931f2007423557f169e141177755bf92116ea3929b27fa408d3`). Прежняя карточка (2026-11-26) — в git
+(sha256 `418bb3459ea22be017c896654a24545191b505805f4f828ccc547f0e9e29ba39`). Прежняя карточка (2026-11-26) — в git
 (`94e3ffb`). Блоки «КОПИРОВАТЬ» вставляются в портал; поля с ⚠ сверить с живой формой.
 
 **Перед отправкой обязательно:** владелец лично читает и редактирует Description, AI description и Submission notes
@@ -68,7 +68,7 @@ ALSO INCLUDED
 TECHNICAL DETAILS
 - 13 unique machines (13 FBX), 22 item prefabs, 3 compositions, 19 playable prefabs, 13 animated prefabs
 - Triangles (LOD0): 892 to 10,564 per machine, 65,872 for the 13 machines; the grain and cargo loads add 44 and 1,920
-- LOD Group with LOD0 and LOD1 on all 13 machines (LOD1 34,944 triangles in total)
+- LOD Group with LOD0 and LOD1 on all 13 machines (LOD1 33,892 triangles in total)
 - 3 colour atlases 256x256, point filtering; 3 URP Lit atlas materials and 1 transparent URP Lit glass material
 - Box Colliders: 24 on the 13 machine prefabs (two or three on the long machines)
 - Scale 1 unit = 1 metre, Y up
@@ -99,7 +99,7 @@ No other Asset Store package is required.
 | Unique assets | 13 машин, 13 FBX | `.work/ImportCheck_FarmMachinery.md`, список пакета |
 | Prefabs | 22 товарных (13 базовых + 4 цвета + 3 позы + 2 груза), 3 CMP, 19 Playable, 13 Animated; плюс 11 демо-префабов; всего 68 `.prefab` | список пакета |
 | Triangles LOD0 | 892 (ATT-01) … 10 564 (TRC-02); сумма 65 872; средняя 5 067; грузы +44 и +1 920 | сумма по LODGroup в Unity |
-| LOD | 13 из 13; LOD1 34 944 (53 %), стекло кабин входит в оба уровня; LOD1 строится build-скриптами без Decimate | LODGroup в Unity; `build.py` |
+| LOD | 13 из 13; LOD1 33 892 (51 %), без грузов, стекло кабин входит в оба уровня; LOD1 строится build-скриптами без Decimate | LODGroup в Unity; `build.py` |
 | Textures | 3 PNG 256×256 + 3 демо | файлы пакета |
 | Materials | 3 атласных + 1 стекло (URP/Lit); 5 демо | файлы пакета |
 | Colliders | 24 BoxCollider на 13 базовых префабах | Unity |
@@ -107,7 +107,7 @@ No other Asset Store package is required.
 | Scripts | 10 C# + 1 asmdef (`FarmMachinery.Runtime`) | пакет |
 | Shaders | 2, только демо (небо, облака) | пакет |
 | Scenes | 4, в каждой одна включённая камера | `RenderScene`, Play Mode |
-| Package | 3 705 687 байт, 165 файлов, всё внутри `Assets/FarmMachinery`; экспорт `ExportPackage` без `IncludeDependencies` | распаковка архива |
+| Package | 3 705 330 байт, 165 файлов, всё внутри `Assets/FarmMachinery`; экспорт `ExportPackage` без `IncludeDependencies` | распаковка архива |
 | Asset Store Validator | 12.0.6, 3D, UnityPackage, `Assets/FarmMachinery/Lite`: 37 Pass, 0 Warning, 0 Fail | `.work/export/qa/validator_lite.txt` (проект разработки) |
 | Dependencies | только URP (core, universal) | `CheckShippedDependencies` |
 | Clean import (с Input System) | 165 файлов, 68/68 префабов, 4 сцены, ошибок 0, missing scripts 0, розовых 0 | `.work/export/qa/FM_Lite/check.txt` |
@@ -159,13 +159,13 @@ What was done beyond the generated reference images:
 - Ten C# scripts make the machines drivable and couplable; 26 animation clips and 13 animated prefabs work without code.
 - A second level of detail for all 13 machines is authored by the model scripts without automatic decimation; compound box colliders, composition prefabs and four demo scenes were assembled.
 
-Store images and video: rendered in the Unity Editor from the included prefabs and demo scenes. Changes after rendering: resizing; the title on the card and cover; title and tagline in the first two seconds of the video; triangle count labels on the two level of detail images; the icon is cropped and brightened by 6%. No generative AI was applied to these renders.
+Store images and video: rendered in the Unity Editor from the included prefabs and demo scenes. Changes after rendering: resizing; the title on the card; the title and a short tagline on the cover and in the first two seconds of the video; triangle count labels on the two level of detail images; the icon is cropped and brightened by 6%. No generative AI was applied to these renders.
 ```
 
 Доказательства (не для портала): C2PA-метаданные «ChatGPT / gpt-image» в 24 PNG `planning/FarmMachinery/references/` и
 8 PNG `scenes/` (подпись криптографически не проверялась); у IMP-05 референса нет; роль Codex — `PIPELINE_STATE.md`
 (журнал Э6, Э9); Blender-скрипты — `.work/models/FarmMachinery/*/notes.md` и сессия доработки 2026-12-03 (Claude);
-runtime и editor C# — коммит `e29f0a0` и рабочее дерево; медиа — `FarmMachineryMedia.cs`, `Media/tools/compose_media.py`.
+runtime и editor C# — коммиты `e29f0a0` и `a97243d`; медиа — `FarmMachineryMedia.cs`, `Media/tools/compose_media.py`.
 
 ## 13. Media — `Media/final_v2/` (старый `Media/final` — исторический, не использовать)
 

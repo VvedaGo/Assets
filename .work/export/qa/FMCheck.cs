@@ -30,7 +30,9 @@ public static class FMCheck
         var lg = go.GetComponent<LODGroup>();
         if (lg == null) return (go.GetComponentsInChildren<MeshFilter>(true).Sum(f => Tris(f.sharedMesh)), 0);
         var lods = lg.GetLODs();
-        int Sum(int i) => i < lods.Length ? lods[i].renderers.Where(r => r != null).Select(r => r.GetComponent<MeshFilter>())
+        // parts switched off in the prefab (the load of an empty base trailer) do not count
+        bool On(Transform t) { for (; t != go.transform; t = t.parent) if (!t.gameObject.activeSelf) return false; return true; }
+        int Sum(int i) => i < lods.Length ? lods[i].renderers.Where(r => r != null && On(r.transform)).Select(r => r.GetComponent<MeshFilter>())
             .Where(f => f != null).Sum(f => Tris(f.sharedMesh)) : 0;
         return (Sum(0), Sum(1));
     }
