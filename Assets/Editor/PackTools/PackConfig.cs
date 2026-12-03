@@ -31,6 +31,9 @@ namespace PackTools.Editor
         /// <summary>LODGroup screen heights: LOD0 down to this, LOD1 down to CullHeight.</summary>
         public float Lod0Height = 0.25f, CullHeight = 0.015f;
         public float Smoothness = 0.15f;
+        /// <summary>Optional last step on a single-item prefab before it is saved (pack-specific materials, colliders). Doing it
+        /// inside the same save keeps the file IDs of added components stable across rebuilds.</summary>
+        public System.Action<UnityEngine.GameObject> BeforeSave;
 
         public string ModelDir => Root + "/Art/Models";
         public string MaterialDir => Root + "/Art/Materials";

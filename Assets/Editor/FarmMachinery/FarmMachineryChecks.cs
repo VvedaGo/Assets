@@ -85,18 +85,23 @@ namespace FarmMachinery.Editor
                 if (!isVariant || source == null || AssetDatabase.GetAssetPath(source) != BasePath(id)) own.Add("not a Prefab Variant of the base");
                 var b = BoundsAll(go);
                 if (Mathf.Abs(b.min.y) > 0.005f) own.Add($"min Y {b.min.y:F3}");
-                var loadName = id == "TRL-06" ? "Load_Bales" : "Load_Grain";
+                var loadName = id == "TRL-06" ? "Load_Bales" : id == "TRL-02" ? "Load_Cargo" : "Load_Grain";
                 var load = id.StartsWith("TRL") ? Find(go, loadName) : null;      // the combine keeps its grain in every prefab
-                if (load != null && load.gameObject.activeSelf != (variant == "Grain" || variant == "Full" || variant == "Loaded")) own.Add($"{loadName} state wrong");
+                var loaded = variant == "Grain" || variant == "Full" || variant == "Cargo" || variant == "Loaded";
+                if (load != null && load.gameObject.activeSelf != loaded) own.Add($"{loadName} state wrong");
                 var mats = string.Join(",", go.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m != null).Select(m => m.name).Distinct());
                 issues.AddRange(own.Select(o => $"{id} {variant}: {o}"));
                 md.AppendLine($"| {id} {variant} | {go.name} | {(source != null ? source.name : "—")} | {mats} | {b.size.x:F2}×{b.size.y:F2}×{b.size.z:F2} | {b.min.y:F3} | {(own.Count == 0 ? "—" : string.Join("; ", own))} |");
             }
-            foreach (var (id, loadName) in new[] { ("TRL-01", "Load_Grain"), ("TRL-05", "Load_Grain"), ("TRL-06", "Load_Bales") })
+            foreach (var (id, loadName) in new[] { ("TRL-01", "Load_Grain"), ("TRL-02", "Load_Cargo"), ("TRL-05", "Load_Grain"), ("TRL-06", "Load_Bales") })
             {
                 var load = Find(LoadPrefab(id), loadName);
                 if (load == null || load.gameObject.activeSelf) issues.Add($"{id} base: {loadName} should be inactive (Empty)");
             }
+
+            foreach (var item in Items)
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(BasePath(item.Id)).GetComponentInChildren<Animator>(true) != null)
+                    issues.Add($"{item.Id}: base prefab carries an Animator");
 
             md.AppendLine("\n## Compositions\n");
             var compDir = $"{FarmMachineryPackBuilder.Config.PrefabDir}/CMP";
@@ -133,7 +138,7 @@ namespace FarmMachinery.Editor
             var matPaths = AssetDatabase.FindAssets("t:Material", new[] { FarmMachineryPackBuilder.Config.MaterialDir }).Select(AssetDatabase.GUIDToAssetPath).ToList();
             var texPaths = AssetDatabase.FindAssets("t:Texture2D", new[] { FarmMachineryPackBuilder.Config.TextureDir }).Select(AssetDatabase.GUIDToAssetPath).ToList();
             md.AppendLine($"- Materials: {matPaths.Count} ({string.Join(", ", matPaths.Select(Path.GetFileNameWithoutExtension))}), shader " +
-                          string.Join("/", matPaths.Select(p => AssetDatabase.LoadAssetAtPath<Material>(p).shader.name).Distinct()) + "; one material per prefab.");
+                          string.Join("/", matPaths.Select(p => AssetDatabase.LoadAssetAtPath<Material>(p).shader.name).Distinct()) + "; one atlas material per prefab plus the glass material on the cab panes.");
             md.AppendLine($"- Textures: {texPaths.Count} — " + string.Join(", ", texPaths.Select(p =>
             {
                 var t = AssetDatabase.LoadAssetAtPath<Texture2D>(p); var imp = (TextureImporter)AssetImporter.GetAtPath(p);

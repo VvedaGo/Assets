@@ -1,3 +1,5 @@
+> **Доработано 2026-12-03** (REWORK_LITE.md): актуальны `build.py` (и `geom.py`, если есть); описание ниже относится к версии 2026-11-24.
+
 # IMP-05 DiscHarrow (`FMS_Mach_DiscHarrow`) — builder notes (Э7 series batch 1, 2026-11-24)
 
 No preview reference (owner decision): built from IMP-05.3d.md only, style as IMP-01/IMP-03 (drawbar eye, lug tyres, cream

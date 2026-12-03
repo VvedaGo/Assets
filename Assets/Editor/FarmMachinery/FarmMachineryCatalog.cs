@@ -27,18 +27,18 @@ namespace FarmMachinery.Editor
         // ID | Name | LOD0 budget | LOD | Lite | points (empties) | moving parts
         private const string Table = @"
 TRC-01|Tractor_Cab|11000|1|1|Hitch_Rear,Link3P_Rear,PTO_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Linkage_Rear,Door_L,Steer_FL,Steer_FR,SteeringWheel,Beacon,TopLink,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod
-TRC-02|Tractor_Large|9000|1|1|Hitch_Rear,Link3P_Rear,Link3P_Front,PTO_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Linkage_Rear,Linkage_Front,Door_L
-IMP-01|Plough|2500|1|1|Link3P_Front|Wheel_Gauge
-IMP-02|Seeder|3500|1|1|Link3P_Front|Lid,Marker_L,Marker_R,Wheel_L,Wheel_R
-IMP-03|Sprayer|5000|1|1|Hitch_Front,PTO_Front|Boom_L,Boom_R,Wheel_L,Wheel_R
-IMP-04|Mower|2500|1|1|Link3P_Front,PTO_Front|Bar
-IMP-05|DiscHarrow|4000|1|1|Hitch_Front|Wing_L,Wing_R,Wheel_L,Wheel_R
-IMP-06|Cultivator|2500|1|1|Link3P_Front|Roller
-TRL-01|Trailer_Tipper|4000|1|1|Hitch_Front,Hitch_Rear|Bed,Tailgate,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Load_Grain
-TRL-02|Trailer_Flatbed|2500|1|1|Hitch_Front,Hitch_Rear|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
-TRL-03|Trailer_Tank|3500|1|1|Hitch_Front|Hatch,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR
-ATT-01|QuickHitch|400|0|1|Link3P_Front,Link3P_Rear|
-ATT-02|FrontWeight|600|0|1|Link3P_Rear|
+TRC-02|Tractor_Large|16000|1|1|Hitch_Rear,Link3P_Rear,Link3P_Front,PTO_Rear,Seat|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Linkage_Rear,Door_L,SteeringWheel,Beacon,TopLink,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod,Linkage_Front,Frame_Front,Steer_L_Cyl,Steer_L_Rod,Steer_R_Cyl,Steer_R_Rod
+IMP-01|Plough|7000|1|1|Link3P_Front|Beam_Rotate,Wheel_Gauge,Wheel_Gauge_Up
+IMP-02|Seeder|7000|1|1|Link3P_Front|Lid,Marker_L,Marker_R,Wheel_L,Wheel_R,Disc_Row
+IMP-03|Sprayer|7000|1|1|Hitch_Front,PTO_Front|Boom_L,Boom_R,Wheel_L,Wheel_R,Stand
+IMP-04|Mower|7000|1|1|Link3P_Front,PTO_Front|Bar,Disc_1,Disc_2,Disc_3,Disc_4,Disc_5
+IMP-05|DiscHarrow|7000|1|1|Hitch_Front,Ram_Base,Ram_Top_L,Ram_Top_R|Wing_L,Wing_R,Wheel_L,Wheel_R,Stand,Gang_F_L,Gang_F_R,Gang_R_L,Gang_R_R,Gang_WingL_F,Gang_WingL_R,Gang_WingR_F,Gang_WingR_R,Ram_L_1,Ram_L_2,Ram_L_3,Ram_R_1,Ram_R_2,Ram_R_3
+IMP-06|Cultivator|7000|1|1|Link3P_Front|Roller,Wheel_L,Wheel_R
+TRL-01|Trailer_Tipper|7000|1|1|Hitch_Front,Hitch_Rear,Ram_Base,Ram_Top|Bed,Tailgate,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Load_Grain,Stand,Ram_1,Ram_2,Ram_3,Ram_4,Ram_5
+TRL-02|Trailer_Flatbed|7000|1|1|Hitch_Front,Hitch_Rear|Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Rack_Front,Rack_Rear,Load_Cargo,Stand
+TRL-03|Trailer_Tank|7000|1|1|Hitch_Front|Hatch,Valve,Wheel_FL,Wheel_FR,Wheel_RL,Wheel_RR,Stand
+ATT-01|QuickHitch|2000|1|1|Link3P_Front,Link3P_Rear|Latch_L,Latch_R,Lever
+ATT-02|FrontWeight|2500|1|1|Link3P_Rear|Plate_1,Plate_2,Plate_3,Plate_4,Plate_5,Lock_Bar
 HRV-01|Combine|12000|1|0|Feeder_Front,Auger_Out,Hitch_Rear,Seat|Feeder,Auger_Unload,Door_L,SteeringWheel,Beacon,Load_Grain,Screen_Rotor,Tank_Cover_L,Panel_L,Pulley_L,Spreader_L,Piston_L_Cyl,Piston_L_Rod,Tank_Cover_R,Panel_R,Pulley_R,Spreader_R,Piston_R_Cyl,Piston_R_Rod,Wheel_FL,Wheel_FR,Steer_RL,Wheel_RL,Steer_RR,Wheel_RR
 ATT-03|Header_Grain|5000|1|0|Feeder_Rear|Knife,Auger_Cross,Reel_Arm,Reel,Piston_L_Cyl,Piston_L_Rod,Piston_R_Cyl,Piston_R_Rod
 ATT-04|Header_Corn|6000|1|0|Feeder_Rear|Auger_Cross,Snout_1,Snout_2,Snout_3,Snout_4,Snout_5,Snout_6,Snout_7,StalkRoll_01,StalkRoll_02,StalkRoll_03,StalkRoll_04,StalkRoll_05,StalkRoll_06,StalkRoll_07,StalkRoll_08,StalkRoll_09,StalkRoll_10,StalkRoll_11,StalkRoll_12
@@ -65,12 +65,12 @@ PRP-01|Windrow|1600|1|0||";
 
         public const string Prefix = "FMS_Mach_";
 
-        /// <summary>Variant prefabs of CATALOG.md (15): colour 8, pose 5, load 2.</summary>
+        /// <summary>Variant prefabs of CATALOG.md (16): colour 8, pose 5, load 3.</summary>
         public static readonly (string Id, string Variant)[] Variants =
         {
             ("TRC-01", "Green"), ("TRC-01", "Blue"), ("TRC-02", "Green"), ("TRC-02", "Blue"), ("HRV-01", "Green"), ("HRV-01", "Blue"),
             ("HRV-03", "Green"), ("HRV-03", "Blue"), ("IMP-03", "Work"), ("IMP-04", "Work"), ("IMP-05", "Work"), ("IMP-07", "Work"),
-            ("HRV-02", "Open"), ("TRL-01", "Grain"), ("TRL-05", "Full"), ("TRL-06", "Loaded"),
+            ("HRV-02", "Open"), ("TRL-01", "Grain"), ("TRL-05", "Full"), ("TRL-02", "Cargo"), ("TRL-06", "Loaded"),
         };
 
         /// <summary>Composition prefabs CMP-01..05: Art/Prefabs/CMP/FMS_Mach_CMP_XX_&lt;Name&gt;.prefab (PackSceneBuilder 'comp' folder).</summary>

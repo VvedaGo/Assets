@@ -147,16 +147,19 @@ MonoBehaviour:
     axis: {x: 0, y: 0, z: 1}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 1712097654259729300}
     axis: {x: 0, y: 0, z: 1}
     angle: -90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 6485798495512421917}
     axis: {x: 1, y: 0, z: 0}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &8361615733933691325
@@ -173,15 +176,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Hay rake
   mount: 1
-  frontPoint: {fileID: 4743529994555150382}
+  couplingPoint: {fileID: 4743529994555150382}
   rearHitch: {fileID: 0}
   axleZ: -1.405
   wheels:
   - wheel: {fileID: 5798386339183361116}
     radius: 0.40105617
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 350097356457977454}
     radius: 0.40105617
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 3479142440609807836}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &8499395869911098462 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8493678030447644318, guid: 10f81824cbe48bb46ae8ed9de279ab88, type: 3}

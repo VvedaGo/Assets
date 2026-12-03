@@ -97,26 +97,31 @@ MonoBehaviour:
     axis: {x: 0, y: 0, z: 1}
     angle: -180
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 8578651290679967313}
     axis: {x: 0, y: 0, z: 1}
     angle: 180
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 8914613146671332863}
     axis: {x: 0, y: 1, z: 0}
     angle: 180
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.2
   - part: {fileID: 8910155565446162275}
     axis: {x: 0, y: 1, z: 0}
     angle: -180
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.2
   - part: {fileID: 1432908558532164135}
     axis: {x: 1, y: 0, z: 0}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &7154874808487767268
@@ -133,19 +138,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Header trailer
   mount: 1
-  frontPoint: {fileID: 502887392497995723}
+  couplingPoint: {fileID: 502887392497995723}
   rearHitch: {fileID: 0}
   axleZ: -0.70800006
   wheels:
   - wheel: {fileID: 3486146594300301279}
     radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 2431300184767893191}
     radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 7075193766268929635}
     radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 749875122547862477}
     radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 3980095453629618759}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &1432908558532164135 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2894958470389608131, guid: c34778b5c8e182245b3b380fc4f54c55, type: 3}

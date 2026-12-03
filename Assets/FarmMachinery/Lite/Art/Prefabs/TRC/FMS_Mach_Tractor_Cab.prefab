@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 4245714754438080185}
   - component: {fileID: 7904968909468224586}
   - component: {fileID: 2678375304026269015}
+  - component: {fileID: 7151813553823874430}
+  - component: {fileID: 4989278627247284137}
   m_Layer: 0
   m_Name: FMS_Mach_Tractor_Cab
   m_TagString: Untagged
@@ -124,8 +126,50 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.4, y: 3.037015, z: 4.42}
-  m_Center: {x: 0, y: 1.5164924, z: 0}
+  m_Size: {x: 2.4, y: 2.8965364, z: 1.8900001}
+  m_Center: {x: 0, y: 1.4467319, z: 1.265}
+--- !u!65 &7151813553823874430
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17117863379815081}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.4, y: 3.037015, z: 1.5300001}
+  m_Center: {x: 0, y: 1.5164924, z: -0.445}
+--- !u!65 &4989278627247284137
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17117863379815081}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.4, y: 2.8602674, z: 1}
+  m_Center: {x: 0, y: 1.454866, z: -1.71}
 --- !u!1 &21361494506214354
 GameObject:
   m_ObjectHideFlags: 0

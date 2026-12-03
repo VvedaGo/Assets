@@ -1,3 +1,5 @@
+> **Доработано 2026-12-03** (REWORK_LITE.md): актуальны `build.py` (и `geom.py`, если есть); описание ниже относится к версии 2026-11-24.
+
 # ATT-02 FrontWeight (`FMS_Mach_FrontWeight`) — builder notes (Э7 series batch 2, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `ATT-02_FrontWeight`), final export headless (identical

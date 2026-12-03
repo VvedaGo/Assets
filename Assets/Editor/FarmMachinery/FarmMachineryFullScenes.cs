@@ -138,7 +138,7 @@ namespace FarmMachinery.Editor
             foreach (var (id, variant, x) in row)
             {
                 var go = Place(scene, play, Playable(id, variant), x, 10f, 180f);
-                var front = go.GetComponent<FarmImplement>().FrontPoint;
+                var front = go.GetComponent<FarmImplement>().CouplingPoint;
                 go.transform.position += new Vector3(0f, 0f, 5.5f - front.position.z);
             }
             Place(scene, play, Playable("EQP-02"), 20f, -10f, 0f);

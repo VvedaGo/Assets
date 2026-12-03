@@ -162,11 +162,13 @@ MonoBehaviour:
     axis: {x: 1, y: 0, z: 0}
     angle: 80
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 4373569877741346750}
     axis: {x: 1, y: 0, z: 0}
     angle: -8
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &7399125152533069109
@@ -183,15 +185,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Round baler
   mount: 1
-  frontPoint: {fileID: 2251491215129235125}
+  couplingPoint: {fileID: 2251491215129235125}
   rearHitch: {fileID: 0}
   axleZ: -0.7
   wheels:
   - wheel: {fileID: 6270260353276689348}
     radius: 0.5011854
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 7380177610380018873}
     radius: 0.5011854
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 9033182668402300723}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &2251491215129235125 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8023596681141841716, guid: 298dc45c9a2864f448b1abd63c8cd369, type: 3}

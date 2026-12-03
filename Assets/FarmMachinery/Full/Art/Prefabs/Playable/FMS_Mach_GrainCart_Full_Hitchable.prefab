@@ -119,16 +119,19 @@ MonoBehaviour:
     axis: {x: 0, y: 1, z: 0}
     angle: -150
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 603801001661820688}
     axis: {x: 0, y: 0, z: 1}
     angle: 60
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.7
   - part: {fileID: 6143818609834529698}
     axis: {x: 1, y: 0, z: 0}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &2044062472734259554
@@ -145,15 +148,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Grain cart
   mount: 1
-  frontPoint: {fileID: 575144002800714458}
+  couplingPoint: {fileID: 575144002800714458}
   rearHitch: {fileID: 0}
   axleZ: -1.605
   wheels:
   - wheel: {fileID: 3683807751681150411}
     radius: 0.90193045
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 5408866985563032114}
     radius: 0.90193045
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 3678521470958417619}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &3683807751681150411 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5433453421228791059, guid: 6ac9ba4d94986db4ba421e7f17935acc, type: 3}

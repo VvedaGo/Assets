@@ -1,3 +1,5 @@
+> **Доработано 2026-12-03** (REWORK_LITE.md): актуальны `build.py` (и `geom.py`, если есть); описание ниже относится к версии 2026-11-24.
+
 # IMP-01 Plough (`FMS_Mach_Plough`) — builder notes (Э7, 2026-11-24)
 
 Built by Claude Opus in the owner's live Blender 5.2 via MCP (own scene `IMP-01_Plough_Build`, collection

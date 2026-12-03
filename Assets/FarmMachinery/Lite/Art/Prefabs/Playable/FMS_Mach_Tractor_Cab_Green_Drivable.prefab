@@ -108,6 +108,7 @@ MonoBehaviour:
     axis: {x: 0, y: 1, z: 0}
     angle: 70
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &6435131247461919335
@@ -147,6 +148,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmHitch
   linkage: {fileID: 6435131247461919335}
   drawbar: {fileID: 7455360379721843916}
+  frontLinkPoint: {fileID: 0}
   reach: 1.6
 --- !u!114 &2434224528049071299
 MonoBehaviour:
@@ -164,15 +166,20 @@ MonoBehaviour:
   wheels:
   - wheel: {fileID: 9040423359790279116}
     radius: 0.5515363
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 2038333631774009870}
     radius: 0.5515363
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 489948864685608176}
     radius: 0.85201514
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 7380962675300190682}
     radius: 0.85201514
+    axis: {x: 1, y: 0, z: 0}
   steerPivots:
   - {fileID: 3707087009148246039}
   - {fileID: 6838902058593924731}
+  steerStruts: []
   frontAxleZ: 1.35
   rearAxleZ: -1
   steeringWheel: {fileID: 4484516695999579958}
@@ -189,7 +196,9 @@ MonoBehaviour:
   steerSpeed: 70
   linkage: {fileID: 6435131247461919335}
   hitch: {fileID: 3699475133593827004}
-  hull: {fileID: 2973221822074014362}
+  hull:
+    m_Center: {x: 0, y: 1.5164924, z: 0}
+    m_Extent: {x: 1.2, y: 1.5185075, z: 2.21}
 --- !u!4 &2038333631774009870 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6553450720349036289, guid: 8cce77be584d9164b8df6e45eeaf169b, type: 3}
@@ -198,11 +207,6 @@ Transform:
 --- !u!4 &2521113591536364950 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7225988639981738137, guid: 8cce77be584d9164b8df6e45eeaf169b, type: 3}
-  m_PrefabInstance: {fileID: 5096690588220241167}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &2973221822074014362 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 8068221172159414165, guid: 8cce77be584d9164b8df6e45eeaf169b, type: 3}
   m_PrefabInstance: {fileID: 5096690588220241167}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &3707087009148246039 stripped

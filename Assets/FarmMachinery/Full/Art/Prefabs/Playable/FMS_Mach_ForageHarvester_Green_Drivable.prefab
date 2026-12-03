@@ -279,6 +279,7 @@ MonoBehaviour:
     axis: {x: 0, y: 1, z: 0}
     angle: 75
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &874082773900526950
@@ -300,11 +301,13 @@ MonoBehaviour:
     axis: {x: 0, y: 1, z: 0}
     angle: -75
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 789052735543425355}
     axis: {x: 1, y: 0, z: 0}
     angle: -20
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.4
   hideWhenOpen: []
 --- !u!114 &4670535052549662577
@@ -326,11 +329,13 @@ MonoBehaviour:
     axis: {x: 0, y: 0, z: 1}
     angle: -65
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 970763453980317257}
     axis: {x: 0, y: 0, z: 1}
     angle: 65
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.1
   hideWhenOpen: []
 --- !u!114 &8678728390102591776
@@ -349,12 +354,16 @@ MonoBehaviour:
   wheels:
   - wheel: {fileID: 6766696573406334677}
     radius: 0.90193045
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 4698481640174221687}
     radius: 0.90193045
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 7661342575970499939}
     radius: 0.6015842
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 383858848810763980}
     radius: 0.6015842
+    axis: {x: 1, y: 0, z: 0}
   steerPivots:
   - {fileID: 409874866431235893}
   - {fileID: 3121634655725112107}

@@ -90,18 +90,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be3581a6134c21f4bbba2a6e2baf458b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
-  label: fold booms
-  duration: 2.5
+  label: booms
+  duration: 3.5
   motions:
   - part: {fileID: 4937089055607652941}
     axis: {x: 0, y: 1, z: 0}
     angle: -90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 8430025481337038748}
     axis: {x: 0, y: 1, z: 0}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &7888940311592709158
@@ -118,18 +120,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Sprayer
   mount: 1
-  frontPoint: {fileID: 1150005493817169697}
+  couplingPoint: {fileID: 1150005493817169697}
   rearHitch: {fileID: 0}
   axleZ: -0.5
   wheels:
   - wheel: {fileID: 2797440278515924831}
-    radius: 0.65
+    radius: 0.6513943
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8438261139580510865}
-    radius: 0.65
+    radius: 0.6513943
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 727646935808930881}
+  mechanismNeedsLift: 0
+  stand: {fileID: 6914703615558112565}
 --- !u!4 &4937089055607652941 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3731929893552311207, guid: e6813ea9d509b1346a483d3cd5dc0e66, type: 3}
+  m_PrefabInstance: {fileID: 8596925431753361898}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6914703615558112565 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2935111573126847711, guid: e6813ea9d509b1346a483d3cd5dc0e66, type: 3}
   m_PrefabInstance: {fileID: 8596925431753361898}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &8430025481337038748 stripped

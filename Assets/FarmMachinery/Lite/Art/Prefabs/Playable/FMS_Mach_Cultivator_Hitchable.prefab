@@ -84,15 +84,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Cultivator
   mount: 0
-  frontPoint: {fileID: 6223342086246501913}
+  couplingPoint: {fileID: 6223342086246501913}
   rearHitch: {fileID: 0}
   axleZ: 0
   wheels:
   - wheel: {fileID: 3469938007834501365}
     radius: 0.25
+    axis: {x: 1, y: 0, z: 0}
+  - wheel: {fileID: 6669305641469707062}
+    radius: 0.22065064
+    axis: {x: 1, y: 0, z: 0}
+  - wheel: {fileID: 6734461568418171143}
+    radius: 0.22065064
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 0}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &6223342086246501913 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5377773643216445909, guid: aad41b9f8f386b24abc557ac58833557, type: 3}
+  m_PrefabInstance: {fileID: 2088667495449358284}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6669305641469707062 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4643864464815713530, guid: aad41b9f8f386b24abc557ac58833557, type: 3}
+  m_PrefabInstance: {fileID: 2088667495449358284}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6734461568418171143 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4722566375824697035, guid: aad41b9f8f386b24abc557ac58833557, type: 3}
   m_PrefabInstance: {fileID: 2088667495449358284}
   m_PrefabAsset: {fileID: 0}

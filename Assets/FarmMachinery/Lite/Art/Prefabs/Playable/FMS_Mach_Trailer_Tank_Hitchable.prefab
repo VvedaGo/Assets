@@ -58,6 +58,9 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7543824549098756724, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 2430020744812449103}
+    - targetCorrespondingSourceObject: {fileID: 7543824549098756724, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 4304125105877019635}
   m_SourcePrefab: {fileID: 100100000, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
 --- !u!4 &2547280056646514926 stripped
@@ -75,11 +78,44 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8606841693069415407, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
   m_PrefabInstance: {fileID: 6537580159851366106}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &3446699802662953532 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8461988482749261030, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
+  m_PrefabInstance: {fileID: 6537580159851366106}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &3606023145216154798 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7543824549098756724, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
   m_PrefabInstance: {fileID: 6537580159851366106}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2430020744812449103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3606023145216154798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3581a6134c21f4bbba2a6e2baf458b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
+  label: hatch and outlet
+  duration: 1.5
+  motions:
+  - part: {fileID: 3446699802662953532}
+    axis: {x: 1, y: 0, z: 0}
+    angle: -95
+    shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
+    delay: 0
+  - part: {fileID: 9198850453633969857}
+    axis: {x: 1, y: 0, z: 0}
+    angle: -90
+    shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
+    delay: 0.3
+  hideWhenOpen: []
 --- !u!114 &4304125105877019635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94,22 +130,40 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Tank trailer
   mount: 1
-  frontPoint: {fileID: 9203397660334364580}
+  couplingPoint: {fileID: 9203397660334364580}
   rearHitch: {fileID: 0}
   axleZ: -1.2654
   wheels:
   - wheel: {fileID: 6268158246425580286}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 3299874568318588213}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 2547280056646514926}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 2866932506646752822}
-    radius: 0.55
-  mechanism: {fileID: 0}
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
+  mechanism: {fileID: 2430020744812449103}
+  mechanismNeedsLift: 0
+  stand: {fileID: 5580705504113200651}
+--- !u!4 &5580705504113200651 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1713761023274059985, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
+  m_PrefabInstance: {fileID: 6537580159851366106}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6268158246425580286 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 884638689676022820, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
+  m_PrefabInstance: {fileID: 6537580159851366106}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &9198850453633969857 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2671416587086342171, guid: cefbd344c50fcf843a4e0665b597a668, type: 3}
   m_PrefabInstance: {fileID: 6537580159851366106}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &9203397660334364580 stripped

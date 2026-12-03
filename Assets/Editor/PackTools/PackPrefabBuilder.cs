@@ -128,6 +128,7 @@ namespace PackTools.Editor
             if (Mathf.Abs(bounds.min.y) > 0.005f) issues.Add($"min Y {bounds.min.y:F3}");
             if ((instance.transform.localScale - Vector3.one).sqrMagnitude > 1e-6f) issues.Add($"root scale {instance.transform.localScale}");
 
+            C.BeforeSave?.Invoke(instance);
             PrefabUtility.SaveAsPrefabAsset(instance, $"{dir}/{model.name}.prefab");
             Object.DestroyImmediate(instance);
 

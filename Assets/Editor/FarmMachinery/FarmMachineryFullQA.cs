@@ -227,7 +227,7 @@ namespace FarmMachinery.Editor
                 var restRotation = implement.transform.rotation;
                 var fork = Child(tractor, "Hitch_Rear");
                 var offset = -tractor.transform.InverseTransformPoint(fork.position).z;
-                tractor.transform.SetPositionAndRotation(new Vector3(implement.FrontPoint.position.x, 0.02f, implement.FrontPoint.position.z - 0.6f - offset), Quaternion.Euler(0f, 180f, 0f));
+                tractor.transform.SetPositionAndRotation(new Vector3(implement.CouplingPoint.position.x, 0.02f, implement.CouplingPoint.position.z - 0.6f - offset), Quaternion.Euler(0f, 180f, 0f));
                 Physics.SyncTransforms();
                 var candidate = tractor.Hitch.FindCandidate();
                 tractor.Hitch.ToggleCoupling();
@@ -237,7 +237,7 @@ namespace FarmMachinery.Editor
                 var start = tractor.transform.position;
                 Drive(tractor, 1.5f, 1f, 0f);
                 Drive(tractor, 1.0f, 1f, 0.6f);
-                var gap = Vector3.ProjectOnPlane(fork.position - implement.FrontPoint.position, Vector3.up).magnitude;
+                var gap = Vector3.ProjectOnPlane(fork.position - implement.CouplingPoint.position, Vector3.up).magnitude;
                 Log.AppendLine($"\n### {implement.name}\n- candidate {(candidate != null ? candidate.name : "none")}, towed {(tractor.Hitch.Towed != null ? tractor.Hitch.Towed.name : "none")}, " +
                                $"driven {Vector3.Distance(start, tractor.transform.position):F2} m, eye error {gap * 1000f:F1} mm");
                 if (implement.Mechanism != null)

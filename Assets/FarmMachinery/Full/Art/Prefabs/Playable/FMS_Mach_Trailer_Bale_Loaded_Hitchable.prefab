@@ -134,16 +134,19 @@ MonoBehaviour:
     axis: {x: 0, y: 0, z: 1}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.3
   - part: {fileID: 5978464742589165038}
     axis: {x: 0, y: 0, z: 1}
     angle: -90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.3
   - part: {fileID: 4137860729166319753}
     axis: {x: 1, y: 0, z: 0}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &3000425526423210990
@@ -160,19 +163,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Bale trailer
   mount: 1
-  frontPoint: {fileID: 6096731438559420070}
+  couplingPoint: {fileID: 6096731438559420070}
   rearHitch: {fileID: 3531513233065598386}
   axleZ: -0.765
   wheels:
   - wheel: {fileID: 1170678545716981342}
     radius: 0.4511882
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 3002877847995067632}
     radius: 0.4511882
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 6098522680364755974}
     radius: 0.4511882
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8341921152086893165}
     radius: 0.4511882
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 2234576274495636376}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &5062488293830770335 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 259120522639082919, guid: 13bbd71b6714e1244b64bff1edd281df, type: 3}

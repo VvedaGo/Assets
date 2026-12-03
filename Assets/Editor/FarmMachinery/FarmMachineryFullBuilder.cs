@@ -215,7 +215,7 @@ namespace FarmMachinery.Editor
                     {
                         s.FindProperty("displayName").stringValue = rig.Name;
                         s.FindProperty("mount").enumValueIndex = (int)FarmMount.Drawbar;
-                        Ref(s, "frontPoint", Require(go, "Hitch_Front"));
+                        Ref(s, "couplingPoint", Require(go, "Hitch_Front"));
                         var rear = Find(go, "Hitch_Rear");
                         if (rear != null) Ref(s, "rearHitch", rear);
                         s.FindProperty("axleZ").floatValue = rig.Wheels.Average(w => go.transform.InverseTransformPoint(Require(go, w).position).z);
@@ -305,6 +305,7 @@ namespace FarmMachinery.Editor
                 var wheel = Require(go, names[i]);
                 var entry = list.GetArrayElementAtIndex(i);
                 entry.FindPropertyRelative("wheel").objectReferenceValue = wheel;
+                entry.FindPropertyRelative("axis").vector3Value = Vector3.right;
                 entry.FindPropertyRelative("radius").floatValue = wheel.GetComponent<MeshFilter>().sharedMesh.bounds.extents.y;
             }
         }

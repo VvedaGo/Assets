@@ -61,8 +61,16 @@ PrefabInstance:
       addedObject: {fileID: 6537549201869537690}
     - targetCorrespondingSourceObject: {fileID: 5799599579883362951, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 3039836874975918879}
+    - targetCorrespondingSourceObject: {fileID: 5799599579883362951, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1307310751820280947}
   m_SourcePrefab: {fileID: 100100000, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+--- !u!4 &992507540719753735 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5068658314220174242, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2012322536169208610 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5799599579883362951, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
@@ -81,20 +89,43 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
   label: tip the body
-  duration: 3.5
+  duration: 4
   motions:
   - part: {fileID: 8641145941004511366}
     axis: {x: 1, y: 0, z: 0}
     angle: -42
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 3324586600946188252}
     axis: {x: 1, y: 0, z: 0}
     angle: 55
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.2
   hideWhenOpen:
   - {fileID: 4084673654897256820}
+--- !u!114 &3039836874975918879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2012322536169208610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a4098d3ca1e12342be2a4d4cfe237b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmTelescope
+  baseAnchor: {fileID: 6309343018249816796}
+  topAnchor: {fileID: 992507540719753735}
+  stages:
+  - {fileID: 9143071322493408692}
+  - {fileID: 6409886951096781156}
+  - {fileID: 8881535465640021398}
+  - {fileID: 5276334017785417223}
+  - {fileID: 8641875893874281583}
+  stageLength: 0.8
 --- !u!114 &1307310751820280947
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109,19 +140,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Grain trailer
   mount: 1
-  frontPoint: {fileID: 8980960725234058924}
+  couplingPoint: {fileID: 8980960725234058924}
   rearHitch: {fileID: 8410573685501357832}
   axleZ: -1.4904
   wheels:
   - wheel: {fileID: 2272542913059932810}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8606205347537573581}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 4696465483050166669}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 4029631192093121111}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 6537549201869537690}
+  mechanismNeedsLift: 0
+  stand: {fileID: 6296865127573634371}
 --- !u!4 &2272542913059932810 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6059826418283965231, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
@@ -147,6 +186,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 773589722886146088, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
   m_PrefabInstance: {fileID: 5445245266683961765}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &5276334017785417223 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 191447433685495714, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6296865127573634371 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2086170210670288102, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6309343018249816796 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2026109331217066873, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6409886951096781156 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1397553499580541121, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8410573685501357832 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4551232176089026221, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
@@ -162,8 +221,23 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4358043851738499363, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
   m_PrefabInstance: {fileID: 5445245266683961765}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &8641875893874281583 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4359337031536504266, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8881535465640021398 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3517567268929334323, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8980960725234058924 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3977713704163387145, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
+  m_PrefabInstance: {fileID: 5445245266683961765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &9143071322493408692 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3851654467130029073, guid: eada4bed710075e44a2a6cefd5418983, type: 3}
   m_PrefabInstance: {fileID: 5445245266683961765}
   m_PrefabAsset: {fileID: 0}

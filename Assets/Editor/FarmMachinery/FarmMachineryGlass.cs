@@ -1,6 +1,4 @@
-using System.IO;
 using System.Linq;
-using System.Text;
 using UnityEditor;
 using UnityEngine;
 using static FarmMachinery.Editor.FarmMachineryCatalog;
@@ -21,43 +19,26 @@ namespace FarmMachinery.Editor
 
         public static bool IsGlass(Renderer renderer) => renderer.name.EndsWith(Suffix);
 
-        public static string Apply()
+        /// <summary>Glass setup of a freshly built base prefab (called before it is saved).</summary>
+        public static void Apply(GameObject root)
         {
-            var log = new StringBuilder("[FarmMachinery] glass\n");
-            foreach (var item in Items)
+            var panes = root.GetComponentsInChildren<MeshRenderer>(true).Where(IsGlass).ToArray();
+            if (panes.Length == 0) return;
+            var material = Material();
+            foreach (var pane in panes)
             {
-                var path = BasePath(item.Id);
-                if (!File.Exists(path)) continue;
-                var root = PrefabUtility.LoadPrefabContents(path);
-                try
-                {
-                    var panes = root.GetComponentsInChildren<MeshRenderer>(true).Where(IsGlass).ToArray();
-                    if (panes.Length == 0) continue;
-                    var material = Material();
-                    foreach (var pane in panes)
-                    {
-                        var partName = pane.name.Substring(0, pane.name.Length - Suffix.Length);
-                        pane.transform.SetParent(Require(root, partName), true);
-                        pane.sharedMaterials = Enumerable.Repeat(material, pane.sharedMaterials.Length).ToArray();
-                        pane.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    }
-                    var group = root.GetComponent<LODGroup>();
-                    if (group != null)
-                    {
-                        var levels = group.GetLODs();
-                        for (var i = 0; i < levels.Length; i++)
-                            levels[i].renderers = levels[i].renderers.Where(r => r != null && !IsGlass(r)).Concat(panes).ToArray();
-                        group.SetLODs(levels);
-                        group.RecalculateBounds();
-                    }
-                    PrefabUtility.SaveAsPrefabAsset(root, path);
-                    log.AppendLine($"{item.Id}: {panes.Length} panes");
-                }
-                finally { PrefabUtility.UnloadPrefabContents(root); }
+                var partName = pane.name.Substring(0, pane.name.Length - Suffix.Length);
+                pane.transform.SetParent(Require(root, partName), true);
+                pane.sharedMaterials = Enumerable.Repeat(material, pane.sharedMaterials.Length).ToArray();
+                pane.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            AssetDatabase.SaveAssets();
-            Debug.Log(log.ToString());
-            return log.ToString();
+            var group = root.GetComponent<LODGroup>();
+            if (group == null) return;
+            var levels = group.GetLODs();
+            for (var i = 0; i < levels.Length; i++)
+                levels[i].renderers = levels[i].renderers.Where(r => r != null && !IsGlass(r)).Concat(panes).ToArray();
+            group.SetLODs(levels);
+            group.RecalculateBounds();
         }
 
         private static Material Material()

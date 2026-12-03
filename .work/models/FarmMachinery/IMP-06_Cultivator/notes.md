@@ -1,3 +1,5 @@
+> **Доработано 2026-12-03** (REWORK_LITE.md): актуальны `build.py` (и `geom.py`, если есть); описание ниже относится к версии 2026-11-24.
+
 # IMP-06 Cultivator (`FMS_Mach_Cultivator`) — builder notes (Э7 series batch 2, 2026-11-24)
 
 Look rounds in the owner's live Blender 5.2 via MCP (own scene/collection `IMP-06_Cultivator`), final export headless

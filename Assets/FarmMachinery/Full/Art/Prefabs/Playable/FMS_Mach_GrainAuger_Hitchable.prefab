@@ -125,6 +125,7 @@ MonoBehaviour:
     axis: {x: 1, y: 0, z: 0}
     angle: 90
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &2074315457273689596
@@ -141,15 +142,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Grain auger
   mount: 1
-  frontPoint: {fileID: 5341376612396123349}
+  couplingPoint: {fileID: 5341376612396123349}
   rearHitch: {fileID: 0}
   axleZ: -0.798
   wheels:
   - wheel: {fileID: 4146951315846167527}
     radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 6730895644806214587}
     radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 8554367871004127386}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &4146951315846167527 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4111409182176582191, guid: b79ae18fb46ba4f46a41685e3266ac4e, type: 3}

@@ -16,10 +16,11 @@ namespace FarmMachinery.Editor
             PrefabNames = FarmMachineryCatalog.PrefabNames(),   // prefabs are named after the FBX, layouts use IDs (see FarmMachineryCatalog)
             LayoutDir = "planning/FarmMachinery/layouts",
             RenderTempDir = "farmmachinery_scene",
+            BeforeSave = prefab => { FarmMachineryGlass.Apply(prefab); FarmMachineryColliders.Apply(prefab); },
         };
 
         [MenuItem("Tools/Farm Machinery/Build Prefabs")]
-        public static string Build() => FarmMachineryRelease.Staged(() => PackPrefabBuilder.Build(Config) + FarmMachineryGlass.Apply());
+        public static string Build() => FarmMachineryRelease.Staged(() => PackPrefabBuilder.Build(Config));
 
         /// <summary>Base prefabs (shared builder, then glass) → variants → compositions → playable variants → checks. Everything after
         /// the bases depends on them, so rerun after every Build Prefabs.</summary>
@@ -29,6 +30,7 @@ namespace FarmMachinery.Editor
             .AppendLine(FarmMachineryVariants.Build())
             .AppendLine(FarmMachineryCompositions.Build())
             .AppendLine(FarmMachineryPlayable.BuildPrefabs())
+            .AppendLine(FarmMachineryAnimations.Build())
             .AppendLine(FarmMachineryChecks.Run())
             .ToString());
     }

@@ -58,6 +58,9 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4909842162795032850, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1750983712837685459}
+    - targetCorrespondingSourceObject: {fileID: 4909842162795032850, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 5973447673750635839}
   m_SourcePrefab: {fileID: 100100000, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
 --- !u!4 &2296998690324224020 stripped
@@ -70,6 +73,28 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4909842162795032850, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
   m_PrefabInstance: {fileID: 7072738132415580615}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1750983712837685459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2739361429208414421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3581a6134c21f4bbba2a6e2baf458b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
+  label: turn over
+  duration: 3
+  motions:
+  - part: {fileID: 8057011509610192494}
+    axis: {x: 0, y: 0, z: 1}
+    angle: 180
+    shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0.34, z: 0}
+    delay: 0
+  hideWhenOpen: []
 --- !u!114 &5973447673750635839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -82,17 +107,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5f2f64f0e2532340b0f57ab33db879d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
-  displayName: Plough
+  displayName: Reversible plough
   mount: 0
-  frontPoint: {fileID: 2296998690324224020}
+  couplingPoint: {fileID: 2296998690324224020}
   rearHitch: {fileID: 0}
   axleZ: 0
   wheels:
   - wheel: {fileID: 7800358904253950482}
-    radius: 0.3
-  mechanism: {fileID: 0}
+    radius: 0.28082812
+    axis: {x: 1, y: 0, z: 0}
+  - wheel: {fileID: 4095449159887647355}
+    radius: 0.28082812
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
+  mechanism: {fileID: 1750983712837685459}
+  mechanismNeedsLift: 1
+  stand: {fileID: 0}
+--- !u!4 &4095449159887647355 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6553472568072600508, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
+  m_PrefabInstance: {fileID: 7072738132415580615}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7800358904253950482 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1037825467805148117, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
+  m_PrefabInstance: {fileID: 7072738132415580615}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8057011509610192494 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1006317694207727529, guid: e7953abc7f5ec4548b3c41e752ba2255, type: 3}
   m_PrefabInstance: {fileID: 7072738132415580615}
   m_PrefabAsset: {fileID: 0}

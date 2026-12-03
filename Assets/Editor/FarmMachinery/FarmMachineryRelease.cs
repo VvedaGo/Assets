@@ -29,7 +29,7 @@ namespace FarmMachinery.Editor
         public const string FullRoot = PackRoot + "/Full";
         public const string DevRoot = "Assets/_FarmMachineryDev";
         public const string Version = "1.0.0";
-        public static readonly string[] LiteScenes = { "Demo_Playground", "Demo_FieldWork", "Demo_Catalog_Lite" };
+        public static readonly string[] LiteScenes = { "Demo_Playground", "Demo_Animations", "Demo_FieldWork", "Demo_Catalog_Lite" };
         public static readonly string[] FullScenes = { "Demo_Harvest", "Demo_Catalog", "Demo_HarvestPlay", "Demo_FullYard" };
         public static IEnumerable<string> ShippedScenes => LiteScenes.Concat(FullScenes);
         /// <summary>Camera that stays active in each shipped scene (the others are kept as inactive viewpoints).</summary>
@@ -115,6 +115,8 @@ namespace FarmMachinery.Editor
             var set = new HashSet<string>(AssetDatabase.GetDependencies(roots.ToArray(), true).Where(p => p.StartsWith(LiteRoot + "/")));
             set.UnionWith(FilesUnder($"{LiteRoot}/Scripts"));
             set.UnionWith(FilesUnder(FarmMachineryPlayable.PrefabDir));
+            set.UnionWith(FilesUnder(FarmMachineryAnimations.PrefabDir));
+            set.UnionWith(FilesUnder(FarmMachineryAnimations.ClipDir));
             set.UnionWith(FilesUnder($"{LiteRoot}/Art/Materials"));
             set.UnionWith(FilesUnder($"{LiteRoot}/Art/Textures"));
             set.UnionWith(FilesUnder($"{LiteRoot}/Documentation"));
@@ -369,6 +371,25 @@ namespace FarmMachinery.Editor
                    $"full deps outside the pack: {fullOut.Count} {string.Join(", ", fullOut)}\n" +
                    $"full-only art under Lite: {liteFullOnly.Count} {string.Join(", ", liteFullOnly)}\n" +
                    $"package dependencies: {string.Join(", ", packages)}";
+        }
+
+        /// <summary>Exports only the Lite package (the listed entries; no dependency collection, so nothing of the project or of
+        /// URP can slip in) and its file list.</summary>
+        [MenuItem("Tools/Farm Machinery/Release/Export Lite Package")]
+        public static string ExportLite()
+        {
+            if (IsStaged) return "staged: run unstaged";
+            AssetDatabase.SaveAssets();
+            Directory.CreateDirectory(ExportDir);
+            var entries = PackageEntries(LiteRoot);
+            var outside = entries.Where(e => e != PackRoot && !e.StartsWith(LiteRoot)).ToList();
+            if (outside.Count > 0) return "entries outside Lite: " + string.Join(", ", outside);
+            var path = $"{ExportDir}/FarmMachinery_Lite_{Version}.unitypackage";
+            AssetDatabase.ExportPackage(entries.ToArray(), path, ExportPackageOptions.Default);
+            File.WriteAllLines($"{ExportDir}/FarmMachinery_Lite_{Version}_files.txt",
+                entries.Select(f => $"{AssetDatabase.AssetPathToGUID(f)}  {f}{(AssetDatabase.IsValidFolder(f) ? "/" : "")}"));
+            var files = entries.Count(e => !AssetDatabase.IsValidFolder(e));
+            return $"{path}: {new FileInfo(path).Length} bytes, {files} files, {entries.Count - files} folders";
         }
 
         [MenuItem("Tools/Farm Machinery/Release/Export Packages")]

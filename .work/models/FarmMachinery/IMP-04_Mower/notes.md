@@ -1,3 +1,5 @@
+> **Доработано 2026-12-03** (REWORK_LITE.md): актуальны `build.py` (и `geom.py`, если есть); описание ниже относится к версии 2026-11-24.
+
 # IMP-04 Mower (`FMS_Mach_Mower`) — builder notes (Э7 series batch 1, 2026-11-24)
 
 Look rounds in the live Blender (scene/collection `IMP-04_Mower`), final export headless (same fingerprint).

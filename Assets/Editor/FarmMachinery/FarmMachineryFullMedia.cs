@@ -334,7 +334,7 @@ namespace FarmMachinery.Editor
                 var implement = implements.First(i => i.name.Contains(name));
                 var fork = Child(tractor, "Hitch_Rear");
                 var offset = -tractor.transform.InverseTransformPoint(fork.position).z;
-                tractor.transform.SetPositionAndRotation(new Vector3(implement.FrontPoint.position.x, 0.02f, implement.FrontPoint.position.z - 0.6f - offset), Quaternion.Euler(0f, 180f, 0f));
+                tractor.transform.SetPositionAndRotation(new Vector3(implement.CouplingPoint.position.x, 0.02f, implement.CouplingPoint.position.z - 0.6f - offset), Quaternion.Euler(0f, 180f, 0f));
                 Physics.SyncTransforms();
                 tractor.Hitch.ToggleCoupling();
                 for (var i = 0; i < 20; i++)
