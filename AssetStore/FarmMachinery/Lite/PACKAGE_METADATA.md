@@ -13,8 +13,10 @@ simple», §1.6.a «Generated content»). Числа сверены с файл�
 ## 1. Package name — КОПИРОВАТЬ
 
 ```
-Farm Machinery Lite - Drivable Low Poly Tractors
+Farm Machinery Lite - Animated Tractors
 ```
+
+39 символов: поле портала обрезало прежнее название «…Drivable Low Poly Tractors» (48 символов).
 
 ## 2. Category — ⚠ выбрать в живой форме
 
@@ -159,7 +161,7 @@ What was done beyond the generated reference images:
 - Ten C# scripts make the machines drivable and couplable; 26 animation clips and 13 animated prefabs work without code.
 - A second level of detail for all 13 machines is authored by the model scripts without automatic decimation; compound box colliders, composition prefabs and four demo scenes were assembled.
 
-Store images and video: rendered in the Unity Editor from the included prefabs and demo scenes. Changes after rendering: resizing; the title on the card; the title and a short tagline on the cover and in the first two seconds of the video; triangle count labels on the two level of detail images; the icon is cropped and brightened by 6%. No generative AI was applied to these renders.
+Store images and video: rendered in the Unity Editor from the included prefabs and demo scenes. Changes after rendering: resizing; the title on the card; the title and a short tagline on the cover and in the first two seconds of the video; triangle count labels on the two level of detail images; the icon is cropped, brightened by 6% and has "3D" and "LITE" labels. No generative AI was applied to these renders.
 ```
 
 Доказательства (не для портала): C2PA-метаданные «ChatGPT / gpt-image» в 24 PNG `planning/FarmMachinery/references/` и
@@ -171,11 +173,11 @@ runtime и editor C# — коммиты `e29f0a0` и `a97243d`; медиа — `
 
 | Поле портала | Файл | Размер |
 |---|---|---|
-| Icon | `01_Icon_160x160.png` (мастер `01_Icon_1024.png`) | 160×160, без текста |
+| Icon | `01_Icon_160x160.png` (мастер `01_Icon_1024.png`) | 160×160, бейджи `3D` и `LITE` (решение владельца 2026-12-03, исключение из STORE-12) |
 | Card | `02_Card_420x280.png` (мастер `02_Card_1260x840.png`) | только название |
 | Cover | `03_Cover_1950x1300.png` | название + tagline |
 | Social | `04_Social_1200x630.png` | без текста |
-| Видео (первым) | `V1_Mechanisms.mp4` | 1920×1080, 30 fps, 50 с, H.264. Если портал отвечает «Upload failed» — `Media/alt/V1_Mechanisms_upload.mp4` |
+| Видео (первым) | `Media/alt/V1_Mechanisms_upload.mp4` (мастер `V1_Mechanisms.mp4`, в портал не грузить) | 1920×1080, 30 fps, 50 с, H.264 yuv420p, 8,5 МБ. Проверено владельцем 2026-12-03: 8,8 МБ загружается, 20,5 МБ — «Upload failed» на 99 % |
 | Скриншоты, в этом порядке | `05_FieldWork`, `06_Articulated`, `07_Cab`, `08_PloughTurnover`, `09_Tipping`, `10_Spraying`, `11_Mowing`, `12_DiscHarrow`, `13_Seeder`, `14_Trailers`, `15_Implements`, `16_Fleet`, `18_Colours`, `19_Catalog` | 2400×1600, без текста |
 | | `20_LOD_CabTractor`, `21_LOD_LargeTractor` (только метки треугольников) | 2400×1600 |
 
@@ -192,7 +194,7 @@ Changes since the previous submission (rejected 2026-12-02):
 - Rebuilt or extended all 13 machines: cab interiors behind transparent glass, an articulated tractor on dual wheels, a reversible plough, new mower, quick hitch and front ballast, working hydraulics, folding and rotating parts.
 - Added 13 animated prefabs with 26 animation clips, an animation demo scene and camera tours.
 - LOD1 on all 13 machines, authored without automatic decimation; compound box colliders.
-- Replaced all store images with renders made in the Unity Editor, removed feature text and badges and the generated icon artwork, and added a video of the mechanisms.
+- Replaced all store images with renders made in the Unity Editor, removed feature text, feature badges and the generated icon artwork (the icon carries only the "3D" and "LITE" labels), and added a video of the mechanisms.
 - Rewrote the AI description to name the tools, the generated content and the work added on top.
 ```
 
