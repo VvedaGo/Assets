@@ -52,3 +52,10 @@ write the 2–3 worst differences into `spec.md`, fix them. Check a 128 px thumb
 Output paths; tris per part and total vs budget; size in m; pivots; printed checks (non-manifold/loose/degenerate 0, mirror,
 contacts, coplanar 0, SNAP); FBX re-import (nodes, tris, dims, texture found); rounds and remaining differences;
 verdict SHIP / SHIP WITH NOTES / NO-SHIP. A failed check or missing export = the task failed; say so.
+
+## Defects found after the Farm Processing store rejection (check these too)
+- Several stations of one family built as the same machine: silhouettes must differ.
+- A brace or strap extruded in depth because the profile axes were swapped (only visible from the back or side).
+- Door handle and hinges on the inner face; racks cutting into posts; hanging loop thinner than its rail.
+- LOD1 from collapse decimation: zigzag bands and hoops, shattered brickwork and lattices.
+- Hard-coded absolute worktree path in a build script.

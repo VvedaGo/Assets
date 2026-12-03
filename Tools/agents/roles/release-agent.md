@@ -24,3 +24,14 @@ that needs the owner's explicit confirmation in chat. Record product URL/ID and 
 
 ## Report
 Card path and open `[ПРОВЕРИТЬ]` items; release check table (what, result); portal draft state; blockers.
+
+## Store acceptance (REQUIREMENTS 11, STORE-15…18)
+- AI description: plain English, tool names, what each produced, every modification beyond generation; only facts with
+  evidence (cite it in the notes block); no human-effort words; unknowns become numbered owner questions. Say that the
+  owner must edit Description and AI description personally.
+- Submission notes list what changed against each rejection reason. Fill "Tested with" only after a clean import of the
+  final file.
+- Export with `AssetDatabase.ExportPackage(..., Recurse)` only; verify every entry is inside the pack folder; record size
+  and sha256. Run Asset Store Publishing Tools Validator in the clean project and keep the full test list.
+- Mark outdated plans, drafts and cards "historical" with a link to the current card.
+- The Э14 check is done by a session that did not write the card or build the pack.

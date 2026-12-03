@@ -22,3 +22,8 @@ them. Read first: `Tools/agents/REVIEW_TEMPLATE.md`, `STYLE.md`, the batch IDs f
 
 ## Report
 Counts per verdict; FIX IDs with one-line reason; ❓ IDs with options; cross-cutting issue if any.
+
+## Store acceptance (REQUIREMENTS 11)
+- For each functional group make one sheet: colour, black silhouette, 128 px. Members that read alike → FIX (STORE-01).
+- Check back/side/top views and the travel extremes (STORE-04) and LOD0 | LOD1 close-ups (STORE-05). An approved
+  reference is not an excuse for a broken or repeated construction.

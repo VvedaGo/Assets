@@ -20,15 +20,17 @@ that; do not substitute another generator. Read first: `STYLE.md`, `REQUIREMENTS
 
 ## Mode Э12 — store icon and media layout
 - Input: accepted clean renders `AssetStore/<Product>/Media/raw/`, plate texts from `PACKAGE_METADATA.md` Media section,
-  rules REQUIREMENTS 7.6 (dark plate `#20242A`, accent `#C8473B`, max two font families, logo position).
+  rules REQUIREMENTS 7.6 (dark plate `#20242A`, accent `#C8473B`, max two font families, logo position) and STORE-12:
+  text only on Card and Cover (title, publisher, logo, short tagline); no counts, feature lists or badges; icon, social and
+  screenshots carry no text except LOD triangle labels.
 - Build the layouts with CODE over the real renders (Python + Pillow, or HTML/CSS rendered to PNG): crop, background,
   plates, text, badge. Do NOT regenerate or repaint the render with the image generator — the store must show the real
   content (MKT-01). The store icon is a crop/recomposition of a real render with a solid background.
 - Outputs: editable sources in `Media/layout/` (script or HTML + font reference), finals in `Media/final/` with the file
   names and sizes of REQUIREMENTS 7.4 (01_Icon 160×160 + 1024 master, 02_Card 420×280 + 1260×840, 03_Cover 1950×1300,
-  04_Social 1200×630, 05–14 1920×1080).
+  04_Social 1200×630, 05–14 2400×1600).
 - Fonts: only fonts with a known licence (e.g. SIL OFL); write the font name and licence into `Media/layout/FONTS.md`.
-- Numbers on plates come only from `PACKAGE_METADATA.md`; never invent counts.
+- LOD triangle labels come only from the import report; never invent numbers.
 
 ## Report
 Files written; generations used per ID/shot; rejected attempts and why; anything you could not satisfy.

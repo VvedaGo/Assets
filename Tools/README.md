@@ -12,7 +12,7 @@ the previous pack's helpers.
 | 2. Build | One idempotent procedural script per model or one registry script for a family of small props: `build_xxx.py -- <ID> build|export` | `blender/pack_common.py`, `blender/pack_shapes.py`, `blender/build_registry_template.py` |
 | 3. Check | Printed numbers (tris per part, non-manifold/loose/degenerate 0, mirror, contacts, SNAP), check render at the reference angle + 128 px thumbnail | `pack_common.comp_checks`, `coplanar_overlaps`, `report` |
 | 4. Export | FBX (Y up, −Z forward baked, scale 1; nested-child fix built in), `.fbm` texture copy, collection-only `.blend`, ONE preview PNG, FBX re-import verify | `pack_common.export/verify/save_lib` |
-| 5. LOD | Stations/hero props: LOD1 = 50% per part, palette re-snapped (never Unity's automatic Mesh LOD on a flat atlas) | `blender/make_lod1.py` |
+| 5. LOD | Stations/hero props: clean LOD1 built by the model script (authored parts or bevel removal), compared close-up with LOD0 (never Unity's automatic Mesh LOD on a flat atlas) | model script; `blender/make_lod1.py` (collapse decimation) only as a draft |
 | 6. Review | Every model against its reference on paired sheets; verdict file pass / notes / fix / decision | `blender/compare_sheets.py`, `agents/REVIEW_TEMPLATE.md` |
 | 7. Unity | Import settings, URP material per atlas, prefabs + BoxCollider + LODGroup, report at `.work/ImportReport_<Tag>.txt` | `Assets/Editor/PackTools/PackPrefabBuilder.cs` |
 | 8. Scenes | Courtyard, compositions (CMP prefabs), catalog, store media: text layouts → scenes → renders | `Assets/Editor/PackTools/PackSceneBuilder.cs` |
@@ -39,7 +39,8 @@ set PYTHONUTF8=1
   `basin_loft`, `poly_offset`, `arc`, `box`, `plain_box`, `splay_leg`, `red_cap`, `rest_on_ground` (lays a lying tool on its
   convex-hull support), `center_on_ground`.
 - `blender/build_registry_template.py` — skeleton of a registry script (many items, one file, `-- <ID> build|export`).
-- `blender/make_lod1.py -- --art <art dir> NAME...` — LOD1 children for the Unity LODGroup. Rerun after any re-export.
+- `blender/make_lod1.py -- --art <art dir> NAME...` — draft LOD1 children (collapse decimation; check close-ups, see
+  REQUIREMENTS STORE-05). Rerun after any re-export; never run it over a LOD1 authored by the model script.
 - `blender/compare_sheets.py --ref <dir> --pre <dir> --pattern ...` — reference | model sheets.
 
 ## Unity (6000.3, URP)
@@ -58,3 +59,12 @@ set PYTHONUTF8=1
 - `agents/roles/` — briefs of all roles of the agent pipeline ([AGENT_PIPELINE.md](../AGENT_PIPELINE.md)); orchestrator
   skill `/pack-pipeline` in `.claude/skills/pack-pipeline/`.
 - `templates/pack/` — pack file templates (state, theme, demand, catalogue, style, prompts, shots, store card).
+
+## Store release (REQUIREMENTS.md section 11)
+
+- Export with `ExportPackage(..., Recurse)` only; `IncludeDependencies` pulls URP package files including scripts.
+- Validate the final file in a new empty project; the Validator is `Packages/com.unity.asset-store-tools`.
+- Video: render a PNG sequence from the Editor and assemble it with ffmpeg.
+- Reference implementation of animation builder, camera tour, deterministic recorder, media capture, shared-atlas dedup,
+  collider groups and extra `PackSceneBuilder` directives: `Assets/Editor/` of the `Farm-Processing` branch (uncommitted
+  there on 2026-12-03; porting it into the shared tools on `master` is a separate task).
