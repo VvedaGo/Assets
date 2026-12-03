@@ -3,9 +3,10 @@
     python compose_media.py                 images, contact sheet and media-manifest_v2.json
     python compose_media.py video FRAMES    title on the first 2 s of the video frames, then ffmpeg -> Final_v2/V1_Mechanisms.mp4
 
-Only these changes are made to the renders: resize, title plate on the card and cover (title / tagline only), stacking and
-grids of renders, LOD0/LOD1 labels with triangle numbers on the LOD frame, a title on the first two seconds of the video.
-Nothing is painted, retouched or colour graded. Needs Pillow and, for the video, ffmpeg on PATH.
+The icon uses a warmer tone curve, radial fill, slight reframing and a 3D badge.
+Other renders use resize, title plates on the card and cover, stacking and grids,
+LOD0/LOD1 labels with triangle counts, and a title on the first two seconds of the video.
+Needs Pillow and, for the video, ffmpeg on PATH.
 """
 import datetime
 import hashlib
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIA = os.path.dirname(HERE)
@@ -98,6 +99,57 @@ def plate(image, share, tagline=None, alpha=1.0):
     return over if alpha >= 1 else Image.blend(image, over, alpha)
 
 
+def badge(image, text="3D"):
+    """Series corner badge (top right), as on the earlier icons of the line. Owner's choice for the store icon."""
+    over = image.copy()
+    d = ImageDraw.Draw(over)
+    w = over.size[0]
+    right, top, bw, bh = round(w * 0.955), round(w * 0.045), round(w * 0.255), round(w * 0.19)
+    d.rounded_rectangle([right - bw, top, right, top + bh], radius=round(w * 0.04), fill=ACCENT)
+    f = font(round(bh * 0.70), "ExtraBold")
+    box = d.textbbox((0, 0), text, font=f)
+    d.text((right - bw + (bw - (box[2] - box[0])) // 2 - box[0], top + (bh - (box[3] - box[1])) // 2 - box[1]),
+           text, font=f, fill=CREAM)
+    return over
+
+
+def icon_render(image):
+    """Grade the opaque Unity render, including its original edges and cast shadow."""
+    w, h = image.size
+    scale = 1.01
+    top = round(h * 0.027)
+
+    # Extend the plain upper backdrop to make room below the corner badge.
+    padded = ImageOps.expand(image, border=(0, top, 0, 0))
+    padded.paste(image.crop((0, 0, w, 1)).resize((w, top)), (0, 0))
+    inset = (w - w / scale) / 2
+    reframed = padded.resize((w, h), Image.BILINEAR, box=(inset, 0, w - inset, h / scale))
+    reframed = ImageEnhance.Color(reframed).enhance(1.12)
+
+    # Blend two tone curves over the whole render so edges need no colour key.
+    def curve(fill):
+        lut = []
+        for warmth, lift in zip((0.016, 0.005, -0.006), (0.070, 0.158, 0.143)):
+            for level in range(256):
+                value = level / 255
+                midtone = 4 * value * (1 - value)
+                graded = 0.985 * value + (0.034 + warmth) * midtone + (0.035 + fill * lift) * (1 - value) ** 2
+                lut.append(round(255 * graded))
+        return reframed.point(lut)
+
+    # Smooth falloff from the upper centre towards the edge of an ellipse.
+    field = Image.new("L", (256, 256))
+    x_distances = [((x / 255 - 0.50) / 0.63) ** 2 for x in range(256)]
+    weights = []
+    for y in range(256):
+        y_distance = ((y / 255 - 0.39) / 0.73) ** 2
+        for x_distance in x_distances:
+            distance = min(1, x_distance + y_distance)
+            weights.append(round(255 * (1 - distance) ** 2 * (1 + 2 * distance)))
+    field.putdata(weights)
+    return Image.composite(curve(1), curve(0), field.resize((w, h), Image.BICUBIC))
+
+
 def triangles():
     report = open(os.path.join(ROOT, ".work", "ImportReport_FarmProcessing.txt"), encoding="utf-8-sig").read()
     m = re.search(r"STA/FMS_Workshop_STA_05\s+tris (\d+)\s+parts \d+\s+LOD1 (\d+)", report)
@@ -175,7 +227,12 @@ def images():
         image.save(os.path.join(OUT, name), optimize=True)
         manifest.append(entry(name, sources, processing, note, shots))
 
-    add("01_Icon_160x160.png", raw("K1_Icon").resize((160, 160), Image.LANCZOS), ["K1_Icon"], "resize 1024 -> 160; no text",
+    os.makedirs(os.path.join(MEDIA, "alt"), exist_ok=True)
+    icon = icon_render(raw("K1_Icon"))
+    icon.resize((160, 160), Image.LANCZOS).save(os.path.join(MEDIA, "alt", "01_Icon_160x160_no_badge.png"), optimize=True)
+    add("01_Icon_160x160.png", badge(icon).resize((160, 160), Image.LANCZOS), ["K1_Icon"],
+        "warm tone curve with lifted shadows, radial fill across the render, saturation x1.12, "
+        "scale x1.01 and 28 px downward shift at 1024, corner badge '3D', resize 1024 -> 160",
         "Icon: basket juice press")
     add("02_Card_420x280.png", plate(raw("K2_Card"), 0.255).resize((420, 280), Image.LANCZOS), ["K2_Card"],
         "title plate 'FARM PROCESSING' on the lower 25.5 % (plain floor), resize 1260x840 -> 420x280", "Card: the three presses")
@@ -201,7 +258,7 @@ def images():
                                  "Video: the mechanisms at work", shots))
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     json.dump({"pack": "Farm Processing", "renderer": "Unity 6000.3.10f1, URP 17.3, Editor camera renders (no post-processing)",
-               "built": datetime.date.today().isoformat(), "head_commit": commit + " plus uncommitted changes (phase B and the QA fix round)",
+               "built": datetime.date.today().isoformat(), "head_commit": commit,
                "title_font": "Montserrat (SIL OFL 1.1), Media/tools/fonts", "files": manifest},
               open(os.path.join(MEDIA, "media-manifest_v2.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     contact([m["file"] for m in manifest if m["file"].endswith(".png")])

@@ -1,6 +1,6 @@
 # Farm Processing — model pipeline (shared brief for model-artist agents)
 
-Root: `C:\Users\Sergv\orca\workspaces\VFX\master-2` (git worktree). No git commits, never touch Unity `Assets/`.
+Root: the repository root of the `Farm-Processing` branch; build scripts must resolve paths relative to their own file (some older ones still carry the removed `VFX\master-2` path, fix it before running them). No git commits, never touch Unity `Assets/`.
 
 ## Inputs
 - Reference: `planning\FarmProcessing\references\<ID>.png` (read it first, write a feature list).

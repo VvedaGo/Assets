@@ -1,6 +1,6 @@
 # Farm Processing — карточка для Asset Store (Publisher Portal), v2
 
-**Единственная актуальная карточка пака.** Обновлено: 2026-12-03, после повторного независимого QA (вердикт: release candidate), по финальному экспорту `AssetStore/FarmProcessing/Release/FarmProcessing_1.0.0.unitypackage` (ветка Farm-Processing, изменения не закоммичены). Числа сверены лидом с содержимым этого файла. Блоки «КОПИРОВАТЬ» вставляются в портал. Поля с ⚠ сверить с живой формой. Прежняя версия карточки (2026-11-23) — в git (`eb7f94b`).
+**Единственная актуальная карточка пака.** Обновлено: 2026-12-03, после повторного независимого QA (вердикт: release candidate), по финальному экспорту `AssetStore/FarmProcessing/Release/FarmProcessing_1.0.0.unitypackage` (ветка Farm-Processing, коммит `191094f`). Числа сверены лидом с содержимым этого файла. Блоки «КОПИРОВАТЬ» вставляются в портал. Поля с ⚠ сверить с живой формой. Прежняя версия карточки (2026-11-23) — в git (`eb7f94b`).
 
 **Перед отправкой обязательно:** по 3.1.a («Submissions with purely AI-generated descriptions can be rejected») владелец лично читает и редактирует Description и AI description — оба черновика написаны AI.
 
@@ -135,7 +135,7 @@ Email `sergvved@gmail.com` (подтвердить, что публичный). 
 ```
 AI tools used and what they produced:
 - OpenAI image generation (ChatGPT, gpt-image): one reference image for each of the 72 items, plus concept images for the workshop layout and the store page layout. These images guided shape, proportions and colours. They are not included in the package and are not used as store images.
-- OpenAI Codex: wrote and revised Python scripts that build part of the 3D models in Blender.
+- OpenAI Codex: wrote and revised Python scripts that build part of the 3D models in Blender, and the script code that brightens the store icon.
 - Anthropic Claude: wrote Blender (Python) and Unity Editor (C#) scripts that build models, textures, prefabs, animation clips and demo scenes. In this revision Claude agents rebuilt the cheese press, juice press and oil press, corrected the smoker and other models, rebuilt the second level of detail, wrote the animation and video capture code, rendered the store images and video from Unity, and drafted the listing text and documentation.
 - AI agents compared model renders with the reference images, reviewed the exported package and revised the scripts.
 - No AI image-to-3D or text-to-3D generator was used.
@@ -152,7 +152,7 @@ What was done beyond the generated reference images:
 - Item prefabs have URP materials and Box Colliders. Identical palette textures and materials were merged.
 - Modular pieces, 8 composition prefabs and 3 demo scenes with camera tours were assembled from the items.
 
-Store images and video: rendered in the Unity Editor from the included prefabs. Changes after rendering: resizing, the title on the card, cover and first two seconds of the video, stacking renders into one image, and triangle count labels on the level of detail image. No generative AI was applied to these renders.
+Store images and video: rendered in the Unity Editor from the included prefabs. Changes after rendering: resizing, brightness and colour adjustment with a soft radial lightening and slight reframing of the icon, the "3D" badge on the icon, the title on the card, cover and first two seconds of the video, stacking renders into one image, and triangle count labels on the level of detail image. No generative AI was applied to these renders.
 ```
 
 Круг исправлений после QA (дверь, LOD1, подвесы, коллайдеры): факты — `.work/handoff/modeler.md` («QA FIX READY») и `unity.md`. Все роли этого цикла (лид, моделлер, Unity, медиа/тексты, QA) — агенты Anthropic Claude (Claude Code), подтверждено лидом по записям оркестрации.
@@ -163,11 +163,11 @@ Store images and video: rendered in the Unity Editor from the included prefabs. 
 
 | Поле портала | Файл | Размер |
 |---|---|---|
-| Icon | `01_Icon_160x160.png` | 160×160, без текста |
+| Icon | `01_Icon_160x160.png` | 160×160, осветлён кодом поверх Unity-рендера (`compose_media.py`, без генератора изображений), плашка `3D` в правом верхнем углу (решение владельца; статья поддержки об иконке: «should not contain text»). Вариант без плашки: `Media/alt/01_Icon_160x160_no_badge.png` |
 | Card | `02_Card_420x280.png` | 420×280, только название |
 | Cover | `03_Cover_1950x1300.png` | 1950×1300, название + tagline |
 | Social | `04_Social_1200x630.png` | 1200×630, без текста |
-| Видео (первым) | `V1_Mechanisms.mp4` | 1920×1080, 30 fps, 39 с, H.264, 46,9 МБ, без звука |
+| Видео (первым) | `V1_Mechanisms.mp4` | 1920×1080, 30 fps, 39 с, H.264, 46,9 МБ, без звука. Если портал отвечает «Upload failed» — совместимая копия `Media/alt/V1_Mechanisms_upload.mp4` (19,8 МБ, H.264 level 4.0, bt709, беззвучная AAC) |
 | Скриншоты, в этом порядке | `05_Workshop` · `06_ThreePresses` · `07/08/09_Detail_*` · `10_JuiceCorner` · `11_DairyCorner` · `12_BakeryCorner` · `13_SmokeAndOil` | 2400×1600 |
 | | `14_MovingParts_Presses` · `15_MovingParts_DoorsTrays` | 2400×1808 |
 | | `16_LOD_JuicePress` (единственный кадр с метками) | 2400×1800 |
@@ -207,7 +207,7 @@ Changes since the previous submission:
 5. Называть ли версии моделей (в трейлерах коммитов — Claude Opus 5.5 / Sonnet 5.5; версия Codex неизвестна)?
 6. Лично отредактируете Description, AI description и Submission notes (3.1.a)?
 7. Цена, категория, публичный email и сайт издателя (4.1.a).
-8. Согласны ли с приёмкой переделанных прессов и анимаций на вид (по handoff Unity визуальную приёмку делает лид/владелец)?
+8. Согласны ли на вид с переделанными прессами, анимациями и роликом? Лид принял их по рендерам и листам кадров, независимое QA проверило технически; ваша личная приёмка ещё не проведена.
 
 # Не готово / не проверено
 
@@ -215,4 +215,4 @@ Changes since the previous submission:
 2. Player build; другие версии Unity / URP; Mobile RP asset; игровая физика коллайдеров STA_02 и двери STA_11.
 3. Решение ревьюера по §1.1.a / §1.6.a не прогнозируется.
 4. При повторном экспорте брать только `Assets/FarmProcessing`: `Assets/MobileDependencyResolver`, `Assets/Resources`, `Assets/Editor` в пакет не должны попасть. Любая правка внутри пакета (включая документацию) требует нового экспорта, sha256 и чистого импорта.
-5. Git: изменения этого цикла не закоммичены; `ProjectSettings/PackageManagerSettings.asset` переписан самим Editor — не коммитить. `AssetStore/FarmProcessing/Release/` игнорируется git.
+5. Git: пак и тексты цикла закоммичены и запушены (`191094f`). Только локально: картинки и ролики доказательств QA, `Media/raw_v2/`, `Release/` (игнорируется git). `ProjectSettings/PackageManagerSettings.asset` переписан самим Editor — не коммитить.

@@ -2,7 +2,7 @@
   "pack": "Farm Processing",
   "renderer": "Unity 6000.3.10f1, URP 17.3, Editor camera renders (no post-processing)",
   "built": "2026-12-03",
-  "head_commit": "eb7f94b plus uncommitted changes (phase B and the QA fix round)",
+  "head_commit": "191094f",
   "title_font": "Montserrat (SIL OFL 1.1), Media/tools/fonts",
   "files": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "file": "Final_v2/01_Icon_160x160.png",
-      "bytes": 17218,
-      "sha256": "0cc65814d32f6fe4b796fca6733db5ef69575053b894806f23f212595c8394ef",
+      "bytes": 21916,
+      "sha256": "f7d37c56fc39d2c070a0b8522d3c92aa7b1591ff73964c26de9ae3fdf2285ffa",
       "shows": "Icon: basket juice press",
       "sources": [
         {
@@ -25,7 +25,7 @@
           "shot": "fit K1_Icon 1024 1024 Icon/FMS_Workshop_STA_05_Animated -28 18 26 0.07 t=1.80 ss=4"
         }
       ],
-      "processing": "resize 1024 -> 160; no text",
+      "processing": "warm tone curve with lifted shadows, radial fill across the render, saturation x1.12, scale x1.01 and 28 px downward shift at 1024, corner badge '3D', resize 1024 -> 160",
       "size": [
         160,
         160
