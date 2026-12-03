@@ -58,11 +58,34 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5554311918829461236, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 354181249259245316}
+    - targetCorrespondingSourceObject: {fileID: 5554311918829461236, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 3337628414017235230}
   m_SourcePrefab: {fileID: 100100000, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+--- !u!4 &1411596494723700304 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3916933546704537030, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2635074562686347734 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 98212347805809216, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3076019139569548144 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1116178963720022246, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4635963126422567292 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7321584295261907690, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
+  m_PrefabInstance: {fileID: 2723905671074665366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5961872542129070824 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8606821698963108222, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
   m_PrefabInstance: {fileID: 2723905671074665366}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7554066194615674207 stripped
@@ -75,6 +98,40 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5554311918829461236, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}
   m_PrefabInstance: {fileID: 2723905671074665366}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &354181249259245316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7555246346129608034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be3581a6134c21f4bbba2a6e2baf458b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
+  label: markers and lid
+  duration: 2.5
+  motions:
+  - part: {fileID: 2635074562686347734}
+    axis: {x: 0, y: 0, z: 1}
+    angle: 105
+    shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
+    delay: 0
+  - part: {fileID: 4635963126422567292}
+    axis: {x: 0, y: 0, z: 1}
+    angle: -105
+    shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
+    delay: 0
+  - part: {fileID: 5961872542129070824}
+    axis: {x: 1, y: 0, z: 0}
+    angle: -70
+    shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
+    delay: 0.35
+  hideWhenOpen: []
 --- !u!114 &3337628414017235230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89,15 +146,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Seeder
   mount: 0
-  frontPoint: {fileID: 7554066194615674207}
+  couplingPoint: {fileID: 7554066194615674207}
   rearHitch: {fileID: 0}
   axleZ: 0
   wheels:
   - wheel: {fileID: 3076019139569548144}
-    radius: 0.35
+    radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8908212017617728371}
-    radius: 0.35
-  mechanism: {fileID: 0}
+    radius: 0.35092413
+    axis: {x: 1, y: 0, z: 0}
+  - wheel: {fileID: 1411596494723700304}
+    radius: 0.14488888
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
+  mechanism: {fileID: 354181249259245316}
+  mechanismNeedsLift: 0
+  stand: {fileID: 0}
 --- !u!4 &8908212017617728371 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6804114847696658661, guid: 1222cd0b4c03b994095232b0c9cc5551, type: 3}

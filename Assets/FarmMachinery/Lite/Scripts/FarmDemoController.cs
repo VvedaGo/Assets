@@ -19,6 +19,7 @@ namespace FarmMachinery
         private View _mode = View.Chase;
         private int _active;
         private bool _help = true;
+        private FarmImplement _waitingForLift;
 
         public FarmVehicle Active => tractors[_active];
 
@@ -51,7 +52,11 @@ namespace FarmMachinery
             }
         }
 
-        private void LateUpdate() => PlaceCamera(1f - Mathf.Exp(-5f * Time.deltaTime));
+        private void LateUpdate()
+        {
+            RunWaitingMechanism();
+            PlaceCamera(1f - Mathf.Exp(-5f * Time.deltaTime));
+        }
 
         private static float Axis(FarmKey negative, FarmKey positive) =>
             (FarmInput.Held(positive) ? 1f : 0f) - (FarmInput.Held(negative) ? 1f : 0f);
@@ -61,7 +66,29 @@ namespace FarmMachinery
         private void UseImplement()
         {
             foreach (var implement in Active.Hitch.Attached)
-                if (implement.Mechanism != null) implement.Mechanism.Toggle();
+            {
+                if (implement.Mechanism == null) continue;
+                if (implement.MechanismNeedsLift && !Active.Linkage.FullyRaised)
+                {
+                    if (!Active.Linkage.Raised) Active.Linkage.Toggle();
+                    _waitingForLift = implement;
+                }
+                else implement.Mechanism.Toggle();
+            }
+        }
+
+        /// <summary>A turnover that was asked for with the linkage down runs as soon as the linkage is up.</summary>
+        private void RunWaitingMechanism()
+        {
+            if (_waitingForLift == null) return;
+            var owner = _waitingForLift.Owner;
+            var tractor = Array.Find(tractors, t => t.Hitch == owner);
+            if (tractor == null || !tractor.Linkage.Raised) _waitingForLift = null;
+            else if (tractor.Linkage.FullyRaised)
+            {
+                _waitingForLift.Mechanism.Toggle();
+                _waitingForLift = null;
+            }
         }
 
         private void PlaceCamera(float blend)

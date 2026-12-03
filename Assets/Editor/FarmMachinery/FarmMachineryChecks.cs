@@ -71,7 +71,7 @@ namespace FarmMachinery.Editor
             }
 
             // ---- variants and compositions
-            md.AppendLine("\n## Variants (15)\n");
+            md.AppendLine("\n## Variants (16)\n");
             md.AppendLine("| ID | Prefab | Prefab Variant of | Material | Size X×Y×Z, m | min Y | Issues |");
             md.AppendLine("|---|---|---|---|---|---:|---|");
             foreach (var (id, variant) in Variants)
@@ -87,6 +87,8 @@ namespace FarmMachinery.Editor
                 if (Mathf.Abs(b.min.y) > 0.005f) own.Add($"min Y {b.min.y:F3}");
                 var load = Find(go, "Load_Grain");
                 if (load != null && load.gameObject.activeSelf != (variant == "Grain" || variant == "Full")) own.Add("Load_Grain state wrong");
+                var cargo = Find(go, "Load_Cargo");
+                if (cargo != null && cargo.gameObject.activeSelf != (variant == "Cargo")) own.Add("Load_Cargo state wrong");
                 var mats = string.Join(",", go.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m != null).Select(m => m.name).Distinct());
                 issues.AddRange(own.Select(o => $"{id} {variant}: {o}"));
                 md.AppendLine($"| {id} {variant} | {go.name} | {(source != null ? source.name : "—")} | {mats} | {b.size.x:F2}×{b.size.y:F2}×{b.size.z:F2} | {b.min.y:F3} | {(own.Count == 0 ? "—" : string.Join("; ", own))} |");
@@ -96,6 +98,10 @@ namespace FarmMachinery.Editor
                 var load = Find(LoadPrefab(id), "Load_Grain");
                 if (load == null || load.gameObject.activeSelf) issues.Add($"{id} base: Load_Grain should be inactive (Empty)");
             }
+
+            foreach (var item in Items)
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(BasePath(item.Id)).GetComponentInChildren<Animator>(true) != null)
+                    issues.Add($"{item.Id}: base prefab carries an Animator");
 
             md.AppendLine("\n## Compositions\n");
             var compDir = $"{FarmMachineryPackBuilder.Config.PrefabDir}/CMP";
@@ -132,14 +138,14 @@ namespace FarmMachinery.Editor
             var matPaths = AssetDatabase.FindAssets("t:Material", new[] { FarmMachineryPackBuilder.Config.MaterialDir }).Select(AssetDatabase.GUIDToAssetPath).ToList();
             var texPaths = AssetDatabase.FindAssets("t:Texture2D", new[] { FarmMachineryPackBuilder.Config.TextureDir }).Select(AssetDatabase.GUIDToAssetPath).ToList();
             md.AppendLine($"- Materials: {matPaths.Count} ({string.Join(", ", matPaths.Select(Path.GetFileNameWithoutExtension))}), shader " +
-                          string.Join("/", matPaths.Select(p => AssetDatabase.LoadAssetAtPath<Material>(p).shader.name).Distinct()) + "; one material per prefab.");
+                          string.Join("/", matPaths.Select(p => AssetDatabase.LoadAssetAtPath<Material>(p).shader.name).Distinct()) + "; one atlas material per prefab plus the glass material on the cab panes.");
             md.AppendLine($"- Textures: {texPaths.Count} — " + string.Join(", ", texPaths.Select(p =>
             {
                 var t = AssetDatabase.LoadAssetAtPath<Texture2D>(p); var imp = (TextureImporter)AssetImporter.GetAtPath(p);
                 return $"{t.name} {t.width}×{t.height} {imp.filterMode}, mipmaps {(imp.mipmapEnabled ? "on" : "off")}, {imp.textureCompression}, sRGB {imp.sRGBTexture}";
             })));
             var basePrefabs = rows.Count; var variants = Variants.Count(v => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(v.Id, v.Variant)) != null);
-            md.AppendLine($"- Prefabs: {basePrefabs} base + {variants} variants = {basePrefabs + variants} (CATALOG «Итоги»: 41); compositions {comps.Count} (CATALOG: 5).");
+            md.AppendLine($"- Prefabs: {basePrefabs} base + {variants} variants = {basePrefabs + variants} (CATALOG «Итоги»: 42); compositions {comps.Count} (CATALOG: 5).");
             var envPrefabs = AssetDatabase.IsValidFolder($"{FarmMachineryEnvironment.Root}/Prefabs")
                 ? AssetDatabase.FindAssets("t:Prefab", new[] { $"{FarmMachineryEnvironment.Root}/Prefabs" }).Length : 0;
             md.AppendLine($"- Environment (DEM-01…05, demo only, not counted above): {envPrefabs} prefabs in {FarmMachineryEnvironment.Root}, " +

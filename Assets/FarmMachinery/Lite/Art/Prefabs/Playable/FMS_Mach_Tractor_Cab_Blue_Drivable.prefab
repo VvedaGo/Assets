@@ -139,11 +139,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1850404687915860422, guid: bb3e024c18ce022499493b63bb1988de, type: 3}
   m_PrefabInstance: {fileID: 5206298695785602336}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &6508337375881886698 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 1302172821592942282, guid: bb3e024c18ce022499493b63bb1988de, type: 3}
-  m_PrefabInstance: {fileID: 5206298695785602336}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8023407384734997374 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2817181430679946846, guid: bb3e024c18ce022499493b63bb1988de, type: 3}
@@ -188,6 +183,7 @@ MonoBehaviour:
     axis: {x: 0, y: 1, z: 0}
     angle: 70
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &7430529345321508381
@@ -227,6 +223,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmHitch
   linkage: {fileID: 7430529345321508381}
   drawbar: {fileID: 1470286607686350268}
+  frontLinkPoint: {fileID: 0}
   reach: 1.6
 --- !u!114 &7169398804489099710
 MonoBehaviour:
@@ -244,15 +241,20 @@ MonoBehaviour:
   wheels:
   - wheel: {fileID: 1037879633519728828}
     radius: 0.5515363
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8023407384734997374}
     radius: 0.5515363
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8493198216228912512}
     radius: 0.85201514
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 1549011019212290218}
     radius: 0.85201514
+    axis: {x: 1, y: 0, z: 0}
   steerPivots:
   - {fileID: 4639680532370696551}
   - {fileID: 3312936367844132619}
+  steerStruts: []
   frontAxleZ: 1.35
   rearAxleZ: -1
   steeringWheel: {fileID: 5561232017265407558}
@@ -269,4 +271,6 @@ MonoBehaviour:
   steerSpeed: 70
   linkage: {fileID: 7430529345321508381}
   hitch: {fileID: 2226587378287083830}
-  hull: {fileID: 6508337375881886698}
+  hull:
+    m_Center: {x: 0, y: 1.5164924, z: 0}
+    m_Extent: {x: 1.2, y: 1.5185075, z: 2.21}

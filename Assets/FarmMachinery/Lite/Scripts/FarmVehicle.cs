@@ -22,6 +22,8 @@ namespace FarmMachinery
         [SerializeField] private FarmWheel[] wheels = Array.Empty<FarmWheel>();
         [Tooltip("Parts that yaw with the steering (front wheel carriers).")]
         [SerializeField] private Transform[] steerPivots = Array.Empty<Transform>();
+        [Tooltip("Steering rams of an articulated frame. Optional.")]
+        [SerializeField] private FarmStrut[] steerStruts = Array.Empty<FarmStrut>();
         [SerializeField] private float frontAxleZ = 1.35f;
         [SerializeField] private float rearAxleZ = -1f;
 
@@ -44,7 +46,8 @@ namespace FarmMachinery
         [Header("Parts")]
         [SerializeField] private FarmLinkage linkage;
         [SerializeField] private FarmHitch hitch;
-        [SerializeField] private BoxCollider hull;
+        [Tooltip("Box tested against other colliders while driving, in the tractor's local space.")]
+        [SerializeField] private Bounds hull;
 
         private static readonly Collider[] Hits = new Collider[32];
 
@@ -64,6 +67,7 @@ namespace FarmMachinery
             _steerRest = Array.ConvertAll(steerPivots, pivot => pivot.localRotation);
             if (steeringWheel != null) _steeringRest = steeringWheel.localRotation;
             if (beacon != null) _beaconRest = beacon.localRotation;
+            foreach (var strut in steerStruts) strut.Prepare(transform);
         }
 
         public void Tick(FarmDriveInput input, bool engineOn, float deltaTime)
@@ -109,7 +113,7 @@ namespace FarmMachinery
         /// <summary>True when the pose would push the tractor further into another collider (backing out stays possible).</summary>
         private bool Blocked(Vector3 position, Quaternion rotation)
         {
-            if (hull == null) return false;
+            if (hull.size == Vector3.zero) return false;
             var count = Overlap(position, rotation);
             for (var i = 0; i < count; i++)
             {
@@ -146,6 +150,7 @@ namespace FarmMachinery
         {
             for (var i = 0; i < steerPivots.Length; i++)
                 steerPivots[i].localRotation = _steerRest[i] * Quaternion.AngleAxis(_steer, Vector3.up);
+            foreach (var strut in steerStruts) strut.Aim(transform);
             if (!Mathf.Approximately(travelled, 0f))
                 foreach (var wheel in wheels) wheel.Roll(travelled);
             if (steeringWheel != null)

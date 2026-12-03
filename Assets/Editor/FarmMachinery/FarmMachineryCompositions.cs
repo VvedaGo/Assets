@@ -92,7 +92,11 @@ namespace FarmMachinery.Editor
                     Center(comp);
                     var b = Lod0Bounds(comp.Root.gameObject);
                     var path = $"{dir}/{comp.Root.name}.prefab";
-                    PrefabUtility.SaveAsPrefabAsset(comp.Root.gameObject, path, out var ok);
+                    var ok = true;
+                    var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    // saving an identical composition would only renumber its nested instances (STORE-11)
+                    if (existing == null || Signature(existing.transform) != Signature(comp.Root))
+                        PrefabUtility.SaveAsPrefabAsset(comp.Root.gameObject, path, out ok);
                     log.AppendLine($"{comp.Root.name}: {comp.Items.Count} items ({string.Join(", ", comp.Items.Select(i => i.Label))}), " +
                                    $"size {b.size.x:F1}x{b.size.y:F1}x{b.size.z:F1}, min Y {b.min.y:F3}" + (ok ? "" : "  ! save failed"));
                     log.Append(comp.Log);
@@ -107,6 +111,23 @@ namespace FarmMachinery.Editor
         }
 
         // CMP-01 Пахота (Lite): TRC-01 Red, IMP-01 on Link3P_Rear (linkage at rest = lowered, plough on the ground).
+        private static string Signature(Transform root)
+        {
+            var text = new System.Text.StringBuilder();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t != root) text.Append(t.name);
+                var p = t.localPosition; var r = t.localRotation;
+                text.Append($"|{t.gameObject.activeSelf}|{p.x:F3},{p.y:F3},{p.z:F3}|{Mathf.Abs(r.x):F3},{Mathf.Abs(r.y):F3},{Mathf.Abs(r.z):F3},{Mathf.Abs(r.w):F3}");
+                var filter = t.GetComponent<MeshFilter>();
+                if (filter != null) text.Append($"|{filter.sharedMesh.vertexCount}");
+                var renderer = t.GetComponent<Renderer>();
+                if (renderer != null) text.Append("|" + string.Join(",", renderer.sharedMaterials.Select(m => m != null ? m.name : "-")));
+                text.Append(';');
+            }
+            return text.ToString();
+        }
+
         private static void Ploughing(Comp c)
         {
             var tractor = c.Place("TRC-01", null, 0, 0);

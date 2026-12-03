@@ -98,6 +98,7 @@ MonoBehaviour:
     axis: {x: 0, y: 1, z: 0}
     angle: 70
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   hideWhenOpen: []
 --- !u!114 &5858055507243094644
@@ -137,6 +138,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmHitch
   linkage: {fileID: 5858055507243094644}
   drawbar: {fileID: 8850641270721219350}
+  frontLinkPoint: {fileID: 0}
   reach: 1.6
 --- !u!114 &7418841067331606396
 MonoBehaviour:
@@ -154,15 +156,20 @@ MonoBehaviour:
   wheels:
   - wheel: {fileID: 6976921011919185430}
     radius: 0.5515363
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 138648653987882452}
     radius: 0.5515363
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 1975299515789771562}
     radius: 0.85201514
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 8920359716181820928}
     radius: 0.85201514
+    axis: {x: 1, y: 0, z: 0}
   steerPivots:
   - {fileID: 3375235071893608397}
   - {fileID: 4849709000490105249}
+  steerStruts: []
   frontAxleZ: 1.35
   rearAxleZ: -1
   steeringWheel: {fileID: 2565149327010466028}
@@ -179,7 +186,9 @@ MonoBehaviour:
   steerSpeed: 70
   linkage: {fileID: 5858055507243094644}
   hitch: {fileID: 8047311829342605216}
-  hull: {fileID: 3811743938436318528}
+  hull:
+    m_Center: {x: 0, y: 1.5164924, z: 0}
+    m_Extent: {x: 1.2, y: 1.5185075, z: 2.21}
 --- !u!4 &1836292326002933924 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 627789165202415795, guid: 07107674d153f3548a8361aca3826c91, type: 3}
@@ -208,11 +217,6 @@ Transform:
 --- !u!4 &3375235071893608397 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4547147594093852634, guid: 07107674d153f3548a8361aca3826c91, type: 3}
-  m_PrefabInstance: {fileID: 1282831893029773335}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &3811743938436318528 stripped
-BoxCollider:
-  m_CorrespondingSourceObject: {fileID: 2678375304026269015, guid: 07107674d153f3548a8361aca3826c91, type: 3}
   m_PrefabInstance: {fileID: 1282831893029773335}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &4564893964980232780 stripped

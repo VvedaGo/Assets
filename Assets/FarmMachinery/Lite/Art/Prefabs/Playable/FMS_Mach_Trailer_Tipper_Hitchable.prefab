@@ -61,6 +61,9 @@ PrefabInstance:
       addedObject: {fileID: 248135428658243637}
     - targetCorrespondingSourceObject: {fileID: 4512667814896227237, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1953645463240636710}
+    - targetCorrespondingSourceObject: {fileID: 4512667814896227237, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 6497781721736760497}
   m_SourcePrefab: {fileID: 100100000, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
 --- !u!1 &691236304322900132 stripped
@@ -81,19 +84,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmMechanism
   label: tip the body
-  duration: 3.5
+  duration: 4
   motions:
   - part: {fileID: 7318757440714187520}
     axis: {x: 1, y: 0, z: 0}
     angle: -42
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0
   - part: {fileID: 4348712012181566554}
     axis: {x: 1, y: 0, z: 0}
     angle: 55
     shift: {x: 0, y: 0, z: 0}
+    arc: {x: 0, y: 0, z: 0}
     delay: 0.2
   hideWhenOpen: []
+--- !u!114 &1953645463240636710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691236304322900132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a4098d3ca1e12342be2a4d4cfe237b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmTelescope
+  baseAnchor: {fileID: 5041143599572107610}
+  topAnchor: {fileID: 2286965732373336449}
+  stages:
+  - {fileID: 7825076379420073522}
+  - {fileID: 5372382409577513698}
+  - {fileID: 7582788666530203152}
+  - {fileID: 6576305195570759041}
+  - {fileID: 7319733921435256809}
+  stageLength: 0.8
 --- !u!114 &6497781721736760497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -108,22 +134,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Tipper trailer
   mount: 1
-  frontPoint: {fileID: 7987203606659616042}
+  couplingPoint: {fileID: 7987203606659616042}
   rearHitch: {fileID: 7404669141517051022}
   axleZ: -1.4904
   wheels:
   - wheel: {fileID: 1005225017629278476}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 7283892094029962571}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 6005485333447401995}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 2708588993874661841}
-    radius: 0.55
+    radius: 0.5514522
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 248135428658243637}
+  mechanismNeedsLift: 0
+  stand: {fileID: 4978731683004544709}
 --- !u!4 &1005225017629278476 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4234705698780242445, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2286965732373336449 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2921459024893702784, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
   m_PrefabInstance: {fileID: 3978917859790119681}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &2708588993874661841 stripped
@@ -136,9 +175,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 823681812393957211, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
   m_PrefabInstance: {fileID: 3978917859790119681}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &4978731683004544709 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8228066211322697156, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5041143599572107610 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8269253037953229403, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5372382409577513698 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9059410527386837475, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6005485333447401995 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7232835573223522570, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6576305195570759041 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7814957074822096512, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
   m_PrefabInstance: {fileID: 3978917859790119681}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7283892094029962571 stripped
@@ -151,9 +210,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5955596729984958465, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
   m_PrefabInstance: {fileID: 3978917859790119681}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &7319733921435256809 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5954637827508135144, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7404669141517051022 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5905731953924294543, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7582788666530203152 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6776948407536411921, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
+  m_PrefabInstance: {fileID: 3978917859790119681}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7825076379420073522 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6606698414805450035, guid: 53253c36fbdda534f811ed4c3825846f, type: 3}
   m_PrefabInstance: {fileID: 3978917859790119681}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7987203606659616042 stripped

@@ -1,3 +1,5 @@
+> **Исторический документ** (пакеты 2026-11-26). Актуальная проверка Lite: `qa/` и `AssetStore/FarmMachinery/Lite/PACKAGE_METADATA.md`.
+
 # FarmMachinery — release check (Э14, re-run after the Lite / Full split, 2026-11-26)
 
 Packages: `FarmMachinery_1.0.0.unitypackage` (3,429,097 B; 127 files + 51 folders) and `FarmMachinery_Lite_1.0.0.unitypackage`

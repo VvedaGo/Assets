@@ -1,3 +1,5 @@
+> **Доработано 2026-12-03** (REWORK_LITE.md): актуальны `build.py` (и `geom.py`, если есть); описание ниже относится к версии 2026-11-24.
+
 # TRC-02 Tractor_Large (`FMS_Mach_Tractor_Large`) — builder notes (Э7 series batch 1, 2026-11-24)
 
 Look rounds in the owner's live Blender (own scene/collection `TRC-02_Tractor_Large`); final export headless (identical

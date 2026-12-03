@@ -84,19 +84,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: FarmMachinery.Runtime::FarmMachinery.FarmImplement
   displayName: Flatbed trailer
   mount: 1
-  frontPoint: {fileID: 4283553951131604095}
+  couplingPoint: {fileID: 4283553951131604095}
   rearHitch: {fileID: 5636705684146961338}
   axleZ: -1.8204
   wheels:
   - wheel: {fileID: 7570696316972409305}
-    radius: 0.5
+    radius: 0.50132024
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 3090885437406977872}
-    radius: 0.5
+    radius: 0.50132024
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 3425649848090290412}
-    radius: 0.5
+    radius: 0.50132024
+    axis: {x: 1, y: 0, z: 0}
   - wheel: {fileID: 1359171171910870640}
-    radius: 0.5
+    radius: 0.50132024
+    axis: {x: 1, y: 0, z: 0}
+  rotors: []
+  rotorDegreesPerSecond: 900
   mechanism: {fileID: 0}
+  mechanismNeedsLift: 0
+  stand: {fileID: 4725619948647443120}
 --- !u!4 &3090885437406977872 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2984262181240110360, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
@@ -110,6 +118,11 @@ Transform:
 --- !u!4 &4283553951131604095 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4106439355261482551, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
+  m_PrefabInstance: {fileID: 256491090333459016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4725619948647443120 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4763677042279549176, guid: db58d6f932a7d0748a94179b90d41d67, type: 3}
   m_PrefabInstance: {fileID: 256491090333459016}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &5636705684146961338 stripped
