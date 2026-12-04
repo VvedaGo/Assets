@@ -22,3 +22,9 @@ Compare with earlier packs; for each match either replace the item or state the 
 
 ## Report
 Paths, totals, pilot IDs, duplicates found, questions the owner must answer before approval.
+
+## Store acceptance (REQUIREMENTS 11)
+- Group items by function (all presses, all kettles…). For every group write how each member differs in construction and
+  black silhouette; a group that differs only in colour or small parts is not approved (STORE-01).
+- For every station list inlet, product outlet and container, moving parts with pivot, travel and the planned clip
+  (STORE-02, 03). Report what the pack offers beyond a set of generated props.

@@ -24,7 +24,7 @@ Defects and Report. **This brief replaces the "headless only / no Blender MCP" h
 
 ## Export
 - `pc.export` → `art/<Pack>/Meshes/`, textures, collection-only `.blend`, exactly ONE preview in `art/<Pack>/Previews/`;
-  `pc.verify` re-import (nodes, tris, dims, texture found). LOD1 via `make_lod1.py` if the catalogue says LOD.
+  `pc.verify` re-import (nodes, tris, dims, texture found). If the catalogue says LOD, the build script produces a clean LOD1 (REQUIREMENTS STORE-05; `make_lod1.py` is a draft only).
 - Also run `build.py -- <ID> export` headless once to prove the script reproduces the model; differences = failure.
 - Check renders go to `%TEMP%/<pack>_check/<ID>/`, never into `art/`.
 
@@ -32,3 +32,11 @@ Defects and Report. **This brief replaces the "headless only / no Blender MCP" h
 Paths; tris per part and total vs budget; size in m; pivots; checks (non-manifold/loose/degenerate 0, coplanar 0,
 contacts, SNAP); re-import result; headless reproduction OK/failed; rounds used; remaining differences; verdict
 SHIP / SHIP WITH NOTES / NO-SHIP.
+
+## Store acceptance (REQUIREMENTS 11, STORE-04…06)
+- Look from front, back, side and top, not only the reference angle. Check sweep/profile orientation of braces and
+  straps; handles and hinges sit on the outer face; hanging loops go around their rail.
+- Move every part to both ends of its travel: no intersections. Report pivot, axis and range in Unity coordinates.
+- Build LOD1 in the same build script (authored simplified parts or bevel removal), node suffix `_Low1`; compare
+  close-ups with LOD0. Collapse decimation is a draft only.
+- Paths relative to the script file; never hard-code a worktree path.

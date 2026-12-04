@@ -29,3 +29,9 @@ Closest approved model: <pack, ID, preview path, build script> — or "none".
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## Motion, LOD and silhouette (STORE-01…06)
+
+- Differs from the other members of its group by: <construction / silhouette>
+- Moving parts: <part, pivot, axis, travel, clip> — no intersections at both ends
+- LOD1: <authored parts / bevel removal / none>

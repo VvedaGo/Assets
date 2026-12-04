@@ -24,3 +24,9 @@ at 160 and 60 px, card readable at 420×280, formats and sizes, plates not cutti
 
 ## Report
 Counts per verdict, FIX list with one-line reasons, model defects for Э7, checklist result for Э12.
+
+## Store acceptance (REQUIREMENTS 11, STORE-12…14)
+- Reject: any frame or video not rendered in Unity from pack prefabs; descriptive text, counts, IDs or badges (screenshots
+  may carry only LOD triangle labels; icon and social carry no text); small scene in an empty field; blown-out
+  backgrounds; distinct hero items buried after catalogues.
+- Check the video with a frame sheet and a full decode.
