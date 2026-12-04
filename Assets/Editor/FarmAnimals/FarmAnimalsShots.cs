@@ -59,7 +59,7 @@ namespace FarmAnimals.Editor
                 D("Tree_Oak_L", -7f, 9f), D("Tree_Birch", 6.5f, 8f, 30f), D("Rock_M", 2.3f, -1.7f), D("Rock_S", -3.8f, -1.2f),
                 D("Grass_Tuft_M", -2.6f, -2.0f), D("Grass_Tuft_S", 0.8f, -2.4f), D("Flower_Meadow", 4.6f, 0.4f),
                 A("Horse", -1.7f, 0.7f, 110f, phase: 0.3f), A("Foal", -2.3f, -0.5f, 100f, "Walk", Patrol, patrol: 1.6f),
-                A("Lamb", 0.9f, 0.1f, 170f), A("Goat", 2.7f, 1.6f, 205f), A("Kid", 3.5f, 1.1f, 215f, "Play_Hop") } },
+                A("Lamb", 0.9f, 0.1f, 170f, "Lie_Idle"), A("Goat", 2.7f, 1.6f, 205f), A("Kid", 3.5f, 1.1f, 215f, "Play_Hop") } },
 
             new Shot { Name = "03_ChickenYard", Mm = 42f, Cam = new Vector3(0.5f, 0.72f, -3.1f), Look = new Vector3(0.55f, 0.4f, 0.6f), Rx = 6f, Rz = 5f,
                 Dirt = 3.6f, DirtAt = new Vector3(0.3f, 0f, 0.6f), Items = {
@@ -86,7 +86,7 @@ namespace FarmAnimals.Editor
                 D("Bush_Round", -2.6f, 2.2f), D("Bush_Flowering", 2.5f, 2.4f), D("Flower_Meadow", 0.15f, 1.0f), D("Flower_Daisy", 1.3f, 0.5f), D("Flower_Poppy", -1.9f, -0.6f),
                 D("Flower_Lavender", 2.2f, -0.3f), D("Grass_Tuft_M", 0.9f, 1.6f), D("Rock_Flat", 0.25f, -1.25f, 30f, 0.45f), D("Plant_Fern", -1.4f, 1.4f),
                 A("Rabbit", -0.8f, 0.6f, 150f), A("Hedgehog", 0.6f, -0.2f, 230f, "Walk", Patrol, patrol: 0.5f),
-                A("Ladybug", 0.25f, -1.25f, 200f, "Walk", Patrol, y: 0.09f, patrol: 0.12f), A("Bee", -0.35f, -0.8f, 160f, "Fly", y: 0.32f), A("Butterfly", 0.75f, -0.6f, 200f, "Fly", y: 0.38f) } },
+                A("Ladybug", 0.25f, -1.25f, 200f, "Walk", Patrol, y: 0.09f, patrol: 0.12f), A("Bee", 0.1f, -0.75f, 160f, "Fly", y: 0.28f), A("Butterfly", 0.75f, -0.6f, 200f, "Fly", y: 0.38f) } },
 
             new Shot { Name = "07_LivestockYard", Mm = 50f, Cam = new Vector3(0.4f, 1.5f, -9.2f), Look = new Vector3(0.6f, 0.95f, 0.8f), Rx = 7.5f,
                 Dirt = 4.6f, DirtAt = new Vector3(0.6f, 0f, 0.8f), Items = {
@@ -115,7 +115,7 @@ namespace FarmAnimals.Editor
                 D("Tree_Oak_L", -8.5f, 11f), D("Tree_Birch", -4.5f, 9f), D("Trough_Water", 2.8f, 3.4f, 10f), D("Coop", -6.6f, 3.0f, 120f), D("Wagon_HayLoad", 8.5f, 5.5f, -20f),
                 D("Rock_M", -6.0f, -1.8f), D("Grass_Tuft_M", -4.4f, -3.0f), D("Grass_Tuft_M", 4.8f, -2.6f), D("Flower_Meadow", 6.4f, -0.6f), D("Grass_Tuft_S", 1.8f, -3.2f),
                 A("Bull", -5.0f, 2.6f, 160f), A("Cow", -2.5f, 1.6f, 230f), A("Calf", -1.2f, 0.2f, 210f, "Walk", Patrol, patrol: 1.6f),
-                A("Sheep", 1.5f, 2.3f, 200f), A("Sheep", 2.7f, 1.4f, 215f, "Graze"), A("Lamb", 1.0f, 0.6f, 190f, "Play_Hop"),
+                A("Sheep", 1.5f, 2.3f, 200f, "Lie_Idle"), A("Sheep", 2.7f, 1.4f, 215f, "Graze"), A("Lamb", 1.0f, 0.6f, 190f, "Play_Hop"),
                 A("Pig", 4.4f, 0.9f, 230f, "Root"), A("Piglet", 5.1f, 0.0f, 210f, "Walk", Patrol, patrol: 1.0f), A("Piglet", 3.7f, -0.2f, 200f),
                 A("Hen", -3.6f, -0.8f, 200f, "Peck"), A("Rooster", -2.6f, -1.4f, 215f), A("Chick", -3.2f, -1.9f, 190f), A("Chick", -2.1f, -2.3f, 170f, "Peck"),
                 A("Dog", 0.6f, -1.6f, 270f, "Walk", Patrol, patrol: 2.2f) } },
@@ -126,7 +126,7 @@ namespace FarmAnimals.Editor
                 D("Flower_Meadow", -5.5f, -1.5f), D("Grass_Tuft_M", -2.6f, -2.8f), D("Grass_Tuft_M", 2.4f, -3.0f), D("Bush_Round", 8.5f, 3.5f),
                 A("Horse", -3.0f, 1.6f, 100f, "Walk", Patrol, patrol: 2.6f), A("Foal", -3.6f, 0.3f, 95f, "Walk", Patrol, patrol: 2.2f), A("Donkey", -0.5f, 2.7f, 200f, "Graze"),
                 A("Goat", 2.6f, 1.9f, 210f, "Browse"), A("Kid", 3.4f, 1.0f, 215f, "Play_Hop"), A("Ram", 5.1f, 2.8f, 200f),
-                A("Sheep", 1.0f, 0.5f, 190f, "Graze"), A("Lamb", 0.4f, -0.7f, 180f), A("Lamb", 2.0f, -0.5f, 200f, "Play_Hop"),
+                A("Sheep", 1.0f, 0.5f, 190f, "Graze"), A("Lamb", 0.4f, -0.7f, 180f), A("Lamb", 2.0f, -0.5f, 200f, "Sleep"),
                 A("Dog", -1.3f, -1.7f, 150f, "Sit_Idle"), A("Puppy", -0.2f, -2.2f, 90f, "Walk", Patrol, patrol: 1.6f) } },
 
             new Shot { Name = "V3_PondAndBirds", Mm = 35f, Cam = new Vector3(0.4f, 2.5f, -8.0f), Look = new Vector3(0.4f, 0.6f, 1.0f), OrbitFrom = -10f, OrbitTo = 10f,
@@ -158,7 +158,7 @@ namespace FarmAnimals.Editor
             Directory.CreateDirectory(SceneDir); Directory.CreateDirectory(MeshDir);
             FarmAnimalsDemoBuilder.Materials();
             var log = new List<string>();
-            foreach (var s in Shots.Concat(new[] { AllAnimals() }).Concat(Videos)) log.Add(Build(s));
+            foreach (var s in Shots.Concat(new[] { AllAnimals(), Colours() }).Concat(Videos)) log.Add(Build(s));
             AssetDatabase.SaveAssets();
             return string.Join("\n", log);
         }
@@ -237,7 +237,7 @@ namespace FarmAnimals.Editor
             foreach (var it in s.Items.Where(i => IsAnimal(i.Name)))
             {
                 var go = Instance(it, animals);
-                if (it.Swim) go.transform.position = new Vector3(go.transform.position.x, (s.Water > 0f ? 0.012f : WaterY(go.transform.position)) - FarmAnimalsDemoBuilder.Animal(it.Name).Bounds.size.y * 0.22f, go.transform.position.z);
+                if (it.Swim) go.transform.position = new Vector3(go.transform.position.x, (s.Water > 0f ? 0.012f : WaterY(go.transform.position)), go.transform.position.z);   // the Swim clip carries its own draught: pivot = water line
                 var info = FarmAnimalsDemoBuilder.Animal(it.Name);
                 var demo = go.AddComponent<FarmAnimalDemo>();
                 demo.Configure(it.Mode, info.Extras, info.Locomotion, info.Walk, info.Fast, 1.2f, info.Forward);
@@ -322,6 +322,29 @@ namespace FarmAnimals.Editor
             return shot;
         }
 
+        // every ready colour: the seven recoloured species in columns, the base coat in the back row
+        private static Shot Colours()
+        {
+            string[][] columns =
+            {
+                new[] { "Ram", "Ram_Brown", "Ram_Black", "Ram_Dark" }, new[] { "Sheep", "Sheep_Cream", "Sheep_Brown", "Sheep_Black" },
+                new[] { "Lamb", "Lamb_Blackface", "Lamb_Brown", "Lamb_Black" }, new[] { "Goat", "Goat_Grey", "Goat_Brown", "Goat_Black" },
+                new[] { "Kid", "Kid_Tan", "Kid_Brown", "Kid_Black" }, new[] { "Pig", "Pig_Pale", "Pig_Red", "Pig_Black" },
+                new[] { "Piglet", "Piglet_Pale", "Piglet_Red", "Piglet_Black" },
+            };
+            var shot = new Shot { Name = "11_Colours", Ortho = true, Rx = 8f, Rz = 5f };
+            var widths = columns.Select(c => Mathf.Max(0.9f, FarmAnimalsDemoBuilder.Animal(c[0]).Bounds.size.z * 0.75f + 0.55f)).ToArray();
+            var x = -widths.Sum() / 2f;
+            for (var c = 0; c < columns.Length; c++)
+            {
+                for (var r = 0; r < 4; r++)
+                    shot.Items.Add(A(columns[c][r], x + widths[c] / 2f, 2.9f - r * 1.9f, 235f, "Idle", FarmAnimalDemo.DemoMode.Cycle, phase: 0.1f));
+                x += widths[c];
+            }
+            shot.Cam = new Vector3(0f, 12f, -18f); shot.Look = new Vector3(0f, 0.4f, 0f); shot.OrthoSize = 3.1f;
+            return shot;
+        }
+
         private static Mesh PatchMesh(string name, float r)
         {
             var path = $"{MeshDir}/Dirt_{name}.asset";
@@ -367,7 +390,7 @@ namespace FarmAnimals.Editor
                 foreach (var a in animators)
                 {
                     var parts = a.name.Split('|');
-                    var species = parts[0].Substring(4); var dash = species.IndexOf('_'); if (dash > 0 && char.IsDigit(species[species.Length - 1])) species = species.Substring(0, dash);
+                    var species = parts[0].Split('_')[1];
                     var action = parts.Length > 1 ? parts[1] : "Idle";
                     if (action == "Swim" || FarmAnimalsDemoBuilder.Fliers.Contains(species)) continue;
                     var clip = ClipFor(a, species, action);
@@ -479,7 +502,7 @@ namespace FarmAnimals.Editor
                 foreach (var a in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Animator>()))
                 {
                     var parts = a.name.Split('|');
-                    var species = parts[0].Substring(4);
+                    var species = parts[0].Split('_')[1];
                     var action = parts.Length > 1 ? parts[1] : "Idle";
                     var phase = parts.Length > 2 && float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ph) && ph >= 0f ? ph : (float)rnd.NextDouble();
                     var clips = a.runtimeAnimatorController.animationClips;

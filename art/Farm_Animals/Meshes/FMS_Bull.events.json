@@ -76,6 +76,67 @@
      "stringParameter": "Snort"
     }
    ]
+  },
+  "Idle_Look": {
+   "take": "Bull_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Hit_React": {
+   "take": "Bull_Hit_React",
+   "seconds": 0.7,
+   "last_frame": 21,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Bull_Run",
+   "seconds": 0.733,
+   "last_frame": 22,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 2,
+     "time": 0.0667,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 8,
+     "time": 0.2667,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 10,
+     "time": 0.3333,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 2.34
+  },
+  "Bellow": {
+   "take": "Bull_Bellow",
+   "seconds": 2.0,
+   "last_frame": 60,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 17,
+     "time": 0.5667,
+     "stringParameter": "Moo"
+    }
+   ]
   }
  }
 }

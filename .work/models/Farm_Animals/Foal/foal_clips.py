@@ -38,6 +38,8 @@ def leg_ik_h(sk, pose, leg, fetlock, hoof_pitch=0.0):
     beta = math.atan2(-t.x, t.y); r = math.hypot(t.x, t.y); tz = t.z
     L1, L2 = sk.length[up], sk.length[lo]
     d0 = math.hypot(r, tz); d = min(max(d0, abs(L1 - L2) + 1e-4), L1 + L2 - 1e-6)
+    tol = getattr(sk, 'straight_front', 0.0) if front else 0.0; short = L1 + L2 - d0
+    if tol and 0.0 < short < 2 * tol: d = L1 + L2 - max(1e-6, 2.0 * (short - tol))     # weight-bearing foreleg stays straight
     base = math.atan2(tz, r)
     al = math.acos(max(-1.0, min(1.0, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))))
     # rest knee angle: at rest the upper is at 0 and the knee/hock is on the side given by sgn
@@ -136,7 +138,7 @@ def gait_h(sk, sp, name):
             if p < duty:
                 y = G.y - S / 2 + S * p / duty; stance[k].append(f)
                 Gs = Vector((G.x, y, 0.0)); F, a = foot_tilt(sk, M_rest, k, Gs)
-                Lm = 0.995 * (sk.length[up] + sk.length[lo])
+                Lm = (0.9995 if front else 0.995) * (sk.length[up] + sk.length[lo])
                 dy = F.y - piv[k].y; vert = math.sqrt(max(Lm * Lm - dy * dy, 0.0))
                 need[gk][f] = max(need[gk][f], (piv[k].z - F.z) - vert)
                 row[k] = ('stance', Gs, a)

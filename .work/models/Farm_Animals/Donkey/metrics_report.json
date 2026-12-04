@@ -1,20 +1,13 @@
 {
  "asset": "FMS_Donkey",
- "tris": 2144,
- "rig": {
-  "bones": 29,
-  "names_ok": true,
-  "hierarchy_ok": true,
-  "roll_bad": []
- },
  "clips": {
   "Idle": {
    "frames": 121,
    "seconds": 4.0,
    "loop": true,
    "loop_closure_deg": 0.0,
-   "lowest_vertex_m": -0.0,
-   "lowest_frame": 0,
+   "lowest_vertex_m": -0.0021,
+   "lowest_frame": 15,
    "neck_yaw_total_deg": 3.0,
    "joint_ranges_deg": {
     "Ear.L.x": [
@@ -50,28 +43,28 @@
      2.5
     ],
     "FrontFoot.L.x": [
-     -5.8,
+     -0.2,
      -0.0
     ],
     "FrontFoot.R.x": [
-     -5.8,
+     -0.2,
      -0.0
     ],
     "FrontLower.L.x": [
      0.2,
-     9.4
+     0.2
     ],
     "FrontLower.R.x": [
      0.2,
-     9.4
+     0.2
     ],
     "FrontUpper.L.x": [
-     -3.3,
-     -0.1
+     -0.5,
+     0.3
     ],
     "FrontUpper.R.x": [
-     -3.3,
-     -0.1
+     -0.5,
+     0.3
     ],
     "Head.x": [
      -1.0,
@@ -154,12 +147,12 @@
    "seconds": 1.0,
    "loop": true,
    "loop_closure_deg": 0.0,
-   "lowest_vertex_m": -0.0006,
+   "lowest_vertex_m": -0.0079,
    "lowest_frame": 8,
-   "foot_slip_m": 0.0015,
-   "foot_slip_pct_of_step": 0.28,
+   "foot_slip_m": 0.0293,
+   "foot_slip_pct_of_step": 5.55,
    "step_m": 0.527,
-   "stance_foot_max_height_m": 0.0,
+   "stance_foot_max_height_m": 0.0222,
    "speed_mps": 0.85,
    "neck_yaw_total_deg": 1.5,
    "joint_ranges_deg": {
@@ -188,68 +181,68 @@
      3.9
     ],
     "FrontFoot.L.x": [
-     -46.2,
-     9.2
+     -23.8,
+     25.9
     ],
     "FrontFoot.R.x": [
-     -46.2,
-     9.2
+     -23.8,
+     25.9
     ],
     "FrontLower.L.x": [
-     26.6,
-     79.4
+     0.0,
+     57.3
     ],
     "FrontLower.R.x": [
-     26.6,
-     79.4
+     0.0,
+     57.3
     ],
     "FrontUpper.L.x": [
-     -44.4,
-     11.3
+     -27.0,
+     27.0
     ],
     "FrontUpper.L.z": [
-     -1.5,
-     1.5
+     -1.4,
+     1.3
     ],
     "FrontUpper.R.x": [
-     -44.4,
-     11.3
+     -27.0,
+     27.0
     ],
     "FrontUpper.R.z": [
-     -1.5,
-     1.5
+     -1.3,
+     1.4
     ],
     "Head.x": [
      -1.5,
      1.5
     ],
     "HindFoot.L.x": [
-     -30.9,
-     66.0
+     -31.0,
+     64.4
     ],
     "HindFoot.R.x": [
-     -30.9,
-     66.0
+     -31.0,
+     64.4
     ],
     "HindLower.L.x": [
-     -61.8,
+     -60.2,
      15.5
     ],
     "HindLower.R.x": [
-     -61.8,
+     -60.2,
      15.5
     ],
     "HindUpper.L.x": [
-     -6.5,
-     28.8
+     -3.0,
+     30.8
     ],
     "HindUpper.L.z": [
      -1.4,
      1.4
     ],
     "HindUpper.R.x": [
-     -6.5,
-     28.8
+     -3.0,
+     30.8
     ],
     "HindUpper.R.z": [
      -1.4,
@@ -300,8 +293,8 @@
      1.5
     ],
     "Pelvis.x": [
-     -2.1,
-     2.6
+     -5.9,
+     -0.3
     ],
     "Pelvis.y": [
      -1.2,
@@ -328,8 +321,8 @@
    "seconds": 5.0,
    "loop": true,
    "loop_closure_deg": 0.0,
-   "lowest_vertex_m": -0.0,
-   "lowest_frame": 72,
+   "lowest_vertex_m": -0.001,
+   "lowest_frame": 56,
    "neck_yaw_total_deg": 5.8,
    "joint_ranges_deg": {
     "Ear.L.x": [
@@ -365,60 +358,52 @@
      3.0
     ],
     "FrontFoot.L.x": [
-     -21.5,
-     -20.7
+     14.6,
+     14.8
     ],
     "FrontFoot.R.x": [
-     -50.9,
-     -50.1
-    ],
-    "FrontLower.L.x": [
-     69.0,
-     70.2
-    ],
-    "FrontLower.R.x": [
-     81.1,
-     82.1
+     -2.5,
+     -2.3
     ],
     "FrontUpper.L.x": [
-     -58.5,
-     -58.4
+     -16.1,
+     -15.1
     ],
     "FrontUpper.R.x": [
-     -41.2,
-     -40.9
+     1.0,
+     1.9
     ],
     "Head.x": [
-     -36.0,
-     -30.0
+     -86.0,
+     -80.0
     ],
     "Head.z": [
      -4.0,
      4.0
     ],
     "HindFoot.L.x": [
-     14.2,
-     14.2
+     5.0,
+     5.3
     ],
     "HindFoot.R.x": [
-     14.2,
-     14.2
+     5.0,
+     5.3
     ],
     "HindLower.L.x": [
-     -26.0,
-     -26.0
+     -13.6,
+     -13.1
     ],
     "HindLower.R.x": [
-     -26.0,
-     -26.0
+     -13.6,
+     -13.1
     ],
     "HindUpper.L.x": [
-     6.8,
-     6.8
+     12.2,
+     12.3
     ],
     "HindUpper.R.x": [
-     6.8,
-     6.8
+     12.2,
+     12.3
     ],
     "Jaw.x": [
      0.0,
@@ -457,8 +442,8 @@
      3.7
     ],
     "Neck1.x": [
-     38.0,
-     50.0
+     68.0,
+     80.0
     ],
     "Neck2.x": [
      2.0,
@@ -469,8 +454,8 @@
      2.0
     ],
     "Pelvis.x": [
-     5.0,
-     5.0
+     -4.2,
+     -3.9
     ],
     "Spine1.x": [
      1.7,
@@ -505,8 +490,417 @@
      23.2
     ]
    },
-   "limit_violations": [],
+   "limit_violations": [
+    "Head.x -86.0..-80.0 (limit (-52, 80))"
+   ],
    "legs_cross_midline_m": 0.0
+  },
+  "Idle_Look": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true,
+   "loop_closure_deg": 0.0,
+   "lowest_vertex_m": -0.0077,
+   "lowest_frame": 38,
+   "neck_yaw_total_deg": 28.0,
+   "joint_ranges_deg": {
+    "Ear.L.x": [
+     4.0,
+     4.0
+    ],
+    "Ear.L.z": [
+     -18.0,
+     18.0
+    ],
+    "Ear.R.x": [
+     4.0,
+     4.0
+    ],
+    "Ear.R.z": [
+     -18.0,
+     18.0
+    ],
+    "FrontFoot.L.x": [
+     -9.8,
+     -0.1
+    ],
+    "FrontFoot.R.x": [
+     -9.8,
+     -0.1
+    ],
+    "FrontLower.L.x": [
+     0.2,
+     16.2
+    ],
+    "FrontLower.R.x": [
+     0.2,
+     16.2
+    ],
+    "FrontUpper.L.x": [
+     -6.9,
+     0.4
+    ],
+    "FrontUpper.R.x": [
+     -6.9,
+     0.4
+    ],
+    "Head.x": [
+     -6.0,
+     0.0
+    ],
+    "Head.z": [
+     -11.2,
+     11.2
+    ],
+    "Neck1.z": [
+     -8.4,
+     8.4
+    ],
+    "Neck2.z": [
+     -8.4,
+     8.4
+    ],
+    "Spine1.x": [
+     -1.1,
+     1.1
+    ],
+    "Spine2.x": [
+     -0.7,
+     0.7
+    ],
+    "Tail1.z": [
+     -5.0,
+     5.0
+    ],
+    "Tail2.z": [
+     -8.0,
+     8.0
+    ],
+    "Tail3.z": [
+     -10.0,
+     10.0
+    ]
+   },
+   "limit_violations": []
+  },
+  "Hit_React": {
+   "frames": 22,
+   "seconds": 0.7,
+   "loop": false,
+   "lowest_vertex_m": -0.0023,
+   "lowest_frame": 4,
+   "neck_yaw_total_deg": 7.8,
+   "joint_ranges_deg": {
+    "Ear.L.x": [
+     -4.5,
+     17.7
+    ],
+    "Ear.L.z": [
+     -10.4,
+     41.2
+    ],
+    "Ear.R.x": [
+     -4.5,
+     17.7
+    ],
+    "Ear.R.z": [
+     -41.2,
+     10.4
+    ],
+    "FrontFoot.L.x": [
+     -0.4,
+     1.0
+    ],
+    "FrontFoot.R.x": [
+     -0.8,
+     2.7
+    ],
+    "FrontLower.L.x": [
+     0.2,
+     0.2
+    ],
+    "FrontLower.R.x": [
+     0.2,
+     0.2
+    ],
+    "FrontUpper.L.x": [
+     -1.1,
+     3.7
+    ],
+    "FrontUpper.L.z": [
+     -1.9,
+     0.4
+    ],
+    "FrontUpper.R.x": [
+     -0.6,
+     2.0
+    ],
+    "FrontUpper.R.z": [
+     -1.9,
+     0.4
+    ],
+    "Head.x": [
+     -13.7,
+     3.5
+    ],
+    "Head.z": [
+     -2.0,
+     7.8
+    ],
+    "HindFoot.L.x": [
+     -9.9,
+     13.5
+    ],
+    "HindFoot.R.x": [
+     -10.3,
+     17.2
+    ],
+    "HindLower.L.x": [
+     -18.8,
+     15.5
+    ],
+    "HindLower.R.x": [
+     -22.1,
+     15.5
+    ],
+    "HindUpper.L.x": [
+     -5.9,
+     6.3
+    ],
+    "HindUpper.L.z": [
+     -0.6,
+     2.1
+    ],
+    "HindUpper.R.x": [
+     -5.7,
+     5.9
+    ],
+    "HindUpper.R.z": [
+     -0.6,
+     2.1
+    ],
+    "Neck1.x": [
+     -13.7,
+     3.5
+    ],
+    "Neck2.x": [
+     -9.8,
+     2.5
+    ],
+    "Pelvis.x": [
+     -1.0,
+     0.2
+    ],
+    "Pelvis.y": [
+     -0.2,
+     1.0
+    ],
+    "Pelvis.z": [
+     -0.7,
+     2.9
+    ],
+    "Spine2.x": [
+     -3.9,
+     1.0
+    ],
+    "Tail1.x": [
+     -9.4,
+     37.3
+    ],
+    "Tail2.x": [
+     -3.7,
+     14.7
+    ]
+   },
+   "limit_violations": []
+  },
+  "Run": {
+   "frames": 19,
+   "seconds": 0.6,
+   "loop": true,
+   "loop_closure_deg": 0.0,
+   "lowest_vertex_m": -0.0088,
+   "lowest_frame": 11,
+   "foot_slip_m": 0.0313,
+   "foot_slip_pct_of_step": 7.88,
+   "step_m": 0.398,
+   "stance_foot_max_height_m": 0.0219,
+   "speed_mps": 2.55,
+   "neck_yaw_total_deg": 0.0,
+   "joint_ranges_deg": {
+    "Ear.L.x": [
+     -5.8,
+     6.0
+    ],
+    "Ear.L.z": [
+     15.2,
+     21.0
+    ],
+    "Ear.R.x": [
+     -5.8,
+     6.0
+    ],
+    "Ear.R.z": [
+     -21.0,
+     -15.2
+    ],
+    "FrontFoot.L.x": [
+     -29.1,
+     21.0
+    ],
+    "FrontFoot.R.x": [
+     -24.5,
+     16.8
+    ],
+    "FrontLower.L.x": [
+     0.0,
+     72.4
+    ],
+    "FrontLower.R.x": [
+     0.0,
+     67.6
+    ],
+    "FrontUpper.L.x": [
+     -25.9,
+     18.6
+    ],
+    "FrontUpper.R.x": [
+     -26.5,
+     17.6
+    ],
+    "Head.x": [
+     -11.8,
+     -8.3
+    ],
+    "HindFoot.L.x": [
+     -11.5,
+     70.0
+    ],
+    "HindFoot.R.x": [
+     -11.5,
+     66.4
+    ],
+    "HindLower.L.x": [
+     -74.2,
+     15.5
+    ],
+    "HindLower.R.x": [
+     -72.9,
+     -7.4
+    ],
+    "HindUpper.L.x": [
+     -16.6,
+     34.8
+    ],
+    "HindUpper.R.x": [
+     -2.8,
+     36.4
+    ],
+    "Neck1.x": [
+     10.6,
+     17.6
+    ],
+    "Pelvis.x": [
+     -5.5,
+     -0.2
+    ],
+    "Spine1.x": [
+     -2.0,
+     2.0
+    ],
+    "Tail1.x": [
+     18.0,
+     29.8
+    ],
+    "Tail1.z": [
+     -7.9,
+     7.9
+    ],
+    "Tail2.z": [
+     -12.0,
+     12.0
+    ]
+   },
+   "limit_violations": []
+  },
+  "Bray": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": false,
+   "lowest_vertex_m": -0.0,
+   "lowest_frame": 0,
+   "neck_yaw_total_deg": 14.0,
+   "joint_ranges_deg": {
+    "Ear.L.x": [
+     -8.0,
+     2.0
+    ],
+    "Ear.L.z": [
+     0.0,
+     26.0
+    ],
+    "Ear.R.x": [
+     -8.0,
+     2.0
+    ],
+    "Ear.R.z": [
+     -26.0,
+     0.0
+    ],
+    "FrontFoot.L.x": [
+     -0.7,
+     -0.1
+    ],
+    "FrontFoot.R.x": [
+     -0.7,
+     -0.1
+    ],
+    "FrontLower.L.x": [
+     0.2,
+     0.2
+    ],
+    "FrontLower.R.x": [
+     0.2,
+     0.2
+    ],
+    "FrontUpper.L.x": [
+     -0.1,
+     2.9
+    ],
+    "FrontUpper.R.x": [
+     -0.1,
+     2.9
+    ],
+    "Head.x": [
+     -25.0,
+     0.0
+    ],
+    "Head.z": [
+     0.0,
+     14.0
+    ],
+    "Jaw.x": [
+     0.0,
+     23.9
+    ],
+    "Neck1.x": [
+     0.0,
+     8.0
+    ],
+    "Neck2.x": [
+     -15.0,
+     0.0
+    ],
+    "Spine2.x": [
+     -2.5,
+     0.0
+    ],
+    "Tail1.z": [
+     0.0,
+     14.0
+    ]
+   },
+   "limit_violations": []
   },
   "_graze": {
    "neck1": 50,
@@ -517,11 +911,6 @@
  },
  "export": {
   "fbx": "D:\\GitProjects\\Assets_Farm\\art\\Farm_Animals\\Meshes\\FMS_Donkey.fbx",
-  "takes": [
-   "Donkey_Graze",
-   "Donkey_Idle",
-   "Donkey_Walk"
-  ],
   "summary": {
    "version": 7400,
    "roots": [
@@ -611,6 +1000,26 @@
      "name": "Donkey_Graze",
      "seconds": 5.0,
      "frames30": 150.0
+    },
+    {
+     "name": "Donkey_Idle_Look",
+     "seconds": 4.0,
+     "frames30": 120.0
+    },
+    {
+     "name": "Donkey_Hit_React",
+     "seconds": 0.7,
+     "frames30": 21.0
+    },
+    {
+     "name": "Donkey_Run",
+     "seconds": 0.6,
+     "frames30": 18.0
+    },
+    {
+     "name": "Donkey_Bray",
+     "seconds": 2.0,
+     "frames30": 60.0
     }
    ],
    "up_axis": [
@@ -626,8 +1035,12 @@
   "reimport": {
    "import_bones": 29,
    "import_actions": [
+    "Rig.001|Donkey_Bray",
     "Rig.001|Donkey_Graze",
+    "Rig.001|Donkey_Hit_React",
     "Rig.001|Donkey_Idle",
+    "Rig.001|Donkey_Idle_Look",
+    "Rig.001|Donkey_Run",
     "Rig.001|Donkey_Walk"
    ],
    "import_tris": 2144,
@@ -659,7 +1072,11 @@
    "max_vertex_error_m": {
     "Donkey_Idle": 0.0,
     "Donkey_Walk": 0.0,
-    "Donkey_Graze": 0.0
+    "Donkey_Graze": 0.0,
+    "Donkey_Idle_Look": 0.0,
+    "Donkey_Hit_React": 0.0,
+    "Donkey_Run": 0.0,
+    "Donkey_Bray": 0.0
    },
    "import_frame_ranges": {
     "Donkey_Idle": [
@@ -673,6 +1090,22 @@
     "Donkey_Graze": [
      1.0,
      151.0
+    ],
+    "Donkey_Idle_Look": [
+     1.0,
+     121.0
+    ],
+    "Donkey_Hit_React": [
+     1.0,
+     22.0
+    ],
+    "Donkey_Run": [
+     1.0,
+     19.0
+    ],
+    "Donkey_Bray": [
+     1.0,
+     61.0
     ]
    }
   }

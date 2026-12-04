@@ -63,6 +63,95 @@
      "stringParameter": "Land"
     }
    ]
+  },
+  "Idle_Look": {
+   "take": "Lamb_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Lie_Down": {
+   "take": "Lamb_Lie_Down",
+   "seconds": 1.6,
+   "last_frame": 48,
+   "loop": false,
+   "events": []
+  },
+  "Lie_Idle": {
+   "take": "Lamb_Lie_Idle",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Sleep": {
+   "take": "Lamb_Sleep",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Stand_Up": {
+   "take": "Lamb_Stand_Up",
+   "seconds": 1.5,
+   "last_frame": 45,
+   "loop": false,
+   "events": []
+  },
+  "Hit_React": {
+   "take": "Lamb_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Lamb_Run",
+   "seconds": 0.467,
+   "last_frame": 14,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 1,
+     "time": 0.0333,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 5,
+     "time": 0.1667,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 6,
+     "time": 0.2,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 0.66
+  },
+  "Bleat": {
+   "take": "Lamb_Bleat",
+   "seconds": 1.6,
+   "last_frame": 48,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 13,
+     "time": 0.4333,
+     "stringParameter": "Baa"
+    }
+   ]
   }
  }
 }

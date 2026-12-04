@@ -11,6 +11,13 @@
    "loop": true,
    "events": []
   },
+  "Idle_Look": {
+   "take": "Sheep_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
   "Walk": {
    "take": "Sheep_Walk",
    "seconds": 0.9,
@@ -44,11 +51,93 @@
    ],
    "speed_mps": 0.33
   },
+  "Run": {
+   "take": "Sheep_Run",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 1,
+     "time": 0.0333,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 6,
+     "time": 0.2,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 8,
+     "time": 0.2667,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 1.2
+  },
   "Graze": {
    "take": "Sheep_Graze",
    "seconds": 4.0,
    "last_frame": 120,
    "loop": true,
+   "events": []
+  },
+  "Lie_Down": {
+   "take": "Sheep_Lie_Down",
+   "seconds": 1.6,
+   "last_frame": 48,
+   "loop": false,
+   "events": []
+  },
+  "Lie_Idle": {
+   "take": "Sheep_Lie_Idle",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Sleep": {
+   "take": "Sheep_Sleep",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Stand_Up": {
+   "take": "Sheep_Stand_Up",
+   "seconds": 1.5,
+   "last_frame": 45,
+   "loop": false,
+   "events": []
+  },
+  "Bleat": {
+   "take": "Sheep_Bleat",
+   "seconds": 1.6,
+   "last_frame": 48,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 13,
+     "time": 0.4333,
+     "stringParameter": "Baa"
+    }
+   ]
+  },
+  "Hit_React": {
+   "take": "Sheep_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
    "events": []
   }
  }

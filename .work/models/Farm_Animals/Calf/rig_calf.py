@@ -7,8 +7,8 @@
 # export: anim + FBX (mesh + armature + 3 takes, NLA, bake_space_transform) + verify + events json + .blend (rig + actions)
 # Shared modules in _common are imported read-only; calf-specific copies live here.
 import sys, os, math, json, importlib
-REPO = r'D:\GitProjects\Assets_Farm'
-HERE = REPO + r'\.work\models\Farm_Animals\Calf'
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
+HERE = os.path.dirname(os.path.abspath(__file__))
 for p in (REPO + r'\Tools\blender', REPO + r'\.work\models\Farm_Animals\_common', HERE):
     if p not in sys.path: sys.path.insert(0, p)
 import bpy, bmesh

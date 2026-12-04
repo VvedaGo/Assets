@@ -49,7 +49,7 @@ class Skel:
         self.feet = {k: Vector((v.x, v.y, 0.0)) for k, v in self.feet.items()}
 
     def mask(self, bones):
-        ix = [self.idx[b] for b in bones]
+        ix = [self.idx[b] for b in bones if b in self.idx]     # reduced skeletons have no horns / Tail3
         return self.W[:, ix].sum(1) > 0.5
 
     def fk(self, pose):
@@ -86,6 +86,7 @@ def blend(p0, p1, u):
 
 def rot(pose, bone, x=0.0, y=0.0, z=0.0):
     """add degrees to the local euler of a bone (x = pitch: +nose down / +leg back / +tail up-back)"""
+    if bone not in pose: return                              # reduced skeletons (no Horn / Tail3)
     r = pose[bone][1]; r[0] += R(x); r[1] += R(y); r[2] += R(z)
 
 
@@ -118,6 +119,10 @@ def leg_ik(sk, pose, leg, fetlock, hoof_pitch=0.0):
     beta = math.atan2(-t.x, t.y); r = math.hypot(t.x, t.y); tz = t.z
     L1, L2 = sk.length[up], sk.length[lo]
     d0 = math.hypot(r, tz); d = min(max(d0, abs(L1 - L2) + 1e-4), L1 + L2 - 1e-6)
+    tol = getattr(sk, 'straight', 0.0); short = L1 + L2 - d0
+    if front: tol = max(tol, getattr(sk, 'straight_front', 0.0))     # a weight-bearing foreleg is a straight column
+    if tol and 0.0 < short < 2 * tol:                     # nearly straight leg stays straight (hoof sinks a few mm), fading out
+        d = L1 + L2 - max(1e-6, 2.0 * (short - tol))
     base = math.atan2(tz, r)
     al = math.acos(max(-1.0, min(1.0, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))))
     a1 = base - al if front else base + al

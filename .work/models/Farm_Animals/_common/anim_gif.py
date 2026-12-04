@@ -61,7 +61,9 @@ def load_blend(name, sc):
     coll = next((c for c in rigged if c.name == f'FMS_{name}'), rigged[0])
     sc.collection.children.link(coll)
     rig = next(o for o in coll.all_objects if o.type == 'ARMATURE')
-    meshes = [o for o in coll.all_objects if o.type == 'MESH' and not o.name.endswith(('_LOD1', '_LOD2', '_Col'))]
+    meshes = [o for o in coll.all_objects if o.type == 'MESH' and not o.name.endswith(('_LOD1', '_Low1', '_LOD2', '_Col'))]
+    for o in coll.all_objects:                       # reduced meshes and colliders must not be rendered on top of LOD0
+        if o.type == 'MESH' and o not in meshes: o.hide_render = True; o.hide_viewport = True
     print('MODEL from blend', path, 'collection', coll.name, 'rig', rig.name, 'meshes', len(meshes))
     return rig, meshes
 
@@ -74,7 +76,9 @@ def load_fbx(name, sc):
     new = [o for o in bpy.data.objects if o not in before]
     rig = next((o for o in new if o.type == 'ARMATURE'), None)
     if rig is None: raise SystemExit(f'{path} has no armature')
-    meshes = [o for o in new if o.type == 'MESH' and not o.name.endswith(('_LOD1', '_LOD2', '_Col'))]
+    meshes = [o for o in new if o.type == 'MESH' and not o.name.endswith(('_LOD1', '_Low1', '_LOD2', '_Col'))]
+    for o in new:                       # reduced meshes and colliders must not be rendered on top of LOD0
+        if o.type == 'MESH' and o not in meshes: o.hide_render = True; o.hide_viewport = True
     print('MODEL from fbx', path, 'rig', rig.name, 'meshes', len(meshes))
     return rig, meshes
 

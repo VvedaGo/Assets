@@ -6,7 +6,7 @@
 # Blender axes: front = -Y, left = +X, up = +Z, metres (FBX: Y up, Z forward in Unity, as Cow/Cat).
 # Template: ../Cat/build_cat.py (helpers copied here; shared modules are read-only).
 import sys, os, math
-REPO = r'D:\GitProjects\Assets_Farm'
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
 for p in (REPO + r'\Tools\blender', REPO + r'\.work\models\Farm_Animals\_common'):
     if p not in sys.path: sys.path.insert(0, p)
 import bpy, bmesh
@@ -28,6 +28,14 @@ PALETTE = ['#EEE9E2', '#F4F1EC', '#E3DDD4', '#E3DDD4',     # 0 wool, 1 wool top 
            '#7C5547', '#5F4137', '#553A32', '#43302A',     # 4 face, 5 face shade, 6 leg, 7 leg dark (spare)
            '#2A1D17', '#3A2E28', '#6B463B', '#3B2722',     # 8 eye, 9 hoof, 10 ear inner, 11 nose
            '#946A5A', '#6E9F4A', '#8E959B', '#C8473B']     # 12 eye ring (lighter brow), 13-15 series spares
+# colour variants: palette slots that differ from the white sheep
+VARIANTS = {
+    'Black': {0: '#4A4341', 1: '#5A5250', 2: '#38322F', 3: '#38322F', 4: '#8A7570', 5: '#75625D', 6: '#3A302D', 7: '#2C2422',
+              10: '#6E4F49', 12: '#9A8078', 11: '#171110', 9: '#17110F'},
+    'Brown': {0: '#A87E58', 1: '#BB936C', 2: '#8C6644', 3: '#8C6644', 4: '#C29F83', 5: '#AA876C', 6: '#6A4A39', 12: '#E0C4AA'},
+    'Cream': {0: '#E9D9B4', 1: '#F2E5C6', 2: '#D6C297', 3: '#D6C297', 4: '#E4CDAE', 5: '#CFB391', 6: '#C9AE8C', 7: '#B09676',
+              10: '#E2A99C', 11: '#9A6B5E', 12: '#F1DFC6'},
+}
 W0, W1, W2, W3, FACE, FACE_D, LEG, LEG_D, EYE, HOOF, EAR_IN, NOSE, EYE_RING = range(13)
 
 # ---------------- layout (before the centre-of-mass shift) ----------------
@@ -110,6 +118,10 @@ def ring_xyz(cen, w, ht, hb, n, ex, ey, pt=2.4, pb=2.4):
     return out
 
 
+class _P:
+    def __init__(self, co): self.co = co
+
+
 def centroid(r):
     return sum(r, Vector()) / len(r)
 
@@ -124,7 +136,8 @@ def tuck(ring, axis_back, scale=0.86, depth=0.03, gap=0.001):
 
 # ---------------- model ----------------
 class Model:
-    def __init__(self):
+    def __init__(self, lod=False):
+        self.lod = lod                          # True: authored LOD1 (simple wool lobes, fewer sides on small parts)
         self.P = pc.Part('Sheep'); self.pivot = {}
         self.pl = self.P.bm.faces.layers.int.new('part')
 
@@ -167,7 +180,18 @@ class Model:
 
     def _puff_faces(self, name, R, tone, shade):
         P = self.P; n = len(R[0]); faces = []
+        R_copy = [[_P(v.co.copy()) for v in ring] for ring in R]
         b, a, u = R
+        if self.lod:                            # same visible lobe; only the sunk base is closed with fewer triangles
+            bot = P.bm.verts.new(centroid([v.co for v in b]))
+            for k in range(n):
+                k1 = (k + 1) % n
+                faces.append(P.face([a[k1], a[k], bot], shade))
+                faces.append(P.face([u[k], a[k], u[k1]], tone)); faces.append(P.face([a[k], a[k1], u[k1]], tone))
+            faces.append(P.face(list(u), tone))
+            for v in b: P.bm.verts.remove(v)
+            self._reg(name, faces)
+            return R_copy
         faces.append(P.face(list(reversed(b)), shade))
         for k in range(n):
             k1 = (k + 1) % n
@@ -319,6 +343,9 @@ def build_face(M, head_faces):
         rings.append(ring_xyz(c, w, h, h, 6, XV, VV, 2.2, 2.2))
     M.loft('Jaw', rings, FACE_D, FACE_D, FACE_D)
     M.pivot['Jaw'] = P0 + U * 0.15 - VV * 0.08
+    mouth = [ring_xyz(P0 + U * s - VV * v, w, h, h, 6, XV, VV, 2.2, 2.2)       # mouth interior: rides on the jaw, inside the
+             for s, v, w, h in ((0.155, 0.084, 0.034, 0.018), (0.225, 0.056, 0.046, 0.034), (0.280, 0.040, 0.026, 0.026))]  # head while shut
+    M.loft('Jaw', mouth, NOSE, NOSE, NOSE)
     # ears: thick leaves sticking out sideways, slightly forward and drooping; lighter inner (front) face
     hp, n = surf(bvh, P0 + U * EAR_S + VV * EAR_V + XV * 0.13, -XV)
     d = Vector(EAR_DIR).normalized()
@@ -347,6 +374,13 @@ def build_face(M, head_faces):
     return nt
 
 
+def joint(M, part, c, r, col):
+    """knee / ankle ball: radius just inside the hexagonal leg, so it only shows in the notch of a bent joint"""
+    X = Vector((1, 0, 0)); Y = Vector((0, 1, 0))
+    rings = [ngon_ring(c + Vector((0, 0, r * h)), X, Y, r * w, 6, 0.0) for h, w in ((-0.78, 0.64), (0.0, 1.0), (0.78, 0.64))]
+    M.loft(part, rings, col, col, col)
+
+
 def build_legs(M):
     X = Vector((1, 0, 0)); Y = Vector((0, 1, 0))
     for sfx, sx in (('.L', 1), ('.R', -1)):
@@ -360,6 +394,8 @@ def build_legs(M):
                                           ring(0.06, lr(0.06) - 0.0005)], LEG, LEG, LEG)
             M.loft(kind + 'Foot' + sfx, [ring(z, r) for z, r in [(0.0, 0.060), (0.066, 0.057), (0.080, 0.050)]],
                    HOOF, HOOF, HOOF, ground=True)
+            joint(M, kind + 'Upper' + sfx, Vector((x, y, zk)), lr(zk) * 0.985, LEG)
+            joint(M, kind + 'Lower' + sfx, Vector((x, y, 0.072)), lr(0.072) * 0.97, LEG)
             M.pivot[kind + 'Upper' + sfx] = Vector((x, y, ztop - 0.06))
             M.pivot[kind + 'Lower' + sfx] = Vector((x, y, zk))
             M.pivot[kind + 'Foot' + sfx] = Vector((x, y, 0.07))
@@ -386,8 +422,8 @@ def com_of(bm):
     return acc / vol, vol
 
 
-def build_model():
-    M = Model()
+def build_model(lod=False, shift=None):
+    M = Model(lod)
     build_core(M); build_neck(M)
     hf = build_head(M); M.n_tuft = build_face(M, hf)
     build_legs(M); build_tail(M)
@@ -415,7 +451,7 @@ def build_model():
         elif nm in ('Pelvis', 'Spine1', 'Spine2', 'Neck1', 'Neck2'):
             for f in faces: f[M.P.slot] = W3
     com, vol = com_of(bm)
-    shift = Vector((0, -com.y, 0))
+    shift = Vector((0, -com.y, 0)) if shift is None else shift      # LOD1 reuses the LOD0 shift
     for v in bm.verts: v.co += shift
     for k in M.pivot: M.pivot[k] = M.pivot[k] + shift
     M.com = com + shift; M.vol = vol; M.shift = shift
@@ -447,6 +483,17 @@ def objects(M, coll, mat):
         ob.parent = root; ob.location = piv
         obs[nm] = ob
     return root, obs
+
+
+def build_low(coll, mat, shift):
+    """authored LOD1 parts (same names and pivots as LOD0) -> dict part -> object, unparented"""
+    M = build_model(True, shift)
+    root, obs = objects(M, coll, mat)
+    bpy.context.view_layer.update()
+    for ob in obs.values():
+        mw = ob.matrix_world.copy(); ob.parent = None; ob.matrix_world = mw; ob.name = ob.name + '_tmpLow'
+    bpy.data.objects.remove(root, do_unlink=True)
+    return obs
 
 
 def coplanar_all(M, coll):
@@ -488,7 +535,7 @@ def build(tex_dir):
     print(f'COM (after shift) {tuple(round(c, 4) for c in M.com)} volume {M.vol*1000:.1f} L | geometry shift {tuple(round(c, 4) for c in M.shift)}')
     print(f'CHECKS non-manifold {chk["nonmanifold"]} loose {chk["loose"]} degenerate {chk["degenerate"]} mirror {chk["mirror"]:.6f} '
           f'worst gap {chk["gap"]} problems {chk["problems"]} coplanar {cop}')
-    return dict(sc=sc, coll=coll, root=root, obs=obs, mat=mat, img=img, checks=chk, coplanar=cop, total=tot,
+    return dict(shift=M.shift, sc=sc, coll=coll, root=root, obs=obs, mat=mat, img=img, checks=chk, coplanar=cop, total=tot,
                 size=(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), minz=lo[2])
 
 

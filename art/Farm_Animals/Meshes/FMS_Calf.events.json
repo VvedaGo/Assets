@@ -44,12 +44,66 @@
    ],
    "speed_mps": 0.62
   },
-  "Lie_Idle": {
-   "take": "Calf_Lie_Idle",
-   "seconds": 3.5,
-   "last_frame": 105,
+  "Idle_Look": {
+   "take": "Calf_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
    "loop": true,
    "events": []
+  },
+  "Hit_React": {
+   "take": "Calf_Hit_React",
+   "seconds": 0.7,
+   "last_frame": 21,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Calf_Run",
+   "seconds": 0.533,
+   "last_frame": 16,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 1,
+     "time": 0.0333,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 6,
+     "time": 0.2,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 7,
+     "time": 0.2333,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 1.86
+  },
+  "Moo": {
+   "take": "Calf_Moo",
+   "seconds": 2.0,
+   "last_frame": 60,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 17,
+     "time": 0.5667,
+     "stringParameter": "Moo"
+    }
+   ]
   }
  }
 }

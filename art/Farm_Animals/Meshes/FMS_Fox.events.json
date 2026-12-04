@@ -44,12 +44,66 @@
    ],
    "speed_mps": 0.4
   },
-  "Lie_Idle": {
-   "take": "Fox_Lie_Idle",
+  "Idle_Look": {
+   "take": "Fox_Idle_Look",
    "seconds": 4.0,
    "last_frame": 120,
    "loop": true,
    "events": []
+  },
+  "Hit_React": {
+   "take": "Fox_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Fox_Run",
+   "seconds": 0.667,
+   "last_frame": 20,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 1,
+     "time": 0.0333,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 8,
+     "time": 0.2667,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 9,
+     "time": 0.3,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 1.04
+  },
+  "Yip": {
+   "take": "Fox_Yip",
+   "seconds": 1.4,
+   "last_frame": 42,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 12,
+     "time": 0.4,
+     "stringParameter": "Yip"
+    }
+   ]
   }
  }
 }

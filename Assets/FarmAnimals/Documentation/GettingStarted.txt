@@ -1,4 +1,4 @@
-FARM ANIMALS - Low Poly Livestock, Poultry & Pets (Rigged & Animated)
+﻿FARM ANIMALS - Low Poly Livestock, Poultry & Pets (Rigged & Animated)
 =====================================================================
 
 Requirements
@@ -6,18 +6,18 @@ Requirements
 - No other packages. No code dependencies in the prefabs except the small FarmAnimalEvents component.
 
 Contents
-- 35 animals, each a rigged FBX (Generic rig) with its own 256 px flat-colour palette atlas and URP/Lit material:
+- 35 animals, each one skinned mesh in a rigged FBX (Generic rig) with its own 256 px palette atlas and URP/Lit material:
   Livestock (LIV): Cow, Calf, Bull, Horse, Foal, Donkey, Sheep, Lamb, Ram, Goat, Kid, Pig, Piglet
   Birds (BRD):     Hen, Rooster, Chick, Turkey, Duck, Duckling, Goose, Pigeon, Sparrow, Crow
   Pets (PET):      Dog, Puppy, Cat, Kitten
   Small (SML):     Fox, Rabbit, Hedgehog, Mouse, Frog
   Insects (INS):   Bee, Butterfly, Ladybug (shown larger than life so they read on a game camera)
-- 113 animation clips (2-3 per animal, 14 for the cow), 30 fps, in place (no root motion).
+- 255 animation clips, 30 fps, in place (no root motion). The list per animal is below.
 - 35 ready prefabs: Art/Prefabs/<Category>/FMS_<Animal>.prefab
+- 21 colour variants: FMS_<Animal>_<Colour>.prefab for sheep, ram, lamb, goat, kid, pig and piglet
 - 8 compositions: Art/Prefabs/CMP/FMS_CMP_<Name>.prefab
   Pasture, Stable, SheepFlock, Pigsty, Barnyard, Pond, Garden, Orchard
 - 2 demo scenes: Demo/Scenes/Demo_FarmAnimals_Showcase.unity and Demo_FarmAnimals_Compositions.unity
-- Documentation/ImportReport.txt lists every animal with its triangles, clips, events and size.
 
 Folder layout (Assets/FarmAnimals)
   Art/Models      FBX files (clips are inside each FBX)
@@ -33,13 +33,15 @@ Using an animal
 2. Drive the Animator Controller from your code:
    - "Speed" (float, m/s): Idle -> Walk -> Run/Trot blend tree for animals that move on the ground.
      The thresholds are the real speed of each clip, so moving the transform at that speed keeps the feet from sliding.
-   - One bool per extra clip, named like the clip: Graze, Eat, Drink, Lie_Idle, Sit_Idle, Peck, Swim, Fly, Root,
-     Browse, Nibble, Play_Hop, Play_Bow, Pounce, Display, Crow, Paw_Ground, Curl_Up, Jump, ...
+   - One bool per extra clip, named like the clip: Graze, Eat, Peck, Swim, Fly, Idle_Look, Hit_React, Moo, Bleat,
+     Flap, Sleep, Lie_Idle, Sit_Idle, ...
+   - Sheep, ram, lamb, goat, kid, pig and piglet: setting Lie_Idle or Sleep plays Lie_Down first; clearing it plays
+     Stand_Up.
      Set it to true to play that clip, false to return to Idle/Locomotion.
    - Animals without a ground walk (Bee, Butterfly) start in their first clip (Fly) and switch with the bools.
    - Example:  animator.SetFloat("Speed", 0.9f);  animator.SetBool("Graze", true);
-3. Clip names are <Animal>_<Clip>, e.g. Cow_Walk. Loop clips loop; one-shot clips (Cow: Hit_React, Lie_Down, Stand_Up,
-   Moo) play once.
+3. Clip names are <Animal>_<Clip>, e.g. Cow_Walk. Loop clips loop; one-shot clips (calls, Hit_React, Flap,
+   Lie_Down, Stand_Up) play once.
 
 Animation events (sounds are not included)
 The clips carry events: Footstep (parameter = leg, e.g. "FrontL"), Vocal, LayEgg, Peck, Nibble, Sniff, Paw, Pounce,
@@ -57,12 +59,48 @@ Demo scenes
 
 Technical details
 - Rig: Generic avatar per animal, 15-29 bones; bones stay visible in the hierarchy (attach props to "Head" etc.).
-- Meshes: cow, bull, calf, horse, foal and donkey are one skinned mesh; the other animals are built from 16-33
-  skinned part meshes that share one material.
-- Triangles: 400 - 2400 per animal (see ImportReport.txt). No LODs.
+- Meshes: one skinned mesh per animal, assembled from intersecting low-poly parts.
+- Triangles: 406 - 2424 per animal. Only the sheep has a LOD1 (1998 triangles).
 - Materials: URP/Lit, one 256x256 atlas per animal, GPU instancing enabled.
 - Scale: 1 unit = 1 m, Y up, the models face +Z, the pivot is on the ground.
 - Colliders: one CapsuleCollider per animal, fitted to the rest pose (it does not follow the animation).
+
+Clips per animal
+Cow (10): Idle, Walk, Run, Drink, Eat, Graze, Hit_React, Idle_Look, Moo, Tail_Swish.
+Calf (6): Idle, Walk, Run, Hit_React, Idle_Look, Moo.
+Bull (7): Idle, Walk, Run, Bellow, Hit_React, Idle_Look, Paw_Ground.
+Horse (7): Idle, Walk, Run, Graze, Hit_React, Idle_Look, Neigh.
+Foal (7): Idle, Walk, Run, Hit_React, Idle_Look, Neigh, Trot.
+Donkey (7): Idle, Walk, Run, Bray, Graze, Hit_React, Idle_Look.
+Sheep (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Bleat, Graze, Hit_React, Idle_Look.
+Lamb (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Bleat, Hit_React, Idle_Look, Play_Hop.
+Ram (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Bleat, Graze, Hit_React, Idle_Look.
+Goat (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Bleat, Browse, Hit_React, Idle_Look.
+Kid (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Bleat, Hit_React, Idle_Look, Play_Hop.
+Pig (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Hit_React, Idle_Look, Oink, Root.
+Piglet (11): Idle, Walk, Run, Lie_Down, Lie_Idle, Stand_Up, Sleep, Hit_React, Idle_Look, Oink, Root.
+Hen (9): Idle, Walk, Run, Cluck, Flap, Hit_React, Idle_Look, Peck, Sleep.
+Rooster (8): Idle, Walk, Run, Crow, Flap, Hit_React, Idle_Look, Sleep.
+Chick (9): Idle, Walk, Run, Flap, Hit_React, Idle_Look, Peck, Peep, Sleep.
+Turkey (9): Idle, Walk, Run, Display, Flap, Gobble, Hit_React, Idle_Look, Sleep.
+Duck (9): Idle, Walk, Run, Flap, Hit_React, Idle_Look, Quack, Sleep, Swim.
+Duckling (9): Idle, Walk, Run, Flap, Hit_React, Idle_Look, Peep, Sleep, Swim.
+Goose (9): Idle, Walk, Run, Flap, Graze, Hit_React, Honk, Idle_Look, Sleep.
+Pigeon (7): Idle, Coo, Fly, Hit_React, Idle_Look, Peck, Sleep.
+Sparrow (7): Idle, Hop, Chirp, Fly, Hit_React, Idle_Look, Sleep.
+Crow (7): Idle, Walk, Caw, Fly, Hit_React, Idle_Look, Sleep.
+Dog (7): Idle, Walk, Run, Bark, Hit_React, Idle_Look, Sit_Idle.
+Puppy (7): Idle, Run, Bark, Hit_React, Idle_Look, Play_Bow, Trot.
+Cat (6): Idle, Walk, Run, Hit_React, Idle_Look, Meow.
+Kitten (7): Idle, Walk, Run, Hit_React, Idle_Look, Meow, Pounce.
+Fox (6): Idle, Walk, Run, Hit_React, Idle_Look, Yip.
+Rabbit (3): Idle, Hop, Nibble.
+Hedgehog (3): Idle, Walk, Curl_Up.
+Mouse (3): Idle, Scurry, Nibble.
+Frog (2): Idle, Jump.
+Bee (2): Fly, On_Flower.
+Butterfly (2): Fly, Perch_Idle.
+Ladybug (3): Idle, Crawl, Fly.
 
 Version and support
 - Version 1.0.0, see Changelog.txt.

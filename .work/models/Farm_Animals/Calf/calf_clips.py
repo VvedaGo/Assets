@@ -106,7 +106,7 @@ def calf_gait(sk, sp, name, reach=0.998, smooth_drop=False, lift_exp=0.6):
                 z = g['lift'] * math.sin(math.pi * s) ** lift_exp; hp = R(fl_) * math.sin(math.pi * s) ** 2
             row[k] = (Vector((G.x, y, z + L3)), hp, p < duty)
             if p < duty:
-                up, lo, ft, front = ar.LEGS[k]; Lm = reach * (sk.length[up] + sk.length[lo])
+                up, lo, ft, front = ar.LEGS[k]; Lm = (1.0 if front else reach) * (sk.length[up] + sk.length[lo])
                 dy = y - piv[k].y; vert = math.sqrt(max(Lm * Lm - dy * dy, 0.0))
                 gk = 'Front' if front else 'Hind'
                 need[gk][f] = max(need[gk][f], (piv[k].z - (z + L3)) - vert)
@@ -119,6 +119,7 @@ def calf_gait(sk, sp, name, reach=0.998, smooth_drop=False, lift_exp=0.6):
         else:   # exact per-frame need, lightly averaged over 3 frames (periodic) and never below the need
             sm = np.maximum(a, (np.roll(a, 1) + a + np.roll(a, -1)) / 3)
         drops[gk] = sm + g['crouch']
+        if gk == 'Front': drops[gk] = np.full(N, 0.5 * float(a.max()))           # shoulders half-way down the pendulum arc
     span = piv['HindL'].y - piv['FrontL'].y
     frames = []
     for f in range(N):

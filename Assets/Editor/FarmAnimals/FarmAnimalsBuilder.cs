@@ -15,7 +15,7 @@ namespace FarmAnimals.Editor
     /// Generic rig and avatar, one clip per FBX take (loop flags and AnimationEvents from
     /// art/Farm_Animals/Meshes/FMS_&lt;Species&gt;.events.json in the repo), one URP/Lit material per palette atlas, one
     /// AnimatorController (Locomotion blend tree by Speed + one bool per other clip), and a prefab in
-    /// Art/Prefabs/&lt;Category&gt; with the Animator, a CapsuleCollider and FarmAnimalEvents. Writes Documentation/ImportReport.txt.
+    /// Art/Prefabs/&lt;Category&gt; with the Animator, a CapsuleCollider and FarmAnimalEvents. Writes .work/ImportReport_FarmAnimals.txt.
     /// Idempotent: material, controller and prefab GUIDs are kept on rebuild.
     /// </summary>
     public static class FarmAnimalsBuilder
@@ -26,9 +26,13 @@ namespace FarmAnimals.Editor
         private const string MaterialDir = Root + "/Art/Materials";
         private const string AnimatorDir = Root + "/Art/Animators";
         private const string PrefabDir = Root + "/Art/Prefabs";
-        private const string ReportPath = Root + "/Documentation/ImportReport.txt";
+        private const string ReportPath = ".work/ImportReport_FarmAnimals.txt";   // outside Assets: any .txt in a pack counts as documentation
         private const string EventsDir = "art/Farm_Animals/Meshes";      // repo folder next to Assets (production data)
         private const float Smoothness = 0.15f;
+        private const string LodSuffix = "_Low1";          // reduced mesh exported next to LOD0 by the model script
+        private const float Lod1Height = 0.18f;            // screen height below which LOD1 is used
+        private const float CullHeight = 0.01f;
+        private static readonly string[] LieChain = { "Lie_Down", "Lie_Idle", "Stand_Up", "Sleep" };
 
         // Clips that move the animal: the first one found becomes the walk entry of the Locomotion blend tree,
         // the second list adds a faster entry.
@@ -56,7 +60,6 @@ namespace FarmAnimals.Editor
             report.AppendLine($"[FarmAnimals] {lines.Count} prefabs, {lines.Count(l => l.Contains(" ! "))} with issues");
             foreach (var l in lines) report.AppendLine(l);
             File.WriteAllText(ReportPath, report.ToString());
-            AssetDatabase.ImportAsset(ReportPath);
             Debug.Log(report.ToString());
             return report.ToString();
         }
@@ -156,8 +159,16 @@ namespace FarmAnimals.Editor
             PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             instance.name = model.name;
 
-            var renderers = instance.GetComponentsInChildren<Renderer>(true);
-            foreach (var r in renderers) r.sharedMaterials = Enumerable.Repeat(material, r.sharedMaterials.Length).ToArray();
+            var all = instance.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in all) r.sharedMaterials = Enumerable.Repeat(material, r.sharedMaterials.Length).ToArray();
+            var renderers = all.Where(r => !r.name.EndsWith(LodSuffix)).ToArray();     // LOD0: bounds, collider and counts
+            var reduced = all.Where(r => r.name.EndsWith(LodSuffix)).ToArray();
+            if (reduced.Length > 0)
+            {
+                if (!instance.TryGetComponent<LODGroup>(out var group)) group = instance.AddComponent<LODGroup>();
+                group.SetLODs(new[] { new LOD(Lod1Height, renderers), new LOD(CullHeight, reduced) });
+                group.RecalculateBounds();
+            }
 
             if (!instance.TryGetComponent<Animator>(out var animator)) animator = instance.AddComponent<Animator>();
             animator.runtimeAnimatorController = controller;
@@ -174,19 +185,41 @@ namespace FarmAnimals.Editor
             capsule.center = bounds.center;
 
             var tris = renderers.Select(MeshOf).Where(m => m != null).Sum(m => m.triangles.Length / 3);
+            var lod = reduced.Length > 0 ? $"  lod1 {reduced.Select(MeshOf).Sum(m => m.triangles.Length / 3)}" : "";
             if (instance.transform.localEulerAngles.sqrMagnitude > 0.01f) issues.Add($"root rotation {instance.transform.localEulerAngles}");
             if (Mathf.Abs(bounds.min.y) > 0.01f) issues.Add($"min Y {bounds.min.y:F3}");
             if (clips.Count == 0) issues.Add("no clips");
 
             var dir = $"{PrefabDir}/{category}";
             Directory.CreateDirectory(dir);
-            PrefabUtility.SaveAsPrefabAsset(instance, $"{dir}/{model.name}.prefab");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{dir}/{model.name}.prefab");
             Object.DestroyImmediate(instance);
+            var colours = ColourVariants(species, prefab, dir);
 
             var events = clips.Sum(c => AnimationUtility.GetAnimationEvents(c).Length);
-            return $"{category}/{model.name}  tris {tris}  clips {clips.Count} ({string.Join(", ", clips.Select(c => c.name.Substring(species.Length + 1) + (c.isLooping ? "" : "*")))})" +
+            return $"{category}/{model.name}  tris {tris}{lod}  colours {1 + colours}  clips {clips.Count} ({string.Join(", ", clips.Select(c => c.name.Substring(species.Length + 1) + (c.isLooping ? "" : "*")))})" +
                    $"  events {events}  size {bounds.size.x:F2}x{bounds.size.y:F2}x{bounds.size.z:F2}" +
                    (issues.Count > 0 ? "  ! " + string.Join(", ", issues) : "");
+        }
+
+        // Extra atlases T_FarmAnimals_<Species>_<Colour>_BaseColor -> material + prefab variant FMS_<Species>_<Colour>.
+        private static int ColourVariants(string species, GameObject basePrefab, string dir)
+        {
+            var prefix = $"T_FarmAnimals_{species}_";
+            var names = AssetDatabase.FindAssets("t:Texture2D", new[] { TextureDir })
+                .Select(g => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(n => n.StartsWith(prefix) && n.EndsWith("_BaseColor") && n.Length > prefix.Length + "_BaseColor".Length)
+                .Select(n => n.Substring(prefix.Length, n.Length - prefix.Length - "_BaseColor".Length)).OrderBy(n => n).ToList();
+            foreach (var colour in names)
+            {
+                var material = UrpMaterial($"{species}_{colour}", new List<string>());
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+                foreach (var r in instance.GetComponentsInChildren<Renderer>(true))
+                    r.sharedMaterials = Enumerable.Repeat(material, r.sharedMaterials.Length).ToArray();
+                PrefabUtility.SaveAsPrefabAsset(instance, $"{dir}/FMS_{species}_{colour}.prefab");
+                Object.DestroyImmediate(instance);
+            }
+            return names.Count;
         }
 
         // Exact bounds of the rest pose from the real vertices (SkinnedMeshRenderer.bounds is a loose estimate).
@@ -280,6 +313,14 @@ namespace FarmAnimals.Editor
             sm.defaultState = home;
 
             // every other clip: a bool parameter of the same name; true -> play it, false -> back home
+            // lying down: Lie_Idle / Sleep go through Lie_Down and leave through Stand_Up when the species has them
+            var lieDown = Clip("Lie_Down"); var lie = Clip("Lie_Idle"); var standUp = Clip("Stand_Up");
+            if (lieDown != null && lie != null && standUp != null)
+            {
+                LyingStates(controller, sm, home, lieDown, lie, standUp, Clip("Sleep"));
+                foreach (var key in LieChain) if (Clip(key) != null) used.Add(Clip(key));
+            }
+
             foreach (var clip in clips.Where(c => !used.Contains(c)).OrderBy(c => c.name))
             {
                 var key = clip.name.Substring(species.Length + 1);
@@ -298,6 +339,35 @@ namespace FarmAnimals.Editor
             }
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        // home -> Lie_Down -> Lie_Idle <-> Sleep -> Stand_Up -> home, driven by the bools "Lie_Idle" and "Sleep".
+        private static void LyingStates(AnimatorController controller, AnimatorStateMachine sm, AnimatorState home,
+            AnimationClip lieDown, AnimationClip lie, AnimationClip standUp, AnimationClip sleep)
+        {
+            AnimatorState State(string name, AnimationClip clip) { var s = sm.AddState(name); s.motion = clip; return s; }
+
+            void Link(AnimatorState from, AnimatorState to, bool afterClip, params (AnimatorConditionMode mode, string name)[] conditions)
+            {
+                var t = from.AddTransition(to);
+                t.hasExitTime = afterClip;
+                t.exitTime = 1f;
+                t.duration = afterClip ? 0.1f : 0.25f;
+                foreach (var c in conditions) t.AddCondition(c.mode, 0, c.name);
+            }
+
+            controller.AddParameter("Lie_Idle", AnimatorControllerParameterType.Bool);
+            if (sleep != null) controller.AddParameter("Sleep", AnimatorControllerParameterType.Bool);
+            var down = State("Lie_Down", lieDown); var idle = State("Lie_Idle", lie); var up = State("Stand_Up", standUp);
+            Link(home, down, false, (AnimatorConditionMode.If, "Lie_Idle"));
+            Link(down, idle, true);
+            Link(up, home, true);
+            if (sleep == null) { Link(idle, up, false, (AnimatorConditionMode.IfNot, "Lie_Idle")); return; }
+            var asleep = State("Sleep", sleep);
+            Link(home, down, false, (AnimatorConditionMode.If, "Sleep"));
+            Link(idle, up, false, (AnimatorConditionMode.IfNot, "Lie_Idle"), (AnimatorConditionMode.IfNot, "Sleep"));
+            Link(idle, asleep, false, (AnimatorConditionMode.If, "Sleep"));
+            Link(asleep, idle, false, (AnimatorConditionMode.IfNot, "Sleep"));
         }
 
         // ---------------- tiny JSON reader (objects, arrays, strings, numbers, bools, null) ----------------

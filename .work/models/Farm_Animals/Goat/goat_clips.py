@@ -41,6 +41,8 @@ def leg_ik_h(sk, pose, leg, fetlock, hoof_pitch=0.0):
     beta = math.atan2(-t.x, t.y); r = math.hypot(t.x, t.y); tz = t.z
     L1, L2 = sk.length[up], sk.length[lo]
     d0 = math.hypot(r, tz); d = min(max(d0, abs(L1 - L2) + 1e-4), L1 + L2 - 1e-6)
+    tol = getattr(sk, 'straight_front', 0.0) if front else 0.0; short = L1 + L2 - d0
+    if tol and 0.0 < short < 2 * tol: d = L1 + L2 - max(1e-6, 2.0 * (short - tol))
     base = math.atan2(tz, r)
     al = math.acos(max(-1.0, min(1.0, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))))
     a1 = base - sgn * al
@@ -90,7 +92,7 @@ def gait_goat(sk, sp, name, overlay):
                 z = g['lift'] * math.sin(math.pi * s) ** 1.1; hp = R(fl) * math.sin(math.pi * s) ** 2
             row[k] = (Vector((G.x, y, z + L3)), hp, p < duty)
             if p < duty:
-                up, lo, ft, front = ar.LEGS[k]; Lm = 0.985 * (sk.length[up] + sk.length[lo])
+                up, lo, ft, front = ar.LEGS[k]; Lm = (1.0 if front else 0.985) * (sk.length[up] + sk.length[lo])
                 dy = y - piv[k].y; vert = math.sqrt(max(Lm * Lm - dy * dy, 0.0))
                 gk = 'Front' if front else 'Hind'
                 need[gk][f] = max(need[gk][f], (piv[k].z - (z + L3)) - vert)
@@ -99,6 +101,7 @@ def gait_goat(sk, sp, name, overlay):
     for gk, a in need.items():
         Fc = np.fft.rfft(a); Fc[4:] = 0; sm = np.fft.irfft(Fc, N)
         sm += max(0.0, float((a - sm).max())); drops[gk] = sm + g['crouch']
+        if gk == 'Front' and name == 'Walk': drops[gk] = np.full(N, 0.5 * float(a.max()))   # straight forelegs
     span = piv['HindL'].y - piv['FrontL'].y
     frames = []
     for f in range(N):

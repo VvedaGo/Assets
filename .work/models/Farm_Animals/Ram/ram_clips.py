@@ -39,7 +39,7 @@ def gait_sheep(sk, sp, name, overlay):
                 z = g['lift'] * math.sin(math.pi * s) ** 1.3; hp = R(fl) * math.sin(math.pi * s) ** 2
             row[k] = (Vector((G.x, y, z + L3)), hp, p < duty)
             if p < duty:
-                up, lo, ft, front = ar.LEGS[k]; Lm = 0.985 * (sk.length[up] + sk.length[lo])
+                up, lo, ft, front = ar.LEGS[k]; Lm = (1.0 if front else 0.985) * (sk.length[up] + sk.length[lo])
                 dy = y - piv[k].y; vert = math.sqrt(max(Lm * Lm - dy * dy, 0.0))
                 gk = 'Front' if front else 'Hind'
                 need[gk][f] = max(need[gk][f], (piv[k].z - (z + L3)) - vert)
@@ -48,6 +48,7 @@ def gait_sheep(sk, sp, name, overlay):
     for gk, a in need.items():
         Fc = np.fft.rfft(a); Fc[4:] = 0; sm = np.fft.irfft(Fc, N)
         sm += max(0.0, float((a - sm).max())); drops[gk] = sm + g['crouch']
+        if gk == 'Front' and name == 'Walk': drops[gk] = np.full(N, 0.5 * float(a.max()))   # straight forelegs
     span = piv['HindL'].y - piv['FrontL'].y
     frames = []
     for f in range(N):

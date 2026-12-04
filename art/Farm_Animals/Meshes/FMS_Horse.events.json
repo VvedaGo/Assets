@@ -50,6 +50,67 @@
    "last_frame": 150,
    "loop": true,
    "events": []
+  },
+  "Idle_Look": {
+   "take": "Horse_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Hit_React": {
+   "take": "Horse_Hit_React",
+   "seconds": 0.7,
+   "last_frame": 21,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Horse_Run",
+   "seconds": 0.667,
+   "last_frame": 20,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 2,
+     "time": 0.0667,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 8,
+     "time": 0.2667,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 9,
+     "time": 0.3,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 2.85
+  },
+  "Neigh": {
+   "take": "Horse_Neigh",
+   "seconds": 2.0,
+   "last_frame": 60,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 17,
+     "time": 0.5667,
+     "stringParameter": "Neigh"
+    }
+   ]
   }
  }
 }

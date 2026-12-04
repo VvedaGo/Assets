@@ -75,6 +75,67 @@
      "stringParameter": "Front"
     }
    ]
+  },
+  "Idle_Look": {
+   "take": "Puppy_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Hit_React": {
+   "take": "Puppy_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Puppy_Run",
+   "seconds": 0.367,
+   "last_frame": 11,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 1,
+     "time": 0.0333,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 4,
+     "time": 0.1333,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 5,
+     "time": 0.1667,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 1.43
+  },
+  "Bark": {
+   "take": "Puppy_Bark",
+   "seconds": 1.4,
+   "last_frame": 42,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 12,
+     "time": 0.4,
+     "stringParameter": "Yip"
+    }
+   ]
   }
  }
 }

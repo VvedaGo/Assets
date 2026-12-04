@@ -19,7 +19,7 @@
 | Farm Yard — Buildings & Props | Farm2; спецификация в Plan | Есть `Assets/FarmYard` с Meshes, Textures, Previews, Scenes и Editor. По реестру Plan цель — 20 позиций / 37 FBX и 4 композиции; выполнение не проверено | Реестр наличия и качества, затем завершение недостающего |
 | Farm Nature | `Farm-Nature` | Пак в `Assets/FarmNature`, спецификация в `FARM_NATURE_PACK.md`, материалы магазина в `AssetStore/FarmNature` | Сверить поставку и статус карточки |
 | Farm Processing & Workshops | `Farm-Processing` | Пак в `Assets/FarmProcessing`, каталог в `planning/FarmProcessing`, спецификация в `FARM_PROCESSING_PACK.md` | Сверить поставку и статус карточки |
-| Farm Animals | Farm-Animals | 35 животных с ригами, 113 клипов, префабы, 8 композиций, 2 демо-сцены, медиа и [карточка AssetStore/FarmAnimals/PACKAGE_METADATA.md](AssetStore/FarmAnimals/PACKAGE_METADATA.md) готовы локально; чистый импорт, Validator и портал не выполнялись | Подтвердить цену и AI-раскрытие, финальный .unitypackage, чистый импорт и Validator |
+| Farm Animals | Farm-Animals | Отклонён 2026-12-02; доработан локально: 35 животных, 255 клипов, 21 цветовой вариант, [карточка](AssetStore/FarmAnimals/PACKAGE_METADATA.md) переписана; картинки и видео устарели; чистый импорт и Validator не выполнялись | Новые картинки и видео, проверка Play Mode и чистого импорта, повторная подача |
 | Farm Bundle / Complete Farm Bundle | Пока не определён | Идея объединения паков | Решение после готовности самостоятельных продуктов |
 
 Searcher и Plan — общие исследовательский и плановый контексты. ModelGenerator и Compositor существуют, их артефакты и роль в текущем производстве ещё нужно сверить. Назначение worktree не означает запуск или назначение нового агента.

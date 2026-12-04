@@ -45,6 +45,74 @@
      "stringParameter": "Crow"
     }
    ]
+  },
+  "Idle_Look": {
+   "take": "Rooster_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Flap": {
+   "take": "Rooster_Flap",
+   "seconds": 1.4,
+   "last_frame": 42,
+   "loop": false,
+   "events": [
+    {
+     "name": "WingFlap",
+     "frame": 10,
+     "time": 0.3333,
+     "stringParameter": ""
+    },
+    {
+     "name": "WingFlap",
+     "frame": 19,
+     "time": 0.6333,
+     "stringParameter": ""
+    },
+    {
+     "name": "WingFlap",
+     "frame": 27,
+     "time": 0.9,
+     "stringParameter": ""
+    }
+   ]
+  },
+  "Sleep": {
+   "take": "Rooster_Sleep",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Hit_React": {
+   "take": "Rooster_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Rooster_Run",
+   "seconds": 0.5,
+   "last_frame": 15,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "LegL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 8,
+     "time": 0.2667,
+     "stringParameter": "LegR"
+    }
+   ],
+   "speed_mps": 0.572
   }
  }
 }

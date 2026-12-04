@@ -121,7 +121,7 @@ def bow_body(sk, p, b, P, rise, u):
     M = sk.fk(p); hip = (M['HindUpper.L'].translation + M['HindUpper.R'].translation) / 2
     body(sk, p, tuple(hip0 - hip + Vector((0, 0, rise * u))), pitch=P)
     for bn, w in (('Neck1', 0.40), ('Neck2', 0.30), ('Head', 0.30)): rot(p, bn, x=-w * P * b['head_up'])
-    rot(p, 'Ruff', x=-0.3 * P)
+    rot(p, 'Ruff', x=-0.85 * P)                                            # the collar swings back off the stretched paws
     ear(p, up=12 * u, back=-6 * u)
 
 

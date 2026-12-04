@@ -93,6 +93,88 @@
      "stringParameter": ""
     }
    ]
+  },
+  "Idle_Look": {
+   "take": "Goose_Idle_Look",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Flap": {
+   "take": "Goose_Flap",
+   "seconds": 1.4,
+   "last_frame": 42,
+   "loop": false,
+   "events": [
+    {
+     "name": "WingFlap",
+     "frame": 10,
+     "time": 0.3333,
+     "stringParameter": ""
+    },
+    {
+     "name": "WingFlap",
+     "frame": 19,
+     "time": 0.6333,
+     "stringParameter": ""
+    },
+    {
+     "name": "WingFlap",
+     "frame": 27,
+     "time": 0.9,
+     "stringParameter": ""
+    }
+   ]
+  },
+  "Honk": {
+   "take": "Goose_Honk",
+   "seconds": 1.4,
+   "last_frame": 42,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 12,
+     "time": 0.4,
+     "stringParameter": "Honk"
+    }
+   ]
+  },
+  "Sleep": {
+   "take": "Goose_Sleep",
+   "seconds": 4.0,
+   "last_frame": 120,
+   "loop": true,
+   "events": []
+  },
+  "Hit_React": {
+   "take": "Goose_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Goose_Run",
+   "seconds": 0.533,
+   "last_frame": 16,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "LegL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 8,
+     "time": 0.2667,
+     "stringParameter": "LegR"
+    }
+   ],
+   "speed_mps": 0.39
   }
  }
 }

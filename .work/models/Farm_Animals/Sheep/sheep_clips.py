@@ -7,6 +7,7 @@ from mathutils import Vector
 from animal_anim import *
 from animal_anim import R, LEGS
 import animal_rig as ar
+import quad_clips
 
 TW = 2 * math.pi
 
@@ -22,6 +23,7 @@ def gait_sheep(sk, sp, name, overlay):
     """copy of animal_anim.gait (feet move back at speed in stance, swing arcs, body height per girdle from reach)
     with overlay(pose, phase) applied before the leg IK and a 2-bone tail"""
     g = sp['gait'][name]; T = g['T']; N = frames_of(T); duty = g['duty']; v = g['speed']; S = duty * v * T
+    slack, sk.straight = getattr(sk, 'straight', 0.0), 0.0        # moving legs use the exact IK (no foot slip)
     targ = []; need = {'Front': np.zeros(N), 'Hind': np.zeros(N)}
     stance = {k: [] for k in LEGS}
     piv = {k: sk.rest[ar.LEGS[k][0]].translation.copy() for k in LEGS}
@@ -38,7 +40,7 @@ def gait_sheep(sk, sp, name, overlay):
                 z = g['lift'] * math.sin(math.pi * s) ** 1.3; hp = R(fl) * math.sin(math.pi * s) ** 2
             row[k] = (Vector((G.x, y, z + L3)), hp, p < duty)
             if p < duty:
-                up, lo, ft, front = ar.LEGS[k]; Lm = 0.985 * (sk.length[up] + sk.length[lo])
+                up, lo, ft, front = ar.LEGS[k]; Lm = (1.0 if front else 0.985) * (sk.length[up] + sk.length[lo])
                 dy = y - piv[k].y; vert = math.sqrt(max(Lm * Lm - dy * dy, 0.0))
                 gk = 'Front' if front else 'Hind'
                 need[gk][f] = max(need[gk][f], (piv[k].z - (z + L3)) - vert)
@@ -47,17 +49,20 @@ def gait_sheep(sk, sp, name, overlay):
     for gk, a in need.items():
         Fc = np.fft.rfft(a); Fc[4:] = 0; sm = np.fft.irfft(Fc, N)
         sm += max(0.0, float((a - sm).max())); drops[gk] = sm + g['crouch']
+        if gk == 'Front':        # straight forelegs: shoulders half-way down the pendulum arc, so the
+            drops[gk] = np.full(N, 0.5 * float(a.max()))     # hoof is at most a few mm into / above the ground
     span = piv['HindL'].y - piv['FrontL'].y
     frames = []
     for f in range(N):
         ph = f / N; pose = new_pose(sk)
         df, dh = drops['Front'][f], drops['Hind'][f]
-        body(sk, pose, (0, 0, -dh), pitch=math.degrees(math.asin((df - dh) / span)), roll=g['roll'] * math.sin(TW * ph))
+        body(sk, pose, (0, 0, -dh), pitch=math.degrees(math.asin(max(-1.0, min(1.0, (df - dh) / span)))), roll=g['roll'] * math.sin(TW * ph))
         overlay(pose, ph)
         for k in LEGS:
             fet, hp, st = targ[f][k]
             leg_ik(sk, pose, k, fet, hp)
         frames.append(pose)
+    sk.straight = slack
     frames.append(copy_pose(frames[0]))
     events = sorted([(round(g['phases'][k] * N) % N, 'Footstep', k) for k in LEGS])
     return frames, events, dict(stance=stance, speed=v, step=S, N=N, drops={k: [round(float(x), 4) for x in d] for k, d in drops.items()})
@@ -65,6 +70,8 @@ def gait_sheep(sk, sp, name, overlay):
 
 def build_clips(sk, sp):
     out = {}; dur = {c: (T, loop) for c, T, loop in sp['clips']}
+    sk.straight_front = 0.017                # walking / running: the forelegs fold only in the swing
+    sk.straight = 0.011                      # standing knees do not buckle from the few mm the shoulders move when breathing
     STAND = stand_pose(sk)
 
     def loop_static(name, base, overlay, planted=LEGS):
@@ -76,7 +83,7 @@ def build_clips(sk, sp):
     # Idle (3 s): 2 slow breaths lifting the body and the wool (Pelvis + Spine1/2 pitch), small head drift, ears flick in
     # turn (left 0.15, right 0.48, small left twitch 0.80), short tail wiggle with a quick burst at 0.62. All terms periodic.
     def ov_idle(p, t):
-        breathe(sk, p, t, 0.005, 2, 1.3)
+        breathe(sk, p, t, 0.0, 2, 1.8)                # no pelvis bob: 5 mm of it bent the standing knees 20 deg
         rot(p, 'Neck1', x=1.5 * math.sin(TW * t + 0.4)); rot(p, 'Head', x=-1.0 * math.sin(2 * TW * t + 1.0), z=3.0 * math.sin(TW * t))
         fl = flick(t, 0.15, 0.10) + 0.5 * flick(t, 0.80, 0.08); fr_ = flick(t, 0.48, 0.10)
         rot(p, 'Ear.L', x=-2 + 2 * math.sin(TW * t) + 14 * fl, z=-(3 * math.sin(TW * t + 0.5)) + 28 * fl)
@@ -105,7 +112,7 @@ def build_clips(sk, sp):
     # bite tugs, jaw chewing, one short head lift, ears flick, tail wiggle, breathing through the wool. All periodic.
     if 'Graze' in dur:
         gz = sp['graze']
-        eat = copy_pose(STAND); body(sk, eat, (0, -0.01, -gz['drop']), pitch=gz['pitch'])
+        eat = copy_pose(STAND); body(sk, eat, (0, 0, -gz['drop']), pitch=gz['pitch'])
         feet = {'FrontL': sk.feet['FrontL'] + Vector((0, -gz['foot_fwd'], 0))}
         plant(sk, eat, None, feet)
         hm = sk.mask(['Head', 'Jaw']); base = {bn: eat[bn][1][0] for bn in ('Neck1', 'Neck2', 'Head')}
@@ -113,7 +120,7 @@ def build_clips(sk, sp):
         for r10 in range(0, 23, 2):
             eat['Neck1'][0] = [0.0, 0.0, r10 / 100.0]
             for n in range(0, 151, 5):
-                for h in range(-50, 61, 5):
+                for h in range(-45, 61, 5):
                     eat['Neck1'][1][0] = base['Neck1'] + R(0.6 * n); eat['Neck2'][1][0] = base['Neck2'] + R(0.4 * n)
                     eat['Head'][1][0] = base['Head'] + R(h)
                     M_ = sk.fk(eat); P_ = sk.skin(M_, hm); z = float(P_[:, 2].min()); yb = float(P_[:, 1].max())
@@ -131,15 +138,18 @@ def build_clips(sk, sp):
             tug = (1 - lift) * max(0.0, math.sin(TW * 5 * t)) ** 2                            # 5 bite tugs while down
             rot(p, 'Head', x=-3.0 * tug, z=1.5 * math.sin(TW * t))
             chew(p, t, 10, 9, 3)                                                             # 10 chews / 4 s
-            breathe(sk, p, t, 0.004, 2, 1.0)
+            breathe(sk, p, t, 0.0, 2, 1.4)
             fl = flick(t, 0.20, 0.10); fr2 = flick(t, 0.72, 0.10)
-            rot(p, 'Ear.L', x=-6 + 14 * fl, z=6 + 26 * fl); rot(p, 'Ear.R', x=-6 + 14 * fr2, z=-(6 + 26 * fr2))
+            rot(p, 'Ear.L', x=4 + 14 * fl, z=24 + 20 * fl); rot(p, 'Ear.R', x=4 + 14 * fr2, z=-(24 + 20 * fr2))
             x = ((t - 0.40) % 1.0) / 0.15; burst = math.sin(2 * TW * x) * math.sin(math.pi * x) if x < 1.0 else 0.0
             rot(p, 'Tail1', z=4 * math.sin(TW * 2 * t) + 12 * burst); rot(p, 'Tail2', z=6 * math.sin(TW * 2 * t - 0.8) + 18 * burst)
         Ng = frames_of(dur['Graze'][0]); fr = []
         for f in range(Ng):
             p = copy_pose(eat); ov_graze(p, f / Ng); plant(sk, p, None, feet); fr.append(p)
         fr.append(copy_pose(fr[0])); out['Graze'] = dict(frames=fr, events=[], extra=dict(reach=r_ / 100.0, neck=n_, head=h_, muzzle_z=z_))
+    if sp['quad'].get('tune'):
+        keep = sp['quad']['sleep']; quad_clips.tune(sk, sp['quad']); sp['quad']['sleep'] = keep
+    out.update(quad_clips.build(sk, sp, gait_sheep))
     for c, (T, loop) in dur.items():
         out[c]['loop'] = loop; out[c].setdefault('bones', None); out[c].setdefault('extra', {})
     return out

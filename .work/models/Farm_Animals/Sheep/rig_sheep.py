@@ -7,7 +7,7 @@
 # The mesh comes unchanged from build_sheep.build() (geometry, part names, Wool_* groups and pivots untouched).
 # Shared modules (_common/animal_*.py) are used read-only; the skeleton variant is registered at runtime in this process.
 import sys, os, math, json, importlib
-REPO = r'D:\GitProjects\Assets_Farm'
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
 WORK = REPO + r'\.work\models\Farm_Animals\Sheep'
 for p in (REPO + r'\Tools\blender', REPO + r'\.work\models\Farm_Animals\_common', WORK):
     if p not in sys.path: sys.path.insert(0, p)
@@ -15,6 +15,7 @@ import bpy, bmesh
 from mathutils import Vector
 import pack_common as pc
 import animal_render as rn, animal_rig as ar, animal_species as asp, animal_anim as an, animal_export as ax
+import animal_finish as af
 import build_sheep as bs
 import sheep_clips as scl
 for m in (bs, scl): importlib.reload(m)
@@ -23,8 +24,8 @@ ASSET = bs.ASSET; ART = bs.ART
 CHECK = os.path.join(os.environ.get('TEMP', '/tmp'), 'FarmAnimals_check_sheep')
 os.makedirs(CHECK, exist_ok=True)
 
-ar.SKELETONS['QS'] = [(n, p) for n, p in ar.Q_BONES if n not in ('Horn.L', 'Horn.R', 'Tail3')]
-BIND = {'Eye.L': 'Head', 'Eye.R': 'Head', 'Nose': 'Head', 'Wool_Pelvis': 'Pelvis', 'Wool_Spine1': 'Spine1',
+ar.SKELETONS['QS'] = [(n, p) for n, p in ar.Q_BONES if n not in ('Horn.L', 'Horn.R', 'Tail3')] + [('Eye.L', 'Head'), ('Eye.R', 'Head')]
+BIND = {'Nose': 'Head', 'Wool_Pelvis': 'Pelvis', 'Wool_Spine1': 'Spine1',
         'Wool_Spine2': 'Spine2', 'Wool_Neck': 'Neck1', 'Wool_Head': 'Head'}
 
 
@@ -35,6 +36,17 @@ def bone_of(part):
 def args():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     return (a + ['LIV-04', 'bend'])[:2]
+
+
+def lie_table():
+    c = dict(fa=58, fl=151, ff=5, hdir=(0.12, -0.8, -0.35), hl=20, hf=0, neck={'Neck1': 6, 'Neck2': -6, 'Head': -2})
+    c.update({k: v for k, v in json.loads(os.environ.get('SHEEP_LIE', '{}')).items()})
+    return c
+
+
+def limits():
+    L = dict(asp.Q_LIMITS); L['FrontFoot'] = dict(x=(-90, 120)); L['HindUpper'] = dict(x=(-100, 75), z=(-35, 35))     # folded thigh under the wool when lying
+    return L
 
 
 def species(obs):
@@ -49,6 +61,7 @@ def species(obs):
          'Neck2': (t(P['Neck2']), t(P['Head'])), 'Head': (t(P['Head']), t(P['Nose'])),
          'Jaw': (t(P['Jaw']), t(P['Jaw'] + U * 0.15 * bs.HEAD_SCALE)),
          'Ear.L': (t(P['Ear.L']), t(P['Ear.L'] + ed * ear_len)),
+         'Eye.L': (t(P['Eye.L']), t(P['Eye.L'] + Vector((0, 0, 0.03)))),
          'Tail1': (t(P['Tail1']), t(P['Tail2'])),
          'Tail2': (t(P['Tail2']), t(P['Tail2'] + (P['Tail2'] - P['Tail1']).normalized() * 0.10))}
     for kind in ('Front', 'Hind'):
@@ -58,9 +71,17 @@ def species(obs):
                 size=dict(length=1.30, withers=0.85),
                 gait={'Walk': dict(T=0.9, duty=0.60, speed=0.33, lift=0.045, flick=(14, 10), crouch=0.002, roll=1.5,
                                    phases={'HindL': 0.0, 'FrontL': 0.25, 'HindR': 0.5, 'FrontR': 0.75},
-                                   nod=4.0, wool=1.2, tail=(7.0, 11.0), ear=4.0)},
-                clips=[('Idle', 3.0, True), ('Walk', 0.9, True), ('Graze', 4.0, True)], limits=asp.Q_LIMITS, poses={},
-                graze=dict(drop=0.003, pitch=1.0, foot_fwd=0.05, muzzle_z=0.02, head_down=(65, 105)))
+                                   nod=4.0, wool=1.2, tail=(7.0, 11.0), ear=4.0),
+                      'Run': dict(T=0.6, duty=0.24, speed=1.20, lift=0.10, flick=(24, 16), crouch=0.012, roll=0.0, hop=0.075, rock=6.0,
+                                  phases={'HindL': 0.0, 'HindR': 0.07, 'FrontL': 0.36, 'FrontR': 0.43},
+                                  nod=7.0, wool=2.6, tail=(9.0, 13.0), ear=9.0)},
+                clips=[('Idle', 3.0, True), ('Idle_Look', 4.0, True), ('Walk', 0.9, True), ('Run', 0.6, True), ('Graze', 4.0, True),
+                       ('Lie_Down', 1.6, False), ('Lie_Idle', 4.0, True), ('Sleep', 4.0, True), ('Stand_Up', 1.5, False),
+                       ('Bleat', 1.6, False), ('Hit_React', 0.6, False)],
+                limits=limits(), poses={},
+                quad=dict(scale=0.42, lie=lie_table(), tune=True, belly=['Pelvis', 'Spine1', 'Spine2'], voice=('Bleat', 'Baa'), 
+                          sleep=(48, 10, -42, -6), jaw=28),
+                graze=dict(drop=0.0, pitch=0.0, foot_fwd=0.015, muzzle_z=0.02, head_down=(65, 105)))
 
 
 def joined(obs, rig):
@@ -80,17 +101,26 @@ def joined(obs, rig):
     return ob
 
 
+def bind_parts(obs, rig):
+    for nm, ob in obs.items():
+        mw = ob.matrix_world.copy(); ob.parent = rig; ob.matrix_parent_inverse.identity(); ob.matrix_world = mw
+        for g in list(ob.vertex_groups): ob.vertex_groups.remove(g)
+        vg = ob.vertex_groups.new(name=bone_of(nm)); vg.add(list(range(len(ob.data.vertices))), 1.0, 'REPLACE')
+        ob.modifiers.new('Armature', 'ARMATURE').object = rig
+
+
+def finish_model(B):
+    low = bs.build_low(B['coll'], B['mat'], B['shift']); bind_parts(low, B['rig'])
+    return af.finish(ASSET, B['coll'], B['rig'], B['obs'], low)
+
+
 def rig_model(tex_dir):
     B = bs.build(tex_dir)
     sc = B['sc']; sc.render.fps = 30; sc.render.fps_base = 1.0
     SP = species(B['obs'])
     rig = ar.build_armature(SP, B['coll'], 'QS')
     rchk = ar.check_rig(rig, 'QS')
-    for nm, ob in B['obs'].items():
-        mw = ob.matrix_world.copy(); ob.parent = rig; ob.matrix_parent_inverse.identity(); ob.matrix_world = mw
-        for g in list(ob.vertex_groups): ob.vertex_groups.remove(g)
-        vg = ob.vertex_groups.new(name=bone_of(nm)); vg.add(list(range(len(ob.data.vertices))), 1.0, 'REPLACE')
-        ob.modifiers.new('Armature', 'ARMATURE').object = rig
+    bind_parts(B['obs'], rig)
     bpy.data.objects.remove(B['root'], do_unlink=True)
     bpy.context.view_layer.update()
     tmp = joined(B['obs'], rig)
@@ -148,6 +178,7 @@ def anim(B):
     ex = clips['Walk']['extra']; print('WALK step', round(ex['step'], 3), 'drop front max/min', max(ex['drops']['Front']), min(ex['drops']['Front']), 'hind', max(ex['drops']['Hind']), min(ex['drops']['Hind']))
     G = clips['Graze']['frames'][0]; M = sk.fk(G)
     print('GRAZE feet (tail x,y,z):', {k: tuple(round(c, 3) for c in (M[ar.LEGS[k][2]] @ Vector((0, sk.length[ar.LEGS[k][2]], 0)))) for k in an.LEGS})
+    af.eye_lids(B['rig'], acts)
     rep = an.metrics(B['sc'], B['rig'], B['tmp'], {c: clips[c] for c, _, _ in SP['clips']}, acts, SP['limits'])
     # wool gaps: how far each wool group's lobe centres move away from the core parts across the clip (rigid binding check)
     return clips, acts, rep
@@ -160,7 +191,7 @@ def clip_strips(B, clips, acts):
         fr = [round(i * N / 8) for i in range(8)]
         an.assign(rig, act)
         setters = [(lambda f=f: (sc.frame_set(f), bpy.context.view_layer.update())) for f in fr]
-        view = (1.0, -0.05, 0.12) if c in ('Walk', 'Graze') else (0.85, -1.0, 0.25)
+        view = (1.0, -0.05, 0.12) if c in ('Walk', 'Run', 'Graze', 'Lie_Down', 'Stand_Up') else (0.85, -1.0, 0.25)
         strip(B, setters, os.path.join(CHECK, f'Sheep_strip_{c}.png'), view)
     an.assign(rig, None); sc.frame_set(0)
 
@@ -264,10 +295,26 @@ if __name__ == '__main__':
         B = rig_model(os.path.join(CHECK, 'tex')); clips, acts, rep = anim(B)
         json.dump(rep, open(os.path.join(WORK, 'metrics_report.json'), 'w'), indent=1)
         clip_strips(B, clips, acts)
+    elif CMD == 'finish':          # LOD0 | LOD1 and colour variant check sheets (TEMP), nothing written to art/
+        B = rig_model(os.path.join(CHECK, 'tex')); bpy.data.objects.remove(B['tmp'], do_unlink=True)
+        body, low, rep = finish_model(B)
+        var = af.variants(bs.TAG, bs.PALETTE, bs.VARIANTS, os.path.join(CHECK, 'tex'))
+        node = next(n for n in B['mat'].node_tree.nodes if n.type == 'TEX_IMAGE')
+        for view, tag in (((1.0, -0.35, 0.18), 'side'), ((0.6, -1.0, 0.3), 'front'), ((-0.8, 0.9, 0.45), 'back')):
+            def show(ob, img):
+                body.hide_render = ob != body; low.hide_render = ob != low; node.image = img; B['mat'].node_tree.nodes.active = node
+            B['obs'] = {'body': body, 'low': low}
+            sc = B['sc']; rn.setup_workbench(sc, 520, 400); g = rn.ground(sc); cam = rn.camera(sc)
+            rn.fit(sc, cam, rn.mesh_points([body]), view, (0.9, 0.88)); tiles = []
+            for ob, img in [(body, B['img']), (low, B['img'])] + [(body, v[0]) for v in var.values()]:
+                show(ob, img); p = rn.render_to(sc, os.path.join(CHECK, 'tile.png')); tiles.append(rn.load_px(p)); os.remove(p)
+            rn.compose(tiles, len(tiles), os.path.join(CHECK, f'Sheep_finish_{tag}.png')); bpy.data.objects.remove(g, do_unlink=True)
     elif CMD == 'export':
         B = rig_model(os.path.join(ART, 'Textures')); clips, acts, rep = anim(B)
         SP = B['SP']; parts = list(B['obs'].values()); al = [acts[c] for c, _, _ in SP['clips']]
         bpy.data.objects.remove(B['tmp'], do_unlink=True)
+        body, low, B['finish'] = finish_model(B); parts = [body, low]
+        af.variants(bs.TAG, bs.PALETTE, bs.VARIANTS, os.path.join(ART, 'Textures'))
         fbx = os.path.join(ART, 'Meshes', ASSET + '.fbx')
         export_nla(B['rig'], parts, al, fbx)
         summ = ax.fbx_summary(fbx)
@@ -277,7 +324,7 @@ if __name__ == '__main__':
         data = {coll} | set(coll.objects) | {o.data for o in coll.objects if o.data} | {B['mat'], B['img']} | set(al)
         bpy.data.libraries.write(os.path.join(ART, 'Blend', ASSET + '.blend'), data, fake_user=True, path_remap='ABSOLUTE')
         print('blend', os.path.join(ART, 'Blend', ASSET + '.blend'), 'objects', len(coll.objects), 'actions', [a.name for a in al])
-        full = dict(asset=ASSET, tris=B['total'], bones=len(B['rig'].data.bones), rig=B['rig_checks'], clips=rep,
+        full = dict(asset=ASSET, finish=B['finish'], variants=sorted(bs.VARIANTS), tris=B['total'], bones=len(B['rig'].data.bones), rig=B['rig_checks'], clips=rep,
                     export=dict(fbx=fbx, takes=[(s['name'], s['frames30']) for s in summ['stacks']], limbs=summ['limb_nodes'],
                                 roots=summ['roots'], reimport=X))
         json.dump(full, open(os.path.join(WORK, 'metrics_report.json'), 'w'), indent=1, default=str)

@@ -41,6 +41,8 @@ def leg_ik_h(sk, pose, leg, fetlock, hoof_pitch=0.0):
     beta = math.atan2(-t.x, t.y); r = math.hypot(t.x, t.y); tz = t.z
     L1, L2 = sk.length[up], sk.length[lo]
     d0 = math.hypot(r, tz); d = min(max(d0, abs(L1 - L2) + 1e-4), L1 + L2 - 1e-6)
+    tol = getattr(sk, 'straight_front', 0.0) if front else 0.0; short = L1 + L2 - d0
+    if tol and 0.0 < short < 2 * tol: d = L1 + L2 - max(1e-6, 2.0 * (short - tol))     # weight-bearing foreleg stays straight
     base = math.atan2(tz, r)
     al = math.acos(max(-1.0, min(1.0, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))))
     # rest knee angle: at rest the upper is at 0 and the knee/hock is on the side given by sgn
@@ -152,8 +154,8 @@ def breathe_h(sk, p, t, A, cycles=2):
 
 
 # ---------------- Paw_Ground ----------------
-PAW = dict(leg='FrontL', strokes=((0.16, 0.44), (0.46, 0.74)), reach_fwd=0.14, drag_back=0.10, lift=0.13, dig=0.004,
-           toe=18.0, drop=0.035, pitch=2.5, settle=(0.06, 0.82))
+PAW = dict(leg='FrontL', strokes=((0.16, 0.44), (0.46, 0.74)), reach_fwd=0.34, drag_back=0.30, lift=0.36, dig=0.004,
+           toe=34.0, drop=0.075, pitch=6.0, settle=(0.06, 0.82))
 
 
 def paw_track(u):
@@ -184,7 +186,9 @@ def paw_pose(sk, base, u):
     p = copy_pose(base); w = paw_weight(u)
     sg = 1.0 if PAW['leg'].endswith('L') else -1.0           # weight shifts away from the pawing leg
     body(sk, p, (-0.015 * sg * w, 0.03 * w, -PAW['drop'] * w), pitch=PAW['pitch'] * w, roll=0.0)
-    rot(p, 'Neck1', x=10 * w); rot(p, 'Neck2', x=4 * w); rot(p, 'Head', x=8 * w, z=-4 * w)
+    shake = math.sin(TW * 5 * u) * w
+    rot(p, 'Neck1', x=22 * w, z=7 * shake); rot(p, 'Neck2', x=8 * w); rot(p, 'Head', x=12 * w, z=-4 * w + 9 * shake)
+    rot(p, 'Tail1', x=35 * w, z=22 * shake)
     planted = [k for k in LEGS if k != PAW['leg']]
     plant(sk, p, planted)
     for k in planted: level_foot(sk, p, k)

@@ -44,12 +44,66 @@
    ],
    "speed_mps": 0.36
   },
-  "Lie_Idle": {
-   "take": "Cat_Lie_Idle",
+  "Idle_Look": {
+   "take": "Cat_Idle_Look",
    "seconds": 4.0,
    "last_frame": 120,
    "loop": true,
    "events": []
+  },
+  "Hit_React": {
+   "take": "Cat_Hit_React",
+   "seconds": 0.6,
+   "last_frame": 18,
+   "loop": false,
+   "events": []
+  },
+  "Run": {
+   "take": "Cat_Run",
+   "seconds": 0.433,
+   "last_frame": 13,
+   "loop": true,
+   "events": [
+    {
+     "name": "Footstep",
+     "frame": 0,
+     "time": 0.0,
+     "stringParameter": "HindL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 1,
+     "time": 0.0333,
+     "stringParameter": "HindR"
+    },
+    {
+     "name": "Footstep",
+     "frame": 5,
+     "time": 0.1667,
+     "stringParameter": "FrontL"
+    },
+    {
+     "name": "Footstep",
+     "frame": 6,
+     "time": 0.2,
+     "stringParameter": "FrontR"
+    }
+   ],
+   "speed_mps": 0.94
+  },
+  "Meow": {
+   "take": "Cat_Meow",
+   "seconds": 1.4,
+   "last_frame": 42,
+   "loop": false,
+   "events": [
+    {
+     "name": "Vocal",
+     "frame": 12,
+     "time": 0.4,
+     "stringParameter": "Meow"
+    }
+   ]
   }
  }
 }

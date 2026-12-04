@@ -18,8 +18,8 @@ PARENT = {'FrontL': 'Spine2', 'FrontR': 'Spine2', 'HindL': 'Pelvis', 'HindR': 'P
 # Idle: throat pulses (buccal pumping) - scale of the Throat bone (x lateral, y down = along the bone, z fore-aft)
 THROAT_AMP = (0.10, 0.08, 0.16)
 # Jump body track (phase of the 1.5 s loop): t, pelvis world z offset (m), pitch (deg, - = nose up), y offset (m, + back)
-JUMP_BODY = [(0.00, 0.0, 0.0, 0.0), (0.16, 0.0, 0.0, 0.0), (0.30, -0.0030, -6.0, 0.002), (0.37, 0.050, -20.0, -0.006),
-             (0.47, 0.078, -12.0, -0.008), (0.57, 0.020, 12.0, -0.004), (0.60, 0.003, 10.0, -0.001),
+JUMP_BODY = [(0.00, 0.0, 0.0, 0.0), (0.16, 0.0, 0.0, 0.0), (0.30, -0.0030, -6.0, 0.002), (0.37, 0.024, -15.0, -0.006),
+             (0.47, 0.046, -9.0, -0.008), (0.57, 0.014, 9.0, -0.004), (0.60, 0.003, 10.0, -0.001),
              (0.64, -0.004, 2.0, 0.0), (0.72, -0.0012, -1.0, 0.0), (0.82, 0.0, 0.0, 0.0), (1.00, 0.0, 0.0, 0.0)]
 JUMP_T = dict(front_off=0.30, hind_off=0.37, front_on=0.60, hind_on=0.64)
 HIND_EXT_DIR = Vector((0.25, 1.0, -0.40)).normalized()     # trailing hind leg direction in body (rest) space
@@ -212,18 +212,18 @@ def build_clips(sk, sp):
         if front:
             dr = Vector((FRONT_REACH_DIR.x * sx, FRONT_REACH_DIR.y, FRONT_REACH_DIR.z))
             tuck = a_off + Vector((0.004 * sx, 0.006, 0.012))
-            reach = hip + dr * (0.93 * Lt)
+            reach = hip + dr * (0.74 * Lt)
             pos = [(t_off, a_off), (0.42, tuck), (0.53, reach), (t_on, a_on)]
             qx = lambda deg, q: Quaternion(Vector((1, 0, 0)), R(deg)) @ q       # + = toes down (body X axis)
             qs = [(t_off, q_off), (0.42, qx(35.0, q_off)), (0.53, qx(20.0, q_on)), (t_on, q_on)]
         else:
             dr = Vector((HIND_EXT_DIR.x * sx, HIND_EXT_DIR.y, HIND_EXT_DIR.z))
-            ext = hip + dr * (0.90 * Lt)
+            ext = hip + dr * (0.66 * Lt)
             tuck = a_on + Vector((0.004 * sx, 0.010, 0.010))
             pos = [(t_off, a_off), (0.45, ext), (0.57, tuck), (t_on, a_on)]
             # toes pointing back along the extended leg: foot pitched toe-down about the body X axis
             qd = lambda deg: Quaternion(Vector((1, 0, 0)), R(deg)) @ q_off
-            qs = [(t_off, q_off), (0.45, qd(105.0)), (0.57, Quaternion(Vector((1, 0, 0)), R(25.0)) @ q_on), (t_on, q_on)]
+            qs = [(t_off, q_off), (0.45, qd(72.0)), (0.57, Quaternion(Vector((1, 0, 0)), R(25.0)) @ q_on), (t_on, q_on)]
         bnd[k] = dict(par=par, pos=pos, qs=qs, t_off=t_off, t_on=t_on, q_flat=q_off)
 
     for f in range(N):

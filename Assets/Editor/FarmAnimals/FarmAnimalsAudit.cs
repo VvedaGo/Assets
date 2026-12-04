@@ -14,14 +14,21 @@ namespace FarmAnimals.Editor
     {
         private const string Root = "Assets/FarmAnimals";
 
+        // full-detail renderers only: "_Low1" meshes are the second level of detail of the same animal
+        private static SkinnedMeshRenderer[] Lod0(GameObject go) =>
+            go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => !r.name.EndsWith("_Low1")).ToArray();
+
         [MenuItem("Tools/Farm Animals/Audit Package")]
         public static string Run()
         {
             var sb = new StringBuilder();
             var prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { Root + "/Art/Prefabs" }).Select(AssetDatabase.GUIDToAssetPath).ToList();
-            var animals = prefabs.Where(p => !p.Contains("/CMP/")).OrderBy(p => p).ToList();
+            var all = prefabs.Where(p => !p.Contains("/CMP/")).OrderBy(p => p).ToList();
+            var animals = all.Where(p => Path.GetFileNameWithoutExtension(p).Split('_').Length == 2).ToList();   // FMS_Cow
+            var variants = all.Except(animals).Select(Path.GetFileNameWithoutExtension).ToList();                // FMS_Cow_<Colour>
             var comps = prefabs.Where(p => p.Contains("/CMP/")).ToList();
-            sb.AppendLine($"prefabs animals {animals.Count} compositions {comps.Count}");
+            sb.AppendLine($"prefabs animals {animals.Count} colour variants {variants.Count} compositions {comps.Count}");
+            sb.AppendLine($"variants: {string.Join(", ", variants)}");
             int totalTris = 0, totalBones = 0, minB = int.MaxValue, maxB = 0, clipsTotal = 0, eventsTotal = 0, loops = 0, capsules = 0;
             var perCat = animals.GroupBy(p => Path.GetFileName(Path.GetDirectoryName(p)));
             foreach (var g in perCat)
@@ -29,17 +36,18 @@ namespace FarmAnimals.Editor
                 var tris = g.Select(p =>
                 {
                     var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
-                    return go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Sum(r => r.sharedMesh.triangles.Length / 3);
+                    return Lod0(go).Sum(r => r.sharedMesh.triangles.Length / 3);
                 }).ToList();
                 sb.AppendLine($"cat {g.Key}: {tris.Count} models, tris {tris.Min()}-{tris.Max()}, total {tris.Sum()}");
                 totalTris += tris.Sum();
             }
-            var allTris = animals.Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p).GetComponentsInChildren<SkinnedMeshRenderer>(true).Sum(r => r.sharedMesh.triangles.Length / 3)).ToList();
+            var allTris = animals.Select(p => Lod0(AssetDatabase.LoadAssetAtPath<GameObject>(p)).Sum(r => r.sharedMesh.triangles.Length / 3)).ToList();
             sb.AppendLine($"tris all: min {allTris.Min()} max {allTris.Max()} mean {allTris.Average():F1} total {allTris.Sum()}");
             foreach (var p in animals)
             {
                 var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
-                var smr = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                var smr = Lod0(go);
+                var low = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Except(smr).Sum(r => r.sharedMesh.triangles.Length / 3);
                 var bones = smr.SelectMany(r => r.bones).Where(b => b != null).Distinct().Count();
                 totalBones += bones; minB = Mathf.Min(minB, bones); maxB = Mathf.Max(maxB, bones);
                 if (go.GetComponent<CapsuleCollider>() != null) capsules++;
@@ -47,7 +55,7 @@ namespace FarmAnimals.Editor
                 var clips = anim.runtimeAnimatorController.animationClips.Distinct().ToList();
                 clipsTotal += clips.Count; loops += clips.Count(c => c.isLooping);
                 eventsTotal += clips.Sum(c => AnimationUtility.GetAnimationEvents(c).Length);
-                sb.AppendLine($"  {go.name}: smr {smr.Length} bones {bones} clips {clips.Count} [{string.Join(",", clips.Select(c => c.name.Substring(c.name.IndexOf('_') + 1) + "=" + c.length.ToString("F2") + (c.isLooping ? "L" : "")))}] avatar {(anim.avatar != null && anim.avatar.isValid)} generic {(anim.avatar != null && !anim.avatar.isHuman)}");
+                sb.AppendLine($"  {go.name}: smr {smr.Length} lod1tris {low} bones {bones} clips {clips.Count} [{string.Join(",", clips.Select(c => c.name.Substring(c.name.IndexOf('_') + 1) + "=" + c.length.ToString("F2") + (c.isLooping ? "L" : "")))}] avatar {(anim.avatar != null && anim.avatar.isValid)} generic {(anim.avatar != null && !anim.avatar.isHuman)}");
             }
             sb.AppendLine($"bones min {minB} max {maxB}; clips {clipsTotal} (loop {loops}); events {eventsTotal}; capsules {capsules}");
 

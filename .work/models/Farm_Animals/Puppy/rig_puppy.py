@@ -69,7 +69,7 @@ def species(obs):
                                    phases={'HindL': 0.0, 'FrontR': 0.0, 'HindR': 0.5, 'FrontL': 0.5},
                                    ear=7.0, tail=(6.0, 9.0, 12.0), tail_bounce=5.0, ruff=4.0)},
                 idle=dict(wag=(18.0, 24.0, 30.0), lag=0.10, hip=2.5, ear=14.0),
-                bow=dict(paw_fwd=0.060, chest_clear=0.010, hop=0.025, head_up=1.0, wag=(20.0, 26.0, 32.0), wags=8, bounce_share=0.18,
+                bow=dict(paw_fwd=0.105, chest_clear=0.021, hop=0.025, head_up=1.0, wag=(20.0, 26.0, 32.0), wags=8, bounce_share=0.18,
                          times=(0.10, 0.24, 0.66, 0.80), rises=(0.0, -0.005, -0.010),
                          tail_up=18.0, bounce=0.008, tilt=10.0),
                 clips=[('Idle', 3.0, True), ('Trot', 0.5, True), ('Play_Bow', 2.5, True)], limits=LIMITS, poses={})
