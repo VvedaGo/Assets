@@ -2,16 +2,19 @@
 # Headless:
 #   set PYTHONUTF8=1
 #   blender.exe --background --factory-startup --python build.py -- WTR-01 build|export|verify|dump
-#   build  = build + printed checks + check renders to %TEMP%/assetnew_check/WTR-01/
-#   export = build + FBX (+ .fbm) + collection-only .blend + ONE preview + FBX re-import verify + geometry dump (JSON)
-#   verify = only re-import the FBX in art/ (run after make_lod1.py, which rewrites the FBX with the _Low1 children)
-#   LOD1:  blender.exe --background --factory-startup --python-expr "import sys; sys.dont_write_bytecode=True"
-#            --python Tools/blender/make_lod1.py -- --art <ABSOLUTE repo>/art/CottageGardenDecor FMS_Garden_Fountain_Tiered
+#   build  = build LOD0 + LOD1 + printed checks + check renders to %TEMP%/assetnew_check/WTR-01/
+#            (reference view, 3/4, 128 px thumb, front/back/left/right/top, LOD0 | LOD1 close-ups 3/4 and front)
+#   export = build LOD0 + LOD1 + FBX (+ .fbm) + collection-only .blend + ONE preview + FBX re-import verify + geometry dump
+#   verify = only re-import the FBX in art/
+#   dump   = build + geometry dump (JSON, LOD0 and LOD1) for the live/headless comparison
+#   LOD1 (STORE-05/06, PIPE-08) is AUTHORED here (simplified parts, suffix _Low1, direct root children, same pivot) and
+#   written by the same export command. Do NOT run Tools/blender/make_lod1.py over this model.
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\WTR-01_Fountain_Tiered\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['WTR-01', 'build']})
 #   Live mode touches only the collection WTR-01_Fountain_Tiered (other objects, scenes and the owner's .blend stay as
-#   they are). Headless the collection is named FMS_Garden_Fountain_Tiered (make_lod1.py looks it up by the asset name).
+#   they are). Headless the collection is named FMS_Garden_Fountain_Tiered (the asset name).
+# STORE rework 2026-12-04: the 8 straight stream pairs are replaced by arcs (finial falls, upper and lower rim spills).
 # Axes (Blender): -Y = front (reference view), Z = up. Pivot: centre of the basin on the ground (0, 0, 0).
 import bpy, bmesh, math, os, sys, json, hashlib
 from mathutils import Vector, Matrix
@@ -123,8 +126,34 @@ FINIAL = [                                      # stepped pine-cone finial, 8 si
     (2.42, 0.0, None),
 ]
 
-ST_W, ST_T, ST_GAP = 0.07, 0.035, 0.012         # stream ribbon width (tangential), thickness, gap to the rim face
-ST_AZ = [math.radians(22.5 + 45 * k) for k in range(8)]
+# ---------------- water arcs (STORE rework 2026-12-04, audit FIX WTR-01) ----------------
+# Each stream is a ribbon swept along a centre line in its radial plane: it starts buried (inside the finial / over the
+# water of its own bowl), runs over the rim top (bottom 5 mm sunk), leaves the outer edge horizontally, bends down along a
+# quarter ellipse (outward D, down H) and falls vertically into the water below (end 15 mm under the water disc).
+# Azimuths: finial falls 0 + 90k (flat faces of the 8-sided finial), upper bowl 45 + 90k, lower bowl 22.5 + 45k
+# (face centres of the 16-sided bowls); the three sets are staggered, so the front view is not a row of bars.
+ST_T = 0.025                                    # ribbon thickness (audit: 0.02-0.03)
+ST_T_TOP = 0.02                                 # finial falls: thinner (round 4: at 0.025 they read as brackets)
+STREAMS = {                                     # name: (azimuths deg, width at the lip, width at the water, D out, H arc,
+                                                #        part it leaves, part it falls into)
+    'StreamTop':   ([0 + 90 * k for k in range(4)], 0.045, 0.022, 0.07, 0.07, 'Upper', 'Upper'),
+    'StreamUpper': ([45 + 90 * k for k in range(4)], 0.08, 0.035, 0.12, 0.16, 'Upper', 'Lower'),
+    'StreamLower': ([22.5 + 45 * k for k in range(8)], 0.09, 0.04, 0.15, 0.22, 'Lower', 'Basin'),
+}
+TOP_BAND_A, TOP_Z = 0.125, 2.235                # finial band 2 (a 0.125, z 2.18-2.25): the falls come out of it
+
+# ---------------- LOD1 (authored, audit section 3: basin 12 straight panels, bowls 8-sided, stem 8-sided) ----------------
+# Same heights / apothems as LOD0 (silhouette and water levels match), fewer sides and fewer chamfer rings; streams keep the
+# rectangular section (a triangular one was tried in round 2: it read half as thick as LOD0 from the side) with one ring
+# per bend instead of two.
+L1_N_BASIN, L1_PH_BASIN = 12, 0.0               # vertex to the front and on +X: bbox stays 2.4 x 2.4
+L1_N_BOWL = 8
+L1_PH_LOW, L1_PH_UP = 0.0, math.pi / 8          # face centres under the spills: lower 22.5 + 45k, upper 45 + 90k
+L1_LOW_PED = [(z, a, s) for z, a, s in LOW_PED if z not in (0.43, 0.46, 0.87)]
+L1_LOW_PED[3:3] = [(0.45, 0.16, LIME)]          # waist straight into the knob band
+L1_UP_PED = [(z, a, s) for z, a, s in UP_PED if z not in (1.43, 1.72)]
+L1_FINIAL = [(z, a, s) for z, a, s in FINIAL if z not in (2.29, 2.34)]
+L1_FINIAL[-1:-1] = [(2.29, 0.07, LIME)]         # tier 2 slope -> tip cone (no top band)
 
 
 # ---------------- shapes ----------------
@@ -150,61 +179,99 @@ def revolve(P, comp, cname, prof, n, ph, cap0, cap1, ground=False):
     return R
 
 
-def stream(P, comp, cname, az, a_in, a_out, z_rim, z_end):
-    """water ribbon: lies on the rim top (sunk 5 mm), bends over the outer edge, falls straight down into the water below.
-    Ring = [(inner, -w), (inner, +w), (outer, +w), (outer, -w)]; inner = side facing the bowl (bottom / radial inside)."""
+def ribbon(P, comp, cname, az, path, widths, t, tri=False):
+    """water ribbon swept along `path` = [(r, z)] centre line in the radial plane at azimuth `az` (rad).
+    Section per ring: rectangle widths[i] (tangential) x t, or (tri=True, not used since round 3) a triangle with the flat outer face
+    widths[i] wide and the apex t inwards. Outer side = left normal of the path (top on the rim, away from the axis on the
+    drop). Mitred bends. All faces A-15 water (opaque, as the water discs); the light A-9 row of the old bars is gone
+    (it read as grey 'paws' from the top and as lit posts from the front)."""
     er = Vector((math.cos(az), math.sin(az), 0)); et = Vector((-math.sin(az), math.cos(az), 0)); ez = Vector((0, 0, 1))
-    w, t = ST_W / 2, ST_T
-    zb = z_rim - 0.005; zt = zb + t                                    # horizontal part: bottom 5 mm inside the rim
-    r0 = a_in - 0.01                                                   # starts 1 cm over the water (comes out of the bowl)
-    rv_in = a_out + ST_GAP; rv_out = rv_in + t                         # vertical part, radial faces
-    def pt(r, z, s): return er * r + et * s + ez * z
-    rings = [[(r0, zb), (r0, zt)],                                     # (inner, outer) corner (r, z)
-             [(rv_in, zb), (rv_out, zt)],                              # mitred bend
-             [(rv_in, z_end), (rv_out, z_end)]]
+    pts = [Vector(q) for q in path]; m = len(pts)
+    segs = [(pts[i + 1] - pts[i]).normalized() for i in range(m - 1)]
     R = []
-    for (ri, zi), (ro, zo) in rings:
-        R.append([P.bm.verts.new(pt(ri, zi, -w)), P.bm.verts.new(pt(ri, zi, w)),
-                  P.bm.verts.new(pt(ro, zo, w)), P.bm.verts.new(pt(ro, zo, -w))])
-    # faces per segment: inner, +w side, outer, -w side. The -w side is the A-9 light row along the whole ribbon; on the rim
-    # (segment 0) the top face is A-9 too, so the hook over the lip reads light as in the reference, not as a blue spoke.
-    side_slots = [[WATER, WATER, MET_L, MET_L], [WATER, WATER, WATER, MET_L]]
+    for i, q in enumerate(pts):
+        w = widths[i]
+        if i == 0: tg, k = segs[0], 1.0
+        elif i == m - 1: tg, k = segs[-1], 1.0
+        else:
+            tg = (segs[i - 1] + segs[i]).normalized(); k = 1.0 / max(0.3, tg.dot(segs[i]))
+        nrm = Vector((-tg.y, tg.x)) * k                                 # outer side (2D: r, z)
+        def P3(o_n, o_t): return er * (q.x + nrm.x * o_n) + ez * (q.y + nrm.y * o_n) + et * o_t
+        if tri: ring = [P3(-t / 2, 0), P3(t / 2, w / 2), P3(t / 2, -w / 2)]
+        else: ring = [P3(-t / 2, -w / 2), P3(-t / 2, w / 2), P3(t / 2, w / 2), P3(t / 2, -w / 2)]
+        R.append([P.bm.verts.new(v) for v in ring])
+    n = len(R[0])
+    side = [WATER] * 4
     fs = []
-    for j in range(2):
-        for k in range(4):
-            k1 = (k + 1) % 4
-            fs.append(P.face([R[j][k], R[j][k1], R[j + 1][k1], R[j + 1][k]], side_slots[j][k]))
+    for j in range(m - 1):
+        for k in range(n):
+            k1 = (k + 1) % n
+            fs.append(P.face([R[j][k], R[j][k1], R[j + 1][k1], R[j + 1][k]], side[k]))
     fs.append(P.face(list(reversed(R[0])), WATER)); fs.append(P.face(list(R[-1]), WATER))
     comp.append((cname, fs, False))
+    return R
 
 
-def build_basin():
-    P = Part('Basin'); c = P.comp
-    revolve(P, c, 'Basin', BASIN, N_BASIN, PH_BASIN, LIME, WATER, ground=True)
+def stream_path(kind, lod):
+    """centre line (r, z) of one stream; lod 0: quarter-ellipse sampled at 45/90 deg, lod 1: one ring at 90 deg"""
+    t = ST_T_TOP if kind == 'StreamTop' else ST_T; th = [45, 90] if lod == 0 else [90]
+    if kind == 'StreamTop':                                             # out of the finial band 2, over the tier-1 shoulder
+        D, H = STREAMS[kind][3:5]; r_e, zc, z_end = TOP_BAND_A, TOP_Z, UP_WATER - 0.015
+        start = [(r_e - 0.04, zc)]                                      # buried in the finial; leaves the band face directly
+    else:
+        a_in, a_out, z_rim, z_w = ((UP_IN, UP_A, UP_RIM, LOW_WATER) if kind == 'StreamUpper'
+                                   else (LOW_IN, LOW_A, LOW_RIM, BASIN_WATER))
+        D, H = STREAMS[kind][3:5]; r_e = a_out + 0.005; zc = z_rim - 0.005 + t / 2; z_end = z_w - 0.015
+        start = [(a_in - 0.01, zc), (r_e, zc)]                          # from over the bowl water, across the rim top
+    arc = [(r_e + D * math.sin(math.radians(a)), zc - H * (1 - math.cos(math.radians(a)))) for a in th]
+    return start + arc + [(r_e + D, z_end)], len(start)
+
+
+def build_streams(kind, lod):
+    azs, w0, w1 = STREAMS[kind][0:3]
+    P = Part(kind if lod == 0 else kind + '_Low1'); c = P.comp; P.rings = []
+    path, n_buried = stream_path(kind, lod)
+    # width: w0 up to the end of the arc (the sheet spilling over the lip), then narrowing to w1 at the water
+    w = [w0] * (len(path) - 1) + [w1]
+    for i, a in enumerate(azs):
+        R = ribbon(P, c, f'{kind}{i + 1}', math.radians(a), path, w, ST_T_TOP if kind == 'StreamTop' else ST_T)
+        P.rings.append((f'{kind}{i + 1}', [[v.co.copy() for v in ring] for ring in R], n_buried))
     return P
 
 
-def build_lower():
-    P = Part('Lower'); c = P.comp
-    revolve(P, c, 'LowerPedestal', LOW_PED, N_PED, PH_PED, STONE, LIME)
-    revolve(P, c, 'LowerBowl', LOW_BOWL, N_BOWL, PH_BOWL, LIME, WATER)
+def basin_prof(n):
+    a = BASIN_R * math.cos(math.pi / n)
+    return [(0.00, a, LIME), (BASIN_TOP, a, LIME), (BASIN_TOP, a - BASIN_T, STONE), (BASIN_WATER, a - BASIN_T, None)]
+
+
+def build_basin(lod=0):
+    P = Part('Basin' if lod == 0 else 'Basin_Low1'); c = P.comp
+    n, ph = (N_BASIN, PH_BASIN) if lod == 0 else (L1_N_BASIN, L1_PH_BASIN)
+    revolve(P, c, 'Basin', basin_prof(n), n, ph, LIME, WATER, ground=True)
     return P
 
 
-def build_upper():
-    P = Part('Upper'); c = P.comp
-    revolve(P, c, 'UpperNeck', UP_PED, N_PED, PH_PED, LIME, LIME)
-    revolve(P, c, 'UpperBowl', UP_BOWL, N_BOWL, PH_BOWL, LIME, WATER)
-    revolve(P, c, 'Finial', FINIAL, N_PED, PH_PED, LIME, None)
+def build_lower(lod=0):
+    P = Part('Lower' if lod == 0 else 'Lower_Low1'); c = P.comp
+    if lod == 0:
+        revolve(P, c, 'LowerPedestal', LOW_PED, N_PED, PH_PED, STONE, LIME)
+        revolve(P, c, 'LowerBowl', LOW_BOWL, N_BOWL, PH_BOWL, LIME, WATER)
+    else:
+        revolve(P, c, 'LowerPedestal', L1_LOW_PED, N_PED, PH_PED, STONE, LIME)
+        revolve(P, c, 'LowerBowl', LOW_BOWL, L1_N_BOWL, L1_PH_LOW, LIME, WATER)
     return P
 
 
-def build_stream_pair(k):
-    """one azimuth: the upper-bowl stream (into the lower water) and the lower-bowl stream (into the basin water).
-    Kept as its own small object (36 tris <= 60) so make_lod1.py leaves the ribbons intact in LOD1."""
-    P = Part(f'Stream{k + 1}'); c = P.comp; az = ST_AZ[k]
-    stream(P, c, 'StreamUp', az, UP_IN, UP_A, UP_RIM, LOW_WATER - 0.015)
-    stream(P, c, 'StreamLow', az, LOW_IN, LOW_A, LOW_RIM, BASIN_WATER - 0.015)
+def build_upper(lod=0):
+    P = Part('Upper' if lod == 0 else 'Upper_Low1'); c = P.comp
+    if lod == 0:
+        revolve(P, c, 'UpperNeck', UP_PED, N_PED, PH_PED, LIME, LIME)
+        revolve(P, c, 'UpperBowl', UP_BOWL, N_BOWL, PH_BOWL, LIME, WATER)
+        revolve(P, c, 'Finial', FINIAL, N_PED, PH_PED, LIME, None)
+    else:
+        revolve(P, c, 'UpperNeck', L1_UP_PED, N_PED, PH_PED, LIME, LIME)
+        revolve(P, c, 'UpperBowl', UP_BOWL, L1_N_BOWL, L1_PH_UP, LIME, WATER)
+        revolve(P, c, 'Finial', L1_FINIAL, N_PED, PH_PED, LIME, None)
     return P
 
 
@@ -277,21 +344,6 @@ def all_coplanar(obs):
     return n
 
 
-def ribbon_contacts(P, obs):
-    """each ribbon must intersect the bowl it starts on (sunk into the rim) and the part holding the water it falls into"""
-    from mathutils.bvhtree import BVHTree
-    def tree_of(o):
-        vs = [o.matrix_world @ v.co for v in o.data.vertices]
-        return BVHTree.FromPolygons(vs, [p.vertices for p in o.data.polygons])
-    tgt = {'StreamUp': ('Upper', 'Lower'), 'StreamLow': ('Lower', 'Basin')}
-    P.bm.verts.index_update(); allpos = [v.co.copy() for v in P.bm.verts]; res = []
-    for nm, fs, _ in P.comp:
-        t = BVHTree.FromPolygons(allpos, [[v.index for v in f.verts] for f in fs])
-        a, b = tgt[nm]
-        res.append(f'{nm}: rim {"OK" if t.overlap(tree_of(obs[a])) else "NO CONTACT"} / water {"OK" if t.overlap(tree_of(obs[b])) else "NO CONTACT"}')
-    print(f'  {P.name} contacts:', ' | '.join(res))
-
-
 def mirror_all(obs):
     from mathutils import kdtree
     pts = [o.matrix_world @ v.co for o in obs for v in o.data.vertices]
@@ -301,48 +353,78 @@ def mirror_all(obs):
     print(f'  mirror X (whole model) max {max(kd.find(Vector((-q.x, q.y, q.z)))[2] for q in pts):.6f}')
 
 
-def stream_landing():
-    """each stream must start on its rim and end below the water surface it falls into, inside the water disc"""
-    rows = []
-    for nm, a_in, a_out, z_rim, z_w, a_w in (('up', UP_IN, UP_A, UP_RIM, LOW_WATER, LOW_IN),
-                                             ('low', LOW_IN, LOW_A, LOW_RIM, BASIN_WATER, BASIN_A - BASIN_T)):
-        r_out = a_out + ST_GAP + ST_T
-        corner = math.hypot(r_out, ST_W / 2)                           # farthest point of the ribbon from the axis
-        ok = corner < a_w and (z_w - 0.015) < z_w
-        rows.append(f'{nm}: rim z {z_rim} -> water z {z_w} (end 15 mm under), ribbon r {a_out + ST_GAP:.3f}..{corner:.3f}'
-                    f' inside water apothem {a_w:.3f}: {"OK" if ok else "FAIL"}')
-    print('  streams:', ' | '.join(rows))
+WATER_OF = {'Upper': (UP_WATER, UP_IN), 'Lower': (LOW_WATER, LOW_IN), 'Basin': (BASIN_WATER, None)}
+
+
+def stream_checks(P, solids, lod):
+    """per ribbon: buried start intersects the part it leaves; the end intersects the part holding the water, lies under
+    the water disc and inside it; the exposed rings (arc) keep a clearance from every stone part (no ribbon through a bowl)"""
+    from mathutils.bvhtree import BVHTree
+    def tree_of(o):
+        vs = [o.matrix_world @ v.co for v in o.data.vertices]
+        return BVHTree.FromPolygons(vs, [p.vertices for p in o.data.polygons])
+    trees = {k: tree_of(o) for k, o in solids.items()}
+    kind = P.name.replace('_Low1', ''); src, dst = STREAMS[kind][5], STREAMS[kind][6]
+    z_w, a_w = WATER_OF[dst]
+    if a_w is None: a_w = BASIN_R * math.cos(math.pi / (N_BASIN if lod == 0 else L1_N_BASIN)) - BASIN_T
+    bad = []; clear = 9.0; r_max = 0.0
+    for nm, rings, nb in P.rings:
+        n = len(rings[0]); vs = [v for r in rings for v in r]; polys = []
+        for j in range(len(rings) - 1):
+            for k in range(n): polys.append([j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k])
+        polys += [list(range(n)), [(len(rings) - 1) * n + k for k in range(n)]]
+        t = BVHTree.FromPolygons(vs, polys)
+        if not t.overlap(trees[src]): bad.append(f'{nm} no contact with {src}')
+        if not t.overlap(trees[dst]): bad.append(f'{nm} no contact with {dst} water')
+        end = rings[-1]
+        if max(v.z for v in end) >= z_w: bad.append(f'{nm} end above water')
+        r_end = max(math.hypot(v.x, v.y) for v in end); r_max = max(r_max, r_end)
+        if r_end >= a_w: bad.append(f'{nm} lands outside the water disc ({r_end:.3f} >= {a_w:.3f})')
+        for r in rings[nb:-1]:
+            for v in r: clear = min(clear, min(tr.find_nearest(v)[3] for tr in trees.values()))
+    print(f'  {P.name}: {len(P.rings)} ribbons | leaves {src}, falls into {dst} water z {z_w:.3f} | end r max {r_max:.3f}'
+          f' < water apothem {a_w:.3f} | min clearance of the arc to stone {clear:.4f} | problems {bad or "none"}')
+    return bad, clear
+
+
+def build_lod(lod, coll, mat, root):
+    sfx = '' if lod == 0 else '_Low1'
+    parts = [build_basin(lod), build_lower(lod), build_upper(lod)]
+    streams = [build_streams(k, lod) for k in STREAMS]
+    obs = {}; tris = {}
+    print(f'---- LOD{lod} ----')
+    for P in parts + streams:
+        tris[P.name] = part_tris(P)
+        if P in streams:
+            stream_checks(P, {k.replace(sfx, ''): obs[k] for k in ('Basin' + sfx, 'Lower' + sfx, 'Upper' + sfx)}, lod)
+        obs[P.name] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root)
+    bpy.context.view_layer.update()
+    mirror_all(list(obs.values()))
+    tot = pc.report(obs)
+    print(f'  LOD{lod} tris per component:', {k: v for k, v in tris.items() if not k.startswith('Stream')},
+          '| streams', {k: sum(v.values()) for k, v in tris.items() if k.startswith('Stream')},
+          '(per ribbon', {k: next(iter(v.values())) for k, v in tris.items() if k.startswith('Stream')}, ')')
+    for o in obs.values(): pc.coplanar_overlaps(o)
+    print(f'  LOD{lod} coplanar overlaps, all parts merged:', all_coplanar(list(obs.values())))
+    cross_contacts(list(obs.values()))
+    return obs, tot
 
 
 def build():
     coll = clear_own()
     img, mat = atlas_and_material()
     root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
-    parts = [build_basin(), build_lower(), build_upper()] + [build_stream_pair(k) for k in range(8)]
-    obs = {}; tris = {}
-    for P in parts:
-        tris[P.name] = part_tris(P)
-        if P.name.startswith('Stream'):                                # the two ribbons of a pair are apart by design:
-            ribbon_contacts(P, obs)                                    # each one is checked against its rim and water
-            skip = ('StreamUp', 'StreamLow')                           # mirror: checked on the whole model below
-        else: skip = ()
-        obs[P.name] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=skip)
-    bpy.context.view_layer.update()
-    mirror_all(list(obs.values()))
-    tot = pc.report(obs)
-    print('  tris per part/component:', {k: v for k, v in tris.items() if not k.startswith('Stream')},
-          '| each stream pair', tris['Stream1'], '| streams total', sum(sum(v.values()) for k, v in tris.items() if k.startswith('Stream')))
-    print(f'  budget {BUDGET} ->', 'OK' if tot <= BUDGET else f'OVER x{tot / BUDGET:.2f}')
-    for o in obs.values(): pc.coplanar_overlaps(o)
-    print('  coplanar overlaps, all parts merged:', all_coplanar(list(obs.values())))
-    cross_contacts(list(obs.values()))
-    stream_landing()
-    zmin = min((o.matrix_world @ v.co).z for o in obs.values() for v in o.data.vertices)
+    obs0, t0 = build_lod(0, coll, mat, root)
+    obs1, t1 = build_lod(1, coll, mat, root)
+    print(f'  budget: LOD0 {t0} / audit cap 1500 / catalogue {BUDGET} ->', 'OK' if t0 <= min(1500, BUDGET) else 'OVER',
+          f'| LOD1 {t1} = {100 * t1 / t0:.0f}% of LOD0')
+    allo = list(obs0.values()) + list(obs1.values())
+    zmin = min((o.matrix_world @ v.co).z for o in allo for v in o.data.vertices)
     print(f'  min z {zmin:.4f} (basin bottom on the ground) | smooth faces',
-          sum(p.use_smooth for o in obs.values() for p in o.data.polygons), '| materials',
-          sorted({m.name for o in obs.values() for m in o.data.materials}))
+          sum(p.use_smooth for o in allo for p in o.data.polygons), '| materials',
+          sorted({m.name for o in allo for m in o.data.materials}))
     print('  SNAP: no contract for WTR-01 (CATALOG «Модули и стыковка» has none) -> n/a')
-    return coll, root, obs, img, mat, tot
+    return coll, root, obs0, obs1, img, mat, t0
 
 
 def geom_dump(obs, path):
@@ -443,17 +525,46 @@ VIEW_REF = (0.0, -math.cos(E_REF), math.sin(E_REF))          # reference: front,
 REF_FIT = (966 / 1254, (1254 - 1160) / 1254)                  # reference bbox: width share, bottom margin share
 VIEW_PREVIEW = (1.0, -1.25, 0.75)                              # series preview 3/4 (as WTR-03)
 
+VIEWS = {'front': (0.0, -1.0, 0.18), 'back': (0.0, 1.0, 0.18), 'left': (-1.0, 0.0, 0.18), 'right': (1.0, 0.0, 0.18),
+         'top': (0.0, -0.001, 1.0), '34': VIEW_PREVIEW}
+
+
+def sheet(paths, out, cols):
+    """glue same-size PNG renders into one sheet (check images only, %TEMP%)"""
+    import numpy as np
+    ims = [bpy.data.images.load(q, check_existing=False) for q in paths]
+    w, h = ims[0].size; rows = (len(ims) + cols - 1) // cols
+    big = np.ones((rows * h, cols * w, 4), dtype=np.float32)
+    for i, im in enumerate(ims):
+        a = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        r, c = divmod(i, cols); big[(rows - 1 - r) * h:(rows - r) * h, c * w:(c + 1) * w] = a
+    out_im = bpy.data.images.new('TMP_WTR01_Sheet', cols * w, rows * h, alpha=True)
+    out_im.pixels.foreach_set(big.ravel()); out_im.filepath_raw = out; out_im.file_format = 'PNG'; out_im.save()
+    for im in ims + [out_im]: bpy.data.images.remove(im)
+    print('  sheet', out)
+
+
 if MODE == 'verify':
     pc.verify(os.path.join(ART, 'Meshes', NAME + '.fbx'))
 else:
-    coll, root, obs, img, mat, tot = build()
+    coll, root, obs, obs1, img, mat, tot = build()
     os.makedirs(CHECK_DIR, exist_ok=True)
-    objs = [root] + list(obs.values())
+    objs = [root] + list(obs.values()); objs1 = [root] + list(obs1.values())
     tag = 'live' if LIVE else 'headless'
     if MODE == 'build':
         render(objs, os.path.join(CHECK_DIR, f'WTR-01_ref_{tag}.png'), VIEW_REF, res=(1254, 1254), lens=None, ref_fit=REF_FIT)
-        render(objs, os.path.join(CHECK_DIR, f'WTR-01_34_{tag}.png'), VIEW_PREVIEW)
         render(objs, os.path.join(CHECK_DIR, f'WTR-01_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.85, fill_h=0.85)
+        vp = []
+        for k, d in VIEWS.items():                                     # STORE-04: all sides
+            q = os.path.join(CHECK_DIR, f'WTR-01_{k}_{tag}.png'); vp.append(q)
+            render(objs, q, d, res=(700, 700), fill_w=0.86, fill_h=0.86, lens=None if k == 'top' else 70)
+        sheet(vp, os.path.join(CHECK_DIR, f'WTR-01_views_{tag}.png'), 3)
+        lp = []
+        for k in ('34', 'front'):                                       # STORE-05: LOD0 | LOD1 close-ups
+            for lod, oo in (('lod0', objs), ('lod1', objs1)):
+                q = os.path.join(CHECK_DIR, f'WTR-01_{k}_{lod}_{tag}.png'); lp.append(q)
+                render(oo, q, VIEWS[k], res=(900, 900), fill_w=0.95, fill_h=0.95)
+        sheet(lp, os.path.join(CHECK_DIR, f'WTR-01_lod_{tag}.png'), 2)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbx = export_live_safe(coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))
@@ -461,4 +572,4 @@ else:
         render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
         pc.verify(fbx)
     if MODE in ('export', 'dump'):
-        geom_dump(list(obs.values()), os.path.join(CHECK_DIR, f'geom_{tag}.json'))
+        geom_dump(list(obs.values()) + list(obs1.values()), os.path.join(CHECK_DIR, f'geom_{tag}.json'))

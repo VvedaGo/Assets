@@ -46,3 +46,8 @@ Within this pack: none (STR-04 is the first pergola); STR-05 is built from the s
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+LOD1 authored in build.py (no make_lod1.py): rafters = plain boxes with square-cut dark ends instead of the decimated
+wedges, posts plain boxes, beams unchanged; `<asset>_Posts|Beams|Rafters_Low1`. SNAP contract unchanged (checked for
+both LODs). Tris STR-04 LOD0 332 / LOD1 178 → 156 (47 %). LOD0, sizes, pivots and names unchanged; preview unchanged.

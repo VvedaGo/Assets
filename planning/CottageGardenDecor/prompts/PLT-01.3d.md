@@ -74,3 +74,11 @@ Closest approved model: none in this pack — PLT-01 IS the organic pilot and be
   5. Optional: 2-3 closed buds (small 6-sided cones, slot 5) on short stalks.
 - Must not change: palette cells / atlas F (no new cells unless unavoidable — then ask), pivot at stump base centre, one mesh + one material, variants `_Pink` / `_White` rebuilt, ONE preview.
 - Afterwards: export the reusable `rose_bloom_v2` and `leaf_cluster` helpers clearly in build.py — PLT-02/03 builders will copy them.
+
+## STORE rework (2026-12-04)
+
+Audit `reviews/store_audit.md` §4. Changed in `.work/models/CottageGardenDecor/PLT-01_Rose_Bush/build.py` (details in its notes.md):
+- Side shoots S1 / S2 (blooms on bare stalks poking out back / left) and all 3 leaf tufts (stray sharp leaves) removed.
+- Centre hole closed by a 9th foliage drop `M` (D 0.30, z 0.60).
+- 3 blooms + 1 closed bud added on the back half: back 7 blooms vs front 8.
+- 1988 / 2000 tris, 1.007 × 0.773 × 1.092 m; pivot, palette, variants `_Pink` / `_White`, one mesh / material unchanged; atlas F loaded read only.

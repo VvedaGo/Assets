@@ -56,3 +56,11 @@ Within this pack: none yet — STR-06 is the pilot for wood, white paint and roo
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+
+Audit `reviews/store_audit.md` (STORE-05 LOD1 FIX; STORE-04 OK*, LOD0 unchanged). LOD1 is now authored in
+`.work/models/CottageGardenDecor/STR-06_Gazebo/build.py` and exported by the same command (`_Low1` parts), not by
+`make_lod1.py`: deck one slab with its edge, posts square shafts with cube capitals, every second baluster kept (0.09
+wide, full height), roof 6 panels × 3 courses as colour bands TILE / RED / TILE with butt risers, benches, ring beam,
+rafters, ribs and spire as LOD0. Tris LOD0 2314, LOD1 1122 (48 %; was 1156 decimated).

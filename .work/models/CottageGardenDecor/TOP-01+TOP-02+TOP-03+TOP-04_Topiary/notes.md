@@ -53,3 +53,29 @@ All: non-manifold 0, loose 0, degenerate 0, coplanar pairs 0, worst contact gap 
 FBX re-import: 1 empty + 1 mesh, tris and dims identical, atlas found in `.fbm`. No LOD (catalogue). SNAP: no contract.
 Spiral: 3.50 turns, 56 segments, outer gap between turns 0.099-0.204, bare trunk 0.254. Tiered: Ball1/Ball2 and
 Ball2/Ball3 overlap (one solid stack), bare stem 0.21. Bare stems: TOP-01 0.76, TOP-02 0.26.
+
+---
+
+# STORE rework (2026-12-04, Э7 portion 2, task R5_PLT-01_PLT-03_TOP-01) — TOP-01_Rose only
+
+Audit `planning/CottageGardenDecor/reviews/store_audit.md` §4. Live Blender 5.2 via MCP, **2 of 5 rounds**, only collection
+`TOP-01_Topiary_Standard` (+ `_Rose`); owner file not saved. Pre-rework script `%TEMP%/cgd_check/TOP-01/build_before_store.py`;
+sheets `%TEMP%/cgd_check/TOP-01/r1.png`, `r2.png`.
+
+| FIX item | Done |
+|---|---|
+| 4 red wedges stick out of the ball outline (top) | they were the lower bloom ring at 100° from the pole, tilted 22° toward the viewer (cup flanks seen edge-on). Now `LOW_RING_POL` 80° (above the equator), axis = ball normal (no viewer tilt), cup sunk deeper (`LOW_RING_NECK` −0.032, was −0.008): rose cups pressed into the ball surface |
+| blooms only on the ball surface | all 10 blooms anchored by ray cast on the ball, calyx apex inside (no warnings); none below the equator |
+| keep | TOP-01 base, TOP-02/03/04 unchanged: base mesh SHA1 `a7ac96cb…` before == after; base FBX / `.fbm` / preview restored byte-identical (only `_Rose` FBX and the shared `.blend` re-exported) |
+
+Result: `_Rose` **848 / 860 tris** (unchanged count), 0.576 × 0.609 × 1.450 m (X was 0.582). Checks: non-manifold 0, loose 0,
+degenerate 0, coplanar 0, worst gap 0, min z 0. FBX re-import `_Rose`: 2 nodes, 848 tris, atlas in `.fbm`. Headless
+`build.py -- TOP-01 export` SHA1 == live `8b1eb010…` (base + `_Rose`). No LOD (catalogue).
+
+## Rounds (STORE rework, live)
+1. Lower ring at 80°, normal axis, neck −0.022: wedges gone, cups. Worst: from the top the 4 cups still showed ~0.04 outside the outline as side profiles.
+2. Neck −0.032: cups flatter on the ball; front / 3/4 / low side view clean. Stopped.
+
+## Remaining
+- Top view: the 4 equator cups show as thin red rims at the outline (a cup seen from the side), not wedges.
+- Upper-ring blooms at az 18° / 162° are seen edge-on from the front (pre-existing, not in the audit).

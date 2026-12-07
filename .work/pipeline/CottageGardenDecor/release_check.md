@@ -1,3 +1,5 @@
+Исторический документ — актуальная карточка: AssetStore/CottageGardenDecor/PACKAGE_METADATA.md (2026-12-04)
+
 # CottageGardenDecor — Э14 release check (2026-11-26)
 
 Release agent, this worktree (`C:/Users/Sergv/orca/workspaces/Assets_Farm/AssetNew`), its open Editor Unity 6000.3.10f1 (URP 17.3.0).

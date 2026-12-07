@@ -226,3 +226,37 @@ lollipop on one trunk; it is still a rounded crown (wider top than base) rather 
 - `closed_bud(P, anchor, axis, ...)` 12 tris; `leaf(P, base, dir, L, W, T)` 8 tris; `leaf_tuft(P, anchor, out, n, spread, lift, sink, L, W, seed)`.
 - `bezier_pts(p0, pmid, p2, n)` + `stem(P, pts, radii, n, az)` + `taper(r0, r1, n)` for curved stems / shoots; `ring()` / `bridge()` for lofts between rings with different vertex counts.
 - Placement: `top_hit(bvh, centre, offset)` (anchor on a drop's top), `inside(bvh, point)` (buried calyx check); checks `overlaps()`, `part_tris()`, `geom_dump()`; variants `make_variant()`.
+
+---
+
+# STORE rework (2026-12-04, Э7 portion 2, task R5_PLT-01_PLT-03_TOP-01)
+
+Audit `planning/CottageGardenDecor/reviews/store_audit.md` §4 (STORE-04 FIX). Live Blender 5.2 via MCP, **4 of 5 rounds**,
+only collection `PLT-01_Rose_Bush` (+ variant children); other collections, the Cube and the owner's selection untouched;
+owner file not saved. Pre-rework script: `%TEMP%/cgd_check/PLT-01/build_before_store.py`; check sheets
+`%TEMP%/cgd_check/PLT-01/r0_before.png … r4.png` (front | back | left | right | top | 3/4).
+
+| FIX item | Done |
+|---|---|
+| 2–3 bare stems poking out (back, left; top view) | They were the side shoots S1 (TR) / S2 (ML) with a bloom on a long bare stalk → `SHOOTS = {}` (shoots and their 4 leaves removed); their blooms moved onto the crown (below) |
+| stray sharp leaves top-left (front) | all 3 leaf tufts removed (`TUFTS = []`: TL was the stray one, MR / C read as spikes too) |
+| hole in the crown centre (top) | new 80-tri drop `M` (az 270, r 0.10, z 0.60, D 0.30) between ML / MR / C; touches C, ML, MR. Top-down ray grid: no ground hits inside the crown any more |
+| 3–4 blooms on the back | `BACK_BLOOMS` (T az 100 / el 30, TL az 112 / el 32, R az 55 / el 30; axis = surface direction + 1.0 up) + `BACK_BUDS` (L az 140): back view now 7 blooms + 2 buds vs front 8 blooms + 1 bud (≥ 2:3) |
+| keep | pivot, names, palette cells, one mesh / material, `_Pink` / `_White` rebuilt by UV remap, ONE preview |
+| extra | atlas F now loaded **read only** with a palette check (was `pc.atlas_image`, which re-saved the shared PNG on every build; bytes were identical, `Textures/` unchanged) |
+
+Result: **1988 / 2000 tris** (was 1996) — Stump 28, Stems 456, Clusters 720 (9 × 80), Blooms 748 (11 × 68), Buds 36 (3 × 12).
+Size 1.007 × 0.773 × 1.092 m (was 1.045 × 0.878 × 1.092: the shoots no longer stick out). Checks: non-manifold 0, loose 0,
+degenerate 0, coplanar 0, worst gap 0, min z 0; every calyx / bud base inside its cluster (no warnings); blooms touching
+each other: none. FBX re-import (base, `_Pink`, `_White`): 2 nodes, 1988 tris, dims as above, atlas in each `.fbm`.
+Headless `build.py -- PLT-01 export` SHA1 == live `a45afea2…` (3 meshes, 1054 verts / 1788 faces each). No LOD (catalogue: LOD нет).
+
+## Rounds (STORE rework, live)
+1. Shoots / tufts removed, centre drop M, 3 back blooms at el 35–40°. Worst: back blooms sat next to the top blooms (doubled tops in 3/4 and back); lower back still bare; front centre a little denser.
+2. Back blooms lowered (el 5–25, lift 0.35), one moved to R. Worst: near-horizontal blooms stuck out sideways like horns (right view, 3/4 right edge).
+3. Axis lift 1.0 (blooms face up-and-out), el 20–30. Worst: in the top view two back blooms hung past the outline.
+4. T / TL back blooms raised to el 30 / 32: inside the outline from the top; back 7 blooms. Stopped (only nitpicks).
+
+## Remaining
+- Back view: TL top bloom and TL back bloom sit close (a pair) — nitpick.
+- The front centre is denser than before (drop M visible between ML / MR); the stem fan still shows below.

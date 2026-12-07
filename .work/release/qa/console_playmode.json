@@ -1,0 +1,77 @@
+{
+  "success": true,
+  "command": "command console",
+  "data": {
+    "command": "console",
+    "parameters": {
+      "tail": "500"
+    },
+    "result": {
+      "entries": [
+        {
+          "seq": 14,
+          "timestampUtc": "2026-12-04T18:01:46.9564768Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph.",
+          "stackTrace": "UnityEditor.AssetPostprocessingInternal:PostprocessAllAssets (string[],string[],string[],string[],string[],bool)\n",
+          "seeded": false
+        },
+        {
+          "seq": 15,
+          "timestampUtc": "2026-12-04T18:01:46.9594981Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/Editor/Lighting/ProbeVolume/VirtualOffset/TraceVirtualOffset.urtshader.",
+          "stackTrace": "UnityEditor.AssetPostprocessingInternal:PostprocessAllAssets (string[],string[],string[],string[],string[],bool)\n",
+          "seeded": false
+        },
+        {
+          "seq": 16,
+          "timestampUtc": "2026-12-04T18:01:48.9484613Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph.",
+          "stackTrace": "UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)\n",
+          "seeded": false
+        },
+        {
+          "seq": 17,
+          "timestampUtc": "2026-12-04T18:01:48.9504804Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/Editor/Lighting/ProbeVolume/VirtualOffset/TraceVirtualOffset.urtshader.",
+          "stackTrace": "UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)\n",
+          "seeded": false
+        }
+      ],
+      "cursor": 17,
+      "session": "b109c0bf20924c99acaf4be3daed3f54",
+      "returned": 4,
+      "dropped": false,
+      "reset": false,
+      "counts": {
+        "error": 4,
+        "warn": 0,
+        "log": 0
+      },
+      "groundTruth": {
+        "sampledUtc": "2026-12-04T18:02:59.9451467Z",
+        "ageMs": 71,
+        "compilationFailed": false,
+        "compiling": false,
+        "consoleErrors": 6,
+        "consoleWarnings": 0,
+        "consoleLogs": 0,
+        "seeded": true
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7801,
+      "projectPath": "C:\\Users\\Sergv\\AppData\\Local\\Temp\\claude\\7a0e116d5fa480c3\\062772ef-7982-4023-bd79-41b214500eba\\scratchpad\\CGD_QA_2026-12-04"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

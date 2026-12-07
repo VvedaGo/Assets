@@ -44,3 +44,6 @@ Closest approved model in this pack: MOD-03 Low Stone Wall (stone blocks, limest
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+- Audit store_audit.md §2/§4 (STORE-01): half-pilasters 0.07 (A-11) at both ends, flush with the coping face 0.37, so a run gets a pilaster at every 1 m node; face blocks between them; masonry tones on the inner face (flat on the grid line). No basin-side coping overhang (would hang over the water and overlap at inner corners). 112/120 tris, size unchanged 1.0 x 0.37 x 0.45, SNAP OK (edge|edge, edge|corner, ponds 2x2 and 3x2).

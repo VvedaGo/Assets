@@ -71,3 +71,18 @@ Remaining (nitpicks): straw count and tone, hex vs octagon logs, thicker frame b
 - Cheap recessed hole: 6-gon loop in the face (`pack_shapes.fill` with the hole loop) + a 6-tri cone to one apex
   (`hole_cone()` in build.py), +20 tris per hole incl. the face fill; keep it ≥ 4 cm deep so it renders dark.
 - Frame with an open front recess as one closed shell (`frame()`): 28 tris instead of 4 boards + back panel.
+
+## STORE rework (2026-12-04) — audit store_audit.md §4 ORN-04
+
+FIX: open gables (triangular gap between the frame top and the two roof boards seen from the sides) + ridge standing out.
+- Frame shell: outer sides x = ±0.27 are now pentagons up to an apex on the ridge line, the frame top is two slopes 2 mm
+  above (inside) the roof underside → closed gable walls flush with the frame sides, 3 cm under the roof overhang. One
+  closed shell, no extra part (+4 tris).
+- Ridge: 0.015 above the roof top line (was 0.03), its bottom sunk to zt0 − 0.025 so no slit under the ridge sides on
+  the slopes (old bottom zt0 − 0.014 floated 5 mm above the slope at the ridge edges). Ridge stays inside the roof in X.
+- Round 1 (live): views front/back/left/right/top + ref 3/4 + 128 px. Worst findings: (1) none blocking — left/right
+  now read as a closed house gable; (2) height 0.865 (was 0.88, ridge lowered 1.5 cm); (3) roof boards stay plain slabs
+  (no board joints), as approved before.
+- Checks: tris 892/900 (Frame 32, Legs 48, Dividers 48, Roof 20, Ridge 12, Logs 264, Straw 180, Bricks 288);
+  non-manifold/loose/degenerate 0, coplanar 0, worst gap 0, mirrorX 0, 16 ground verts. Size 0.600 × 0.377 × 0.865.
+  No LOD (catalogue). FBX re-import: 1 mesh + root, 892 tris, atlas A found in .fbm. Headless `export` SHA1 = live.

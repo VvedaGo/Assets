@@ -58,3 +58,16 @@ Closest approved model: WTR-03 (this pack, pilot, preview/spec not yet approved)
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+
+Audit `reviews/store_audit.md` (STORE-04 FIX, STORE-05 LOD1). Changed in `.work/models/CottageGardenDecor/WTR-01_Fountain_Tiered/build.py`:
+- The 8 straight stream pairs (read as a fence) are replaced by water arcs, one tapered ribbon per stream (0.025 thick,
+  wide at the lip, narrow at the water; falling part vertical; every end under and inside the water disc below):
+  4 short falls from the finial into the upper bowl (0.25 m), 4 arcs from the upper rim into the lower bowl (45° + 90k),
+  8 arcs from the lower rim into the basin (22.5° + 45k). All stream faces slot 15 water (no slot-9 light row: it read
+  as grey patches from the top). Objects: `StreamTop`, `StreamUpper`, `StreamLower` (were `Stream1..8`).
+- LOD1 is authored by the build script in the same export command (node suffix `_Low1`): basin 12 straight panels,
+  bowls 8-sided, pedestals/finial 8-sided with fewer rings, streams with one ring per bend; `make_lod1.py` is no longer
+  used for this model. Tris LOD0 1482 (was 1258; audit cap 1500), LOD1 1050 = 71 % (was 788 decimated).
+- Size, pivot, root/part names Basin/Lower/Upper, stone profiles, palette and atlas unchanged.

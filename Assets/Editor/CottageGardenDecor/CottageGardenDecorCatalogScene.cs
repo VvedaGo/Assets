@@ -35,8 +35,15 @@ namespace CottageGardenDecor.Editor
         /// <summary>Materials used only by the media renders: outside the pack root so they do not ship.</summary>
         public const string MediaOnly = "Assets/Editor/CottageGardenDecor/MediaOnly";
         private static readonly Rect IslandLawn = Rect.MinMaxRect(-10.29f, -8.07f, 10.04f, 8.15f);
+        /// <summary>Media renders (Catalog_Shots, Catalog_check): light neutral floor, material outside the pack (MediaOnly).</summary>
         public static Color FloorColor = new Color(0.84f, 0.85f, 0.90f);
         public static Color FloorBackground = new Color(0.80f, 0.80f, 0.83f);
+        /// <summary>Shipped Demo_Catalog scene (U-FIX-04, 2026-12-04): darker and cooler, so white items (Bistro *_White, white
+        /// arches, lattice, obelisk) keep their outline; material FMS_Garden_Demo_CatalogFloor in the pack.</summary>
+        public static Color DemoFloorColor = new Color(0.62f, 0.67f, 0.76f);
+        public static Color DemoFloorBackground = new Color(0.58f, 0.63f, 0.72f);
+        /// <summary>ID label glyph size (TextMesh characterSize at fontSize 64): readable from the Main Camera of Demo_Catalog.</summary>
+        public static float LabelSize = 0.045f;
 
         private sealed class Item { public GameObject Go; public string Id; public string Prefab; public Bounds B; }
         private sealed class Shot
@@ -56,6 +63,7 @@ namespace CottageGardenDecor.Editor
         {
             var log = new StringBuilder(PackSceneBuilder.Build(C, layoutFile, sceneName, false));
             var root = GameObject.Find(C.Tag + "_Demo").transform;
+            var shipped = keepScene;   // Demo_Catalog ships in the pack; Catalog_Shots is a media-only scene
             var backdrop = root.Find("Backdrop_Ground");
             if (backdrop != null) Object.DestroyImmediate(backdrop.gameObject);
             AssetDatabase.DeleteAsset($"{Demo}/Materials/M_Demo_Backdrop_{sceneName}.mat");
@@ -66,6 +74,7 @@ namespace CottageGardenDecor.Editor
             var items = new List<Item>();
             foreach (Transform t in root)
                 if (t.GetComponentInChildren<Renderer>() != null && PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)) items.Add(MakeItem(t.gameObject, reverse));
+            log.Append(RestOnFloor(items));
             foreach (var t in lines.Where(t => t[0] == "cmp"))
             {
                 var path = $"{C.PrefabDir}/CMP/{C.Prefix}{t[1]}.prefab";
@@ -80,7 +89,7 @@ namespace CottageGardenDecor.Editor
             {
                 switch (t[0])
                 {
-                    case "floor": Floor(root, Rect.MinMaxRect(F(t[1]), F(t[2]), F(t[3]), F(t[4]))); break;
+                    case "floor": Floor(root, Rect.MinMaxRect(F(t[1]), F(t[2]), F(t[3]), F(t[4])), shipped); break;
                     case "lod":
                         var p = new Vector3(F(t[1]), 0, F(t[2]));
                         var near = items.OrderBy(i => (new Vector3(i.B.center.x, 0, i.B.center.z) - p).sqrMagnitude).First();
@@ -107,7 +116,7 @@ namespace CottageGardenDecor.Editor
                     Ss = t.Length > 16 ? int.Parse(t[16]) : 2,
                 };
                 s.Items = items.Where(i => s.Area.Contains(new Vector2(i.B.center.x, i.B.center.z))).ToList();
-                if (!s.Sky) Floor(root, Rect.MinMaxRect(s.Area.xMin - 45, s.Area.yMin - 45, s.Area.xMax + 45, s.Area.yMax + 45));
+                if (!s.Sky) Floor(root, Rect.MinMaxRect(s.Area.xMin - 45, s.Area.yMin - 45, s.Area.xMax + 45, s.Area.yMax + 45), shipped);
                 shots.Add(s);
             }
             foreach (var t in lines.Where(t => t[0] == "frame")) { var s = shots.First(x => x.Name == t[1]); s.Left = F(t[2]); s.Right = F(t[3]); }
@@ -129,7 +138,7 @@ namespace CottageGardenDecor.Editor
                 cam.transform.SetParent(root, false);
                 cam.fieldOfView = s.Fov; cam.nearClipPlane = 0.3f; cam.farClipPlane = 400; cam.aspect = s.W / (float)s.H;
                 cam.clearFlags = s.Sky ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
-                cam.backgroundColor = FloorBackground;
+                cam.backgroundColor = shipped ? DemoFloorBackground : FloorBackground;
                 cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
                 s.Cam = cam;
                 s.Log = Fit(s);
@@ -195,12 +204,31 @@ namespace CottageGardenDecor.Editor
             return new Item { Go = go, Id = id, Prefab = prefab, B = Bounds(go.transform) };
         }
 
-        private static void Floor(Transform root, Rect r)
+        /// <summary>Single items of the layout rest on the floor by their lowest mesh vertex (U-FIX-02: Lattice_Panel is modelled
+        /// 5 cm up, where it sits between two Lattice_Post; alone in the catalogue it would hang). Composition prefabs keep y.</summary>
+        private static string RestOnFloor(List<Item> items)
         {
-            var path = $"{Demo}/Materials/FMS_Garden_Demo_CatalogFloor.mat";
+            var log = new StringBuilder();
+            foreach (var i in items)
+            {
+                var pts = Points(i.Go);
+                if (pts.Count == 0) continue;
+                var gap = pts.Min(p => p.y);   // floor top = y 0 (layout y offsets such as Pond_Water -0.34 already put meshes there)
+                if (gap < 0.01f) continue;
+                i.Go.transform.position -= new Vector3(0, gap, 0);
+                i.B = Bounds(i.Go.transform);
+                log.AppendLine($"{i.Prefab}: lowered {gap:F3} m onto the floor");
+            }
+            return log.ToString();
+        }
+
+        private static void Floor(Transform root, Rect r, bool shipped)
+        {
+            var path = shipped ? $"{Demo}/Materials/FMS_Garden_Demo_CatalogFloor.mat" : MediaOnly + "/FMS_Garden_Media_CatalogFloor.mat";
+            if (!shipped) Directory.CreateDirectory(MediaOnly);
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, path); }
-            mat.SetColor("_BaseColor", FloorColor);
+            mat.SetColor("_BaseColor", shipped ? DemoFloorColor : FloorColor);
             mat.SetFloat("_Smoothness", 0f);
             EditorUtility.SetDirty(mat);
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -212,24 +240,59 @@ namespace CottageGardenDecor.Editor
             Object.DestroyImmediate(floor.GetComponent<Collider>());
         }
 
+        /// <summary>Viewing pitch the label placement assumes (the Main Camera of Demo_Catalog, CottageGardenDecorSceneFinalize).</summary>
+        public static float LabelViewPitch = 58f;
+
+        /// <summary>ID labels flat on the floor, two lines (ID / variant). Placement per item, first that fits: in front of the item,
+        /// in front staggered 0.5 m, behind a low item (&lt; 0.6 m); "fits" = no overlap with other labels or items on the floor and
+        /// not hidden behind a taller item when seen from the catalogue camera (pitch LabelViewPitch, from -z).</summary>
         private static Transform Labels(Transform root, List<Item> items)
         {
             var parent = new GameObject("ID_Labels").transform;
             parent.SetParent(root, false);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            foreach (var i in items)
+            var toCamera = Quaternion.Euler(LabelViewPitch, 0, 0) * Vector3.back;
+            var placed = new List<Bounds>();
+            var stats = new int[4];
+            foreach (var i in items.OrderBy(i => i.Id.StartsWith("CMP")).ThenByDescending(i => i.B.min.z).ThenBy(i => i.B.center.x))
             {
                 var go = new GameObject("Label_" + i.Id);
                 go.transform.SetParent(parent, false);
-                go.transform.position = new Vector3(i.B.center.x, 0.01f, i.B.min.z - 0.25f);
                 go.transform.rotation = Quaternion.Euler(90, 0, 0);
                 var tm = go.AddComponent<TextMesh>();
-                tm.text = i.Id; tm.font = font; tm.fontSize = 64; tm.characterSize = 0.035f;
-                tm.anchor = TextAnchor.UpperCenter; tm.alignment = TextAlignment.Center; tm.color = new Color(0.13f, 0.15f, 0.18f);
+                var cut = i.Id.IndexOf('_');
+                tm.text = cut > 0 && !i.Id.StartsWith("CMP") ? i.Id.Substring(0, cut) + "\n" + i.Id.Substring(cut + 1) : i.Id;
+                tm.font = font; tm.fontSize = 64; tm.characterSize = i.Id.StartsWith("CMP") ? LabelSize * 1.6f : LabelSize;
+                tm.alignment = TextAlignment.Center; tm.color = new Color(0.13f, 0.15f, 0.18f);
                 go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+
+                var candidates = new List<(Vector3 pos, TextAnchor anchor)>
+                {
+                    (new Vector3(i.B.center.x, 0.01f, i.B.min.z - 0.25f), TextAnchor.UpperCenter),
+                    (new Vector3(i.B.center.x, 0.01f, i.B.min.z - 0.75f), TextAnchor.UpperCenter),
+                };
+                if (i.B.size.y < 0.6f) candidates.Add((new Vector3(i.B.center.x, 0.01f, i.B.max.z + 0.25f), TextAnchor.LowerCenter));
+                var choice = -1;
+                for (var c = 0; c < candidates.Count && choice < 0; c++)
+                {
+                    go.transform.position = candidates[c].pos; tm.anchor = candidates[c].anchor;
+                    var lb = go.GetComponent<MeshRenderer>().bounds; lb.Expand(new Vector3(0.08f, 0.02f, 0.05f));
+                    var free = !placed.Any(p => Overlap2D(p, lb)) && !items.Any(o => Overlap2D(o.B, lb));
+                    var corners = new[] { new Vector3(lb.min.x, 0.02f, lb.min.z), new Vector3(lb.max.x, 0.02f, lb.min.z), new Vector3(lb.min.x, 0.02f, lb.max.z),
+                                          new Vector3(lb.max.x, 0.02f, lb.max.z), lb.center };
+                    var visible = !corners.Any(q => items.Any(o => o.B.IntersectRay(new Ray(q, toCamera))));
+                    if (free && visible) choice = c;
+                }
+                if (choice < 0) choice = 0;
+                go.transform.position = candidates[choice].pos; tm.anchor = candidates[choice].anchor;
+                placed.Add(go.GetComponent<MeshRenderer>().bounds);
+                stats[choice]++;
             }
+            Debug.Log($"[{C.Tag}] labels: front {stats[0]}, staggered {stats[1]}, behind {stats[2]}");
             return parent;
         }
+
+        private static bool Overlap2D(Bounds a, Bounds b) => a.min.x < b.max.x && b.min.x < a.max.x && a.min.z < b.max.z && b.min.z < a.max.z;
 
         /// <summary>Shaded wireframe: per mesh an edge-line mesh (deduplicated edges of the rendered LOD), unlit dark lines pushed
         /// 4 mm along the vertex normals so they sit on the shaded surface.</summary>

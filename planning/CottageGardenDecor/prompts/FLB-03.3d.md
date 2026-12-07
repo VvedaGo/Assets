@@ -48,3 +48,10 @@ Closest approved model in this pack: PLT-01 Rose Bush (foliage drops and cup blo
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+
+Base unchanged (tapered joints, no gaps; base FBX/preview not re-exported). `_Planted` (STORE-01): three concentric
+tiers — outer ring of 12 low cushions with small cups (~0.34), ring of 6 pink/white clumps (~0.50), lilac centre to
+0.80. LOD1 authored by `build.py` (`<part>_Low1`, one command `-- FLB-03 export`, no make_lod1.py). Tris:
+`_Planted` LOD0 1794/1800, LOD1 1030.

@@ -189,7 +189,7 @@ def cane(P, pts, radii, n=6):
 # every half period (z weave, the reference look: crossings in the gaps between the front clusters, under the back
 # clusters); in depth they pass each other front/back alternately (y weave), so they never intersect. The turning
 # points lie inside the front clusters and are chamfered (two rings +-CANE_CH instead of one sharp corner).
-CANE_X = 0.66                                  # cane ends at x = +-CANE_X (inside clusters C1 / C5)
+CANE_X = 0.55                                  # cane ends at x = +-CANE_X, deep inside clusters C1 / C5 (STORE rework 2026-12-04: was 0.66, the ends poked out under C1 / C5 as stubs)
 CANE_R = (0.0275, 0.0225)                      # Ø0.055 -> Ø0.045 (spec >= 0.04; reference ~0.055), thick end left for A, right for B
 PERIOD, X_CROSS = 0.60, -0.30                  # crossings at x -0.6, -0.3, 0, 0.3, 0.6 (visible ones: reference ~-0.31 / +0.28)
 LIFT, YW = 0.16, 0.045                         # z swing (front X crossings) and depth swing (+-, over the beam)
@@ -212,13 +212,19 @@ def cane_pt(x, s, r):
 # clusters: name -> (x, y centre, z mid, D, H (height / D), seed). Measured on the reference (727 px/m, front view
 # ~12 deg above): front row C1/C3/C5 low (top ~0.29, flat bottom on the plane), back row C2/C4 raised on the canes
 # (bottom ~0.10, top ~0.44; the cane crossings show under them as in the reference), D 0.42-0.45.
+# STORE rework (2026-12-04): the clusters barely touched and the garland read as 3 separate pieces -> drops larger
+# (front 0.42 -> 0.46, back 0.45 -> 0.48), rows closer in depth (+-0.085 -> +-0.07) and the back row lower (0.27 -> 0.225, y 0.065),
+# so every neighbour pair overlaps >= 0.03 m along the line between the centres (printed 'cluster overlap'). Was:
+#   C1 (-0.590, -0.085, 0.140, 0.42), C2 (-0.250, 0.085, 0.270, 0.45), C3 (-0.015, -0.090, 0.145, 0.42),
+#   C4 (0.285, 0.085, 0.270, 0.45), C5 (0.550, -0.080, 0.140, 0.42)
 CLUSTERS = {
-    'C1': (-0.590, -0.085, 0.140, 0.42, 0.72, 41),
-    'C2': (-0.250, 0.085, 0.270, 0.45, 0.75, 42),
-    'C3': (-0.015, -0.090, 0.145, 0.42, 0.72, 43),
-    'C4': (0.285, 0.085, 0.270, 0.45, 0.75, 44),
-    'C5': (0.550, -0.080, 0.140, 0.42, 0.72, 45),
+    'C1': (-0.585, -0.070, 0.150, 0.46, 0.72, 41),
+    'C2': (-0.270, 0.065, 0.225, 0.48, 0.75, 42),
+    'C3': (0.010, -0.075, 0.150, 0.46, 0.72, 43),
+    'C4': (0.270, 0.065, 0.225, 0.48, 0.75, 44),
+    'C5': (0.505, -0.070, 0.150, 0.46, 0.72, 45),
 }
+OVERLAP_MIN = 0.03                             # neighbour clusters must interpenetrate at least this much (STORE audit)
 CL_KD = 0.80                                   # depth scale of the clusters
 CLIP0, CLIP_STEP = 0.010, 0.0015               # flattened bottoms at 0.010, 0.0115, ... (no coplanar bottoms)
 # blooms on cluster tops: (cluster, dx, front offset (toward -Y), tilt to the front deg, lean outward (+X away from 0) deg)
@@ -227,7 +233,10 @@ BLOOMS = [('C1', -0.075, -0.02, 18, 12), ('C1', 0.085, 0.07, 24, 6), ('C2', 0.01
 BLOOM_NECK, BLOOM_DEPTH, BLOOM_K = 0.045, 0.07, 1.25     # rim 0.145 (reference ~0.16), visible green neck
 BLOOM_SIZE = {k: v * BLOOM_K for k, v in dict(r_base=0.035, r_rim=0.058, h_rim=0.05, r_in0=0.030, h_in0=0.015, r_in1=0.040,
               h_in1=0.045, r_bud=0.018, h_bud=0.030, h_tip=0.060).items()}
-BUDS = [('C2', 0.105, 0.02, 12, 1), ('C4', -0.100, 0.02, 12, -1)]   # closed buds: (cluster, dx, front offset, tilt, side)
+# closed buds: (cluster, dx, front offset, tilt, side). STORE rework (2026-12-04): the two tall bud cones on the C2 / C4
+# edges read as loose spikes floating beside the foliage -> removed. Was:
+#   [('C2', 0.105, 0.02, 12, 1), ('C4', -0.100, 0.02, 12, -1)]
+BUDS = []
 
 
 def build_rose():
@@ -263,6 +272,14 @@ def build_rose():
         comp[f'Bud_{cn}{i}'] = closed_bud(P, hit, a, spin=0.5 * i, depth=0.03, r=0.034, h_ring=0.055, h_tip=0.125)
         if not inside(bvh[cn], hit - a * 0.025): print(f'  WARNING bud {cn}{i}: base outside its cluster')
     print('  blooms', len(BLOOMS), '| buds', len(BUDS), '| clusters', len(CLUSTERS))
+    names = list(CLUSTERS); bad = []
+    for a, b in zip(names, names[1:]):
+        ca, cb = Vector(CLUSTERS[a][:3]), Vector(CLUSTERS[b][:3]); d = (cb - ca).normalized()
+        t_out_a = bvh[a].ray_cast(cb, -d)[0]; t_in_b = bvh[b].ray_cast(ca, d)[0]   # A's far surface, B's near surface
+        ov = (t_out_a - ca).length - (t_in_b - ca).length if t_out_a and t_in_b else -1.0
+        print(f'  cluster overlap {a}-{b}: {ov:.3f} m', 'OK' if ov >= OVERLAP_MIN else 'LOW')
+        if ov < OVERLAP_MIN: bad.append((a, b))
+    print('  cluster overlap', 'OK' if not bad else f'LOW {bad}')
     for cn in list(comp):
         P.comp.append((cn, comp[cn], False))
     return P

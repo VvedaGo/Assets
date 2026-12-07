@@ -8,7 +8,9 @@ namespace CottageGardenDecor.Editor
 {
     /// <summary>Cottage Garden Decor settings and menu for the shared PackTools (Assets/Editor/PackTools, Tools/README.md).
     /// Prefabs carry catalogue names (FMS_Garden_&lt;Name&gt;[_&lt;Variant&gt;]); PrefabNames maps layout IDs to them.
-    /// The pack ships without colliders (owner, 2026-11-26): Build() strips the BoxColliders PackPrefabBuilder adds.</summary>
+    /// Build Prefabs (STORE rework 2026-12-04): CottageGardenDecorPrefabBuilder (shared builder logic + per-model collider sets added
+    /// before the first save, CottageGardenDecorColliders), then the animated variants (CottageGardenDecorAnimated). The *_Animated
+    /// keys of PrefabNames live in Art/Prefabs/Animated (resolve them with CottageGardenDecorAnimated.PathOf, not PrefabPath).</summary>
     public static class CottageGardenDecorPackBuilder
     {
         public static readonly PackConfig Config = new PackConfig
@@ -81,34 +83,19 @@ namespace CottageGardenDecor.Editor
             { "WTR-01", "Fountain_Tiered" },
             { "WTR-02", "Fountain_Wall" },
             { "WTR-03", "Birdbath" },
+            { "STR-01_Gate_Animated", "Arch_Wood_Gate_Animated" },
+            { "FUR-01_Animated", "Swing_Animated" },
+            { "ORN-05_Animated", "Shepherd_Hook_Animated" },
             },
         };
 
         [MenuItem("Tools/Cottage Garden Decor/Build Prefabs")]
         public static string Build()
         {
-            var report = PackPrefabBuilder.Build(Config);
-            return report + RemoveColliders();
-        }
-
-        /// <summary>Removes every Collider (root and children) from the pack prefabs; buyers add their own MeshCollider.</summary>
-        public static string RemoveColliders()
-        {
-            var removed = 0;
-            var prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { Config.PrefabDir }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            foreach (var path in prefabs)
-            {
-                var root = PrefabUtility.LoadPrefabContents(path);
-                var colliders = root.GetComponentsInChildren<Collider>(true);
-                foreach (var c in colliders) Object.DestroyImmediate(c);
-                if (colliders.Length > 0) PrefabUtility.SaveAsPrefabAsset(root, path);
-                PrefabUtility.UnloadPrefabContents(root);
-                removed += colliders.Length;
-            }
-            AssetDatabase.SaveAssets();
-            var line = $"[{Config.Tag}] colliders removed: {removed} in {prefabs.Length} prefabs\n";
-            Debug.Log(line);
-            return line;
+            var report = CottageGardenDecorPrefabBuilder.Build(Config) + CottageGardenDecorAnimated.Build() + CottageGardenDecorImportChecks.Summary();
+            System.IO.File.WriteAllText(Config.ReportPath, report);   // outside Assets (PackConfig.ReportPath)
+            Debug.Log(report);
+            return report;
         }
     }
 }

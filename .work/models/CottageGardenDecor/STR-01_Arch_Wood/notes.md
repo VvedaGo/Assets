@@ -88,3 +88,31 @@ the WTR-03 / PLT-01 / STR-06 collections were not touched; the selection (Cube) 
    deviations, so no further geometry rounds. Export live + headless.
 
 Remaining differences (nitpicks): beam proportions from a high frontal view (7.), lattice density (8.).
+
+## STORE rework 2026-12-04 (audit store_audit.md §1/§4: STR-01_Gate = FIX, STORE-04)
+Only `Gate_Leaf` changed; the arch body, base and `_White` are geometrically identical (only the `_Gate` FBX and the
+.blend were re-exported; base / `_White` FBX untouched; preview = base, unchanged). Hinge pivot (−0.59, 0, 0), axis,
+swing toward the front with the 90° clamp (first contact still at 91°), sizes 1.6 × 0.7 × 2.4, names, tris 1264 unchanged.
+- **Leaf ↔ hinge side.** The dark gradient on the leaf face at the hinge side (audit front x≈120–150) is the cast shadow of
+  the front-left post: a leaf-only render has no band, and no leaf face lies in a plane of the arch. The only touching
+  leaf ↔ arch faces were the strap ends on the pintle ends (0 mm, plane X = −0.59, inside the knuckle). Straps now start
+  2 mm off the axis (`AXIS_GAP`). New printed check: parallel overlapping face pairs leaf ↔ arch closer than 2 mm = 0
+  (closest: the designed 2.0 mm knuckle-over-pintle gap, 60 mm to the panel rim inner face X −0.635, 4.5 mm overall).
+- **Hinges on both faces.** Each strap is one iron bar through the leaf, 6 mm proud of the front AND the rear face
+  (Y −0.006 … 0.056), wrapping the hinge edge into the knuckle; from behind the straps are whole instead of stubs seen
+  through the board gaps.
+- **Latch from both sides.** Latch bar likewise through the leaf (both faces, round the latch edge), raised 2 mm
+  (z 0.852–0.892, inside the mid rail 0.84–0.90) so it does not share the board-top plane z 0.85.
+- **Bottom gap** (audit FIX 0.03–0.05): leaf bottom 0.10 → 0.05, bottom rail 0.05–0.13 (still 0.08 high); leaf height
+  1.50 → 1.55, top 1.60 unchanged. Printed check `GATE leaf bottom 0.050 OK`.
+
+Rounds (2 live of 5):
+1. Live: checks — Gate_Leaf 1 coplanar pair (latch bottom on the board tops z 0.85, the through bar now reaches the boards).
+   Views front/back/left/right/top/3/4 + leaf at 45° / 90°: straps and latch read on both faces, the leaf at 90° clears
+   the front-left post. Worst findings: (a) the coplanar latch/board pair; (b) the post shadow band on board 1 stays
+   (lighting, not geometry); (c) none else.
+2. Latch raised 2 mm → coplanar 0 everywhere (base, _White, _Gate per part and merged), non-manifold/loose/degenerate 0,
+   gap to the right post 0.060, swing free to 90° (contact 91°), SNAP OK all three, budget 1264 / 1300.
+Export: headless `export _Gate` → FBX re-import root + Body 836 + Gate_Leaf 428 (pivot −0.59) + 3 empties, 1.6 × 0.7 × 2.4,
+atlas found; base / `_White` FBX re-imported unchanged (812 each). Live `dump` SHA1 == headless SHA1 (0dd3d868…, all three
+models).

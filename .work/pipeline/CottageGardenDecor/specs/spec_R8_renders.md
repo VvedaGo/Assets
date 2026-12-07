@@ -1,0 +1,22 @@
+Next portion (same role, Unity assembler): STORE rework, portion 4 — store renders and video from Unity. Read REQUIREMENTS.md 7.4–7.6 (UPDATED on master: MKT-04 sizes, gallery 2400×1600 3:2, no text on screenshots) and section 11–12: STORE-12 (no text on screenshots; only LOD triangle labels on 09 — those labels are added by the layout step, not by you), STORE-13 (everything rendered in Unity from pack prefabs; capture scripts in the repo; a MANIFEST file → scene → camera → processing), STORE-14 (big scene fills the frame; distinguishable details early in the gallery, catalogues later), STORE-24 (look at every final frame large; no item cut by the edge by accident; catalogue fills the frame), STORE-25 (video). Keep the approved look v2 (FMS_Garden_Look) and the series style (renders_1..3 decisions). Media staging scenes must live OUTSIDE the pack folder (STORE-08) — e.g. Assets/Editor/CottageGardenDecor/MediaOnly/ or a scene under .work is fine if Unity can open it; the shipped demo scenes stay as they are now.
+Render clean frames (no text, no labels) into AssetStore/CottageGardenDecor/Media/raw_v2/ at the sizes below, from the CURRENT prefabs (portion 3: reworked models, colliders, animated variants):
+- Card source 1260×840 (rose arch with the gate as now; top 60–70 % content, bottom 30–40 % calm for the title plate) and IconSource 1024×1024 (arch + roses, ~70–80 % of the square, no text).
+- Cover 1950×1300 (whole garden, gazebo focus, bottom 20–25 % calm for the plate).
+- Social 1200×630 (whole garden centre-weighted, no text, edges survive cropping).
+- Gallery 2400×1600 (3:2), in this order and content:
+  05_Hero — whole garden overview (fills the frame, one main focus);
+  06_DetailsA — rose arch entrance close (gate, climbing roses, garland) — distinguishable details early (STORE-14);
+  07_DetailsB — gazebo + fountain parterre mid shot;
+  08_Closeups — a 2×2 or 3-panel collage source: render 3–4 separate close frames (swing, iron arch + pond, topiary + urn, insect hotel + birdbath) at 1200×800 each; the layout step will assemble them without captions;
+  09_Technical — ONE model (gazebo STR-06) LOD0 | LOD1 side by side from ONE camera and ONE light, plus a shaded-wireframe row if it stays readable; leave calm space under each for a triangle label (the layout adds '2,314 tris' style labels from the ImportReport);
+  10_Demo — the demo garden from another side (AltView), no contents block;
+  11_Variants — variants next to their base, same camera, no labels (rose colours, beds empty/planted, gnome, bistro white, gate) — must fill the frame (split into 11a/11b if items get small);
+  12_Compositions — the 6 composition vignettes as a 3×2 grid source (6 frames 800×800 each, same camera, same background; no labels);
+  13_Modules — modular systems assembled (pond 3×2, pergola + bay, edging ring, wall with pillars, lattice screens);
+  14_Catalog — full collection catalogue, all 42 base items, filling the frame (split 14a/14b if needed).
+  (Materials/atlas and Unity-editor shots are dropped from the gallery — they would need text.)
+- Video (STORE-13/24/25): 30–60 s, 1920×1080, 30 fps, from the Unity Editor as a PNG sequence → ffmpeg (installed: `ffmpeg`): starts with 4–6 s quick montage of the most notable moving parts (gate opening, swing, basket), then the camera tour of Demo_CottageGarden, then each animation in a close shot from its lit side; no text overlays. Encode the master (CRF 18) to AssetStore/CottageGardenDecor/Media/video/CottageGardenDecor_trailer.mp4 and a portal copy < 9 MB: H.264 yuv420p TV range (convert JPEG/PNG frames properly — not yuvj420p), two-pass to the target size, silent AAC track, +faststart → CottageGardenDecor_trailer_portal.mp4. Check with ffprobe (pix_fmt, color_range, size).
+- MANIFEST: AssetStore/CottageGardenDecor/Media/raw_v2/MANIFEST.md — one row per file: file, size, scene, camera (position/rotation/fov), prefabs shown, post/look, any processing.
+- Capture scripts stay in Assets/Editor/CottageGardenDecor/ (repo).
+LOOK at every frame at 100 % (STORE-24) and fix framing (max 5 rounds per frame). Write only: AssetStore/CottageGardenDecor/Media/raw_v2/**, AssetStore/CottageGardenDecor/Media/video/**, Assets/Editor/CottageGardenDecor/** (capture code, media-only scenes), .work/pipeline/CottageGardenDecor/renders_v2_report.md. Do not change pack prefabs/scenes. No git writes.
+Report (worker_done): file list with sizes, video durations/sizes/ffprobe facts, rounds per frame, anything not satisfied.

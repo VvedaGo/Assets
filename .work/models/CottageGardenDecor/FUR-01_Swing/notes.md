@@ -80,9 +80,8 @@ Under budget on purpose: the reference is a set of plain boxes and rods; nothing
    above the cushion, reference) instead of 0.40 high. Leaning 10° back as in the spec.
 5. **Cushion 0.10 thick instead of 0.08** (reference), 0.39 deep instead of 0.40 (clears the backrest rail).
 6. **Iron clamps under the beam and iron corner brackets on the seat**: both in the reference, not in the spec table.
-7. **Frame exported as three static parts** (EndFrame_A, EndFrame_B, Beam) instead of one: make_lod1 halves every part
-   over 60 tris, and halving the 132-tri frame of 12-tri boxes turned legs into wedges and braces into slivers (round 4).
-   Parts of ≤ 60 tris are kept, so LOD1 saves tris only on the Seat (580 → 356).
+7. **Frame exported as three static parts** (EndFrame_A, EndFrame_B, Beam) instead of one (kept from the make_lod1
+   era; since the STORE rework 2026-12-04 LOD1 is authored by build.py, see below).
 
 ## Rounds (4 of 5: 1 headless smoke run + 3 live)
 1. Headless first build: checks clean except 2 coplanar pairs (arm-post bottoms on the apron bottom plane) → posts
@@ -100,3 +99,25 @@ more splayed and the bench looks larger relative to the frame (the bench is 1.6 
 the legs); the cross-braces in the reference sit a little lower (about 0.3–0.5 m, spec 0.45 kept); the light wood is
 paler and the cushion cooler/whiter than the reference (palette decision); the braces are dark wood slot 1 (spec),
 the reference draws them in the same wood, only shaded.
+
+## STORE rework 2026-12-04 (audit store_audit.md §3: decimated LOD1 = FIX)
+LOD1 is now authored in `build.py` (STORE-05/06, PIPE-08); `make_lod1.py` is no longer part of the export path.
+One command `build.py -- FUR-01 export` writes LOD0 + LOD1 into the FBX.
+- `Seat_Low1` (304 tris, LOD0 Seat 448): same straight boxes for the seat board, aprons, posts, armrests, rails and
+  brackets; 4 hanger rods 4-sided 0.032 × 0.032 (were 8-sided 0.035; decimation had collapsed them to hairlines) on the
+  same rod lines; cushion = plain box 1.38 × 0.38 × 0.09 inside the LOD0 outline; 8 back slats = triangular prisms
+  (flat 0.05 face at the LOD0 front face, ridge 2 cm to the rear). Pivot on the beam axis (0, 0, 2.04) = Seat pivot,
+  direct root child (PackPrefabBuilder re-parents it under `Seat`). Live name FMS_Garden_Swing_Seat_Low1, FBX `Seat_Low1`.
+- `EndFrame_A_Low1`, `EndFrame_B_Low1`, `Beam_Low1`: the same 48/48/36-tri boxes (no shards possible on 12-tri boxes).
+- Tris: LOD0 580 (unchanged) / LOD1 356 (decimated draft) → 436 (75 % of LOD0, actual).
+- LOD0 unchanged (geometry identical) → preview not re-rendered; FBX + .blend re-exported.
+
+Rounds (2 live of 5):
+1. Live build LOD0 + LOD1: checks clean (non-manifold/loose/degenerate 0, coplanar 0 per part and all parts, contacts,
+   swing ±30° no overlap, clearance 0.165, FUNC OK for both LODs). LOD sheet 3/4 + front: hangers read as bars, seat
+   board straight, cushion box, no shards. Views front/back/left/right/top/3/4 of LOD0: no defects. Worst findings:
+   (a) LOD1 cushion loses the dark bottom bevel strip — reads paler in front view (accepted, LOD distance);
+   (b) triangular slats not checked from behind.
+2. Added the back view to the LOD sheet: the slat ridges read as plain slats from behind; nothing to fix.
+Export: headless `export` → FBX re-import 8 meshes + root, Seat/Seat_Low1 at (0, 0, 2.04), total 1016 tris,
+2.48 × 1.501 × 2.16, atlas found in .fbm. Live `dump` SHA1 == headless SHA1 (896bd235…).

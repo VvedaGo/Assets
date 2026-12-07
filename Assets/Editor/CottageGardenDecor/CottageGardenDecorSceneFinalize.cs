@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -44,29 +45,49 @@ namespace CottageGardenDecor.Editor
                 main.transform.SetPositionAndRotation(template.transform.position, template.transform.rotation);
                 cam.fieldOfView = template.fieldOfView; cam.clearFlags = template.clearFlags; cam.backgroundColor = template.backgroundColor;
             }
+            var extra = "";
             if (sceneName == "Demo_Compositions")
             {
-                // vignettes are 40 m apart for the shot renders; the shipped scene shows them side by side: each plinth with the
-                // group standing on it is moved so the plinths are 2 m apart, then one overview camera frames all of them
-                var plinths = root.Cast<Transform>().Where(t => t.name.StartsWith("Plinth_")).OrderBy(t => Bounds(t).center.x).ToList();
+                // vignettes are 40 m apart for the shot renders; the shipped scene shows them in two rows (CMP-01..04 at the back,
+                // CMP-05, CMP-06 and the modular set in front; U-FIX-03: one long row left ~75 % of the frame empty), plinths 2 m
+                // apart, then the Main Camera is fitted to the meshes (16:9, 4 % margin)
+                var plinths = root.Cast<Transform>().Where(t => t.name.StartsWith("Plinth_")).OrderBy(t => t.name, System.StringComparer.Ordinal).ToList();
                 var groups = root.Cast<Transform>().Where(t => t.name.Contains("_Comp_") || t.name.StartsWith("Group_")).ToList();
-                var pairs = plinths.Select(pl => (pl, g: groups.OrderBy(t => Mathf.Abs(Bounds(t).center.x - Bounds(pl).center.x)).First())).ToList();
-                var x = 0f;
-                foreach (var (pl, g) in pairs)
+                var pairs = plinths.Select(pl => (pl, g: groups.OrderBy(t => XZ(Bounds(t).center - Bounds(pl).center)).First())).ToList();
+                var rows = new[] { pairs.Take(4).ToList(), pairs.Skip(4).ToList() };
+                var zBack = 0f;
+                for (var r = 0; r < rows.Length; r++)
                 {
-                    var pb = Bounds(pl);
-                    var dx = x - pb.min.x;
-                    pl.position += new Vector3(dx, 0, 0);
-                    g.position += new Vector3(dx, 0, 0);
-                    x += pb.size.x + 2f;
+                    var width = rows[r].Sum(p => Bounds(p.pl).size.x) + 2f * (rows[r].Count - 1);
+                    var depth = rows[r].Max(p => Bounds(p.pl).size.z);
+                    var x = -width / 2;
+                    foreach (var (pl, g) in rows[r])
+                    {
+                        var pb = Bounds(pl);
+                        var d = new Vector3(x - pb.min.x, 0, zBack - depth / 2 - pb.center.z);   // row centre line, plinth centred on it
+                        pl.position += d;
+                        g.position += d;
+                        x += pb.size.x + 2f;
+                    }
+                    zBack -= depth + 2f;
                 }
-                var all = Bounds(root);
-                var target = new Vector3(all.center.x, 0.8f, all.center.z);
-                var dir = Quaternion.Euler(38, -10, 0) * Vector3.forward;               // 38° down, 10° off the front axis
                 cam.fieldOfView = 30; cam.clearFlags = CameraClearFlags.Skybox;
-                var dist = all.size.x * 0.5f / Mathf.Tan(Mathf.Deg2Rad * cam.fieldOfView * 0.5f * 16f / 9f) * 1.22f;
-                main.transform.position = target - dir * dist;
-                main.transform.rotation = Quaternion.LookRotation(dir);
+                extra = Fit(cam, MeshPoints(root), -10, 40, 0.04f);
+            }
+            if (sceneName == "Demo_Catalog")
+            {
+                // U-FIX-04: the Main Camera frames the 60 single items and their labels (front view), close enough to read the
+                // ID labels; the six composition prefabs are the row in front of it (and the subject of Demo_Compositions)
+                var items = root.Cast<Transform>().Where(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)
+                    && !PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject).Contains("/CMP/")
+                    && !t.name.StartsWith("FMS_Garden_Demo_")).ToList();
+                var labels = root.Find("ID_Labels");
+                var pts = items.SelectMany(t => MeshPoints(t)).ToList();
+                if (labels != null) pts.AddRange(labels.Cast<Transform>().Where(l => !l.name.StartsWith("Label_CMP")).SelectMany(l => MeshPoints(l)));
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = CottageGardenDecorCatalogScene.DemoFloorBackground;
+                cam.fieldOfView = 28;
+                extra = Fit(cam, pts, 0, CottageGardenDecorCatalogScene.LabelViewPitch, 0.03f) + $"; {items.Count} items";
             }
             var data = main.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
@@ -83,10 +104,71 @@ namespace CottageGardenDecor.Editor
                 if (t.name.StartsWith("Clouds_") && (!t.gameObject.activeSelf || t.childCount == 0)) { removed.Add(t.name); Object.DestroyImmediate(t.gameObject); }
             foreach (var w in root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Wire").ToList()) { removed.Add("Wire"); Object.DestroyImmediate(w.gameObject); }
 
+            if (sceneName == "Demo_CottageGarden") extra = CottageGardenDecorDemoTour.Apply(root, cam).Replace("\n", "; ");
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             var after = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
-            return $"{sceneName}: cameras {before} -> {after} (Main Camera, tag MainCamera, AudioListener); removed [{string.Join(", ", removed)}]";
+            return $"{sceneName}: cameras {before} -> {after} (Main Camera, tag MainCamera, AudioListener); removed [{string.Join(", ", removed)}] {extra}";
+        }
+
+        private static float XZ(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+
+        /// <summary>Camera at yaw/pitch, distance and target so the points fill a 16:9 frame up to the margin on the binding side,
+        /// centred. Returns the frame share for the log.</summary>
+        public static string Fit(Camera cam, List<Vector3> pts, float yaw, float pitch, float margin)
+        {
+            cam.aspect = 16f / 9f;
+            var rot = Quaternion.Euler(pitch, yaw, 0);
+            var fwd = rot * Vector3.forward;
+            var b = new Bounds(pts[0], Vector3.zero); foreach (var p in pts) b.Encapsulate(p);
+            var target = b.center;
+            Rect v = default;
+            for (var pass = 0; pass < 5; pass++)
+            {
+                float lo = 1, hi = 600;
+                for (var i = 0; i < 40; i++)
+                {
+                    var d = (lo + hi) / 2;
+                    cam.transform.SetPositionAndRotation(target - fwd * d, rot);
+                    v = Viewport(cam, pts);
+                    if (v.xMin >= margin && v.xMax <= 1 - margin && v.yMin >= margin && v.yMax <= 1 - margin) hi = d; else lo = d;
+                }
+                cam.transform.SetPositionAndRotation(target - fwd * hi, rot);
+                v = Viewport(cam, pts);
+                var h = 2 * hi * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad); var w = h * cam.aspect;
+                target += cam.transform.right * ((v.center.x - 0.5f) * w) + cam.transform.up * ((v.center.y - 0.5f) * h);
+            }
+            v = Viewport(cam, pts);
+            cam.ResetAspect();
+            return $"fit: x {v.xMin:P0}-{v.xMax:P0} y {v.yMin:P0}-{v.yMax:P0}, cam {cam.transform.position.ToString("F2")} rot ({pitch}, {yaw})";
+        }
+
+        private static Rect Viewport(Camera cam, List<Vector3> pts)
+        {
+            float x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+            foreach (var p in pts)
+            {
+                var q = cam.WorldToViewportPoint(p);
+                if (q.z <= 0) return Rect.MinMaxRect(-1, -1, 2, 2);
+                x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); y0 = Mathf.Min(y0, q.y); y1 = Mathf.Max(y1, q.y);
+            }
+            return Rect.MinMaxRect(x0, y0, x1, y1);
+        }
+
+        /// <summary>World vertices (every 2nd) of the triangle meshes under t, LOD1 nodes and media wire overlays excluded.</summary>
+        private static List<Vector3> MeshPoints(Transform t)
+        {
+            var pts = new List<Vector3>();
+            foreach (var mf in t.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || mf.name.EndsWith("_Low1") || mf.name == "Wire") continue;
+                var m = mf.transform.localToWorldMatrix; var vs = mf.sharedMesh.vertices;
+                for (var i = 0; i < vs.Length; i += 2) pts.Add(m.MultiplyPoint3x4(vs[i]));
+            }
+            foreach (var tm in t.GetComponentsInChildren<TextMesh>())
+                { var rb = tm.GetComponent<Renderer>().bounds; pts.Add(rb.min); pts.Add(rb.max); }
+            return pts;
         }
 
         private static Bounds Bounds(Transform t)

@@ -214,6 +214,8 @@ CLUSTERS = {
     'L':  (192, 0.34, 0.46, 0.34, 16),
     'R':  (348, 0.34, 0.46, 0.34, 17),
     'C':  (255, 0.27, 0.47, 0.34, 18),
+    # STORE rework (2026-12-04): centre drop closes the hole between ML / MR / C seen from the top
+    'M':  (270, 0.10, 0.60, 0.30, 19),
 }
 # stems: name -> (base azimuth, mid point (curve passes it at t=0.5), end cluster). 6 curved 8-sided stems, 4 segments.
 STEMS = {
@@ -228,10 +230,10 @@ STEM_SEG = 4                                 # 4 segments (5 rings) per stem
 STEM_R = (0.025, 0.015)                      # Ø0.05 -> Ø0.03
 STEM_BASE_R, STEM_BASE_Z = 0.03, 0.05        # stem bases inside the stump (stump top z 0.10)
 # side shoots: (parent stem, t on parent, mid point, end point). 6-sided, 2 segments, each ends in a bloom.
-SHOOTS = {
-    'S1': ('TR', 0.70, pol(45, 0.34, 0.86), pol(58, 0.38, 0.97)),
-    'S2': ('ML', 0.70, pol(232, 0.36, 0.66), pol(240, 0.44, 0.76)),
-}
+# STORE rework (2026-12-04): the two shoots S1/S2 read as bare stems poking out of the crown (back, left) -> removed;
+# their two blooms moved onto the back of the crown (BACK_BLOOMS). Was:
+#   'S1': ('TR', 0.70, pol(45, 0.34, 0.86), pol(58, 0.38, 0.97)), 'S2': ('ML', 0.70, pol(232, 0.36, 0.66), pol(240, 0.44, 0.76))
+SHOOTS = {}
 SHOOT_R = (0.016, 0.0125)
 # blooms on clusters: (cluster, tangential offset, radial offset, tilt deg outward, extra tilt along the tangent deg)
 BLOOMS = [
@@ -241,8 +243,14 @@ BLOOMS = [
 ]
 # closed buds: (cluster, tangential offset, radial offset, tilt)
 BUDS = [('L', -0.09, 0.03, 20), ('MR', 0.08, 0.02, 18)]
+# STORE rework (2026-12-04): blooms / buds on the BACK (+Y) half of the crown, so back:front >= 2:3.
+# (cluster, azimuth deg of the surface point seen from the cluster centre, elevation deg, extra lift of the bloom axis)
+BACK_BLOOMS = [('T', 100, 30, 1.0), ('TL', 112, 32, 1.0), ('R', 55, 30, 1.0)]
+BACK_BUDS = [('L', 140, 30, 1.0)]
 # leaf tufts: (cluster, azimuth offset deg from the cluster's outward direction, seed)
-TUFTS = [('TL', 30, 21), ('MR', -35, 22), ('C', 40, 23)]
+# STORE rework (2026-12-04): the sharp leaf tufts stuck out of the outline (stray leaves top-left) -> removed. Was:
+#   [('TL', 30, 21), ('MR', -35, 22), ('C', 40, 23)]
+TUFTS = []
 
 
 def cpos(name):
@@ -305,13 +313,28 @@ def build_rose_bush():
         a = Matrix.Rotation(math.radians(tilt), 3, tan) @ Vector((0, 0, 1))
         comp[f'Bud_{cn}{i}'] = closed_bud(P, hit, a, spin=math.radians(az))
         if not inside(bvh[cn], hit - a * 0.03): print(f'  WARNING bud {cn}{i}: base outside its cluster')
+    def side_hit(cn, az_s, el):
+        az, r, z, D, s = CLUSTERS[cn]
+        dirn = Vector((math.cos(math.radians(el)) * math.cos(math.radians(az_s)),
+                       math.cos(math.radians(el)) * math.sin(math.radians(az_s)), math.sin(math.radians(el))))
+        return bvh[cn].ray_cast(cpos(cn) + dirn * D, -dirn)[0], dirn
+    for i, (cn, az_s, el, lift) in enumerate(BACK_BLOOMS):
+        hit, dirn = side_hit(cn, az_s, el)
+        a = (dirn + Vector((0, 0, lift))).normalized()
+        comp[f'Bloom_{cn}B{i}'] = rose_bloom_v2(P, hit, a, spin=math.radians(az_s)); nb += 1
+        if not inside(bvh[cn], hit - a * 0.05): print(f'  WARNING back bloom {cn}B{i}: calyx apex outside its cluster')
+    for i, (cn, az_s, el, lift) in enumerate(BACK_BUDS):
+        hit, dirn = side_hit(cn, az_s, el)
+        a = (dirn + Vector((0, 0, lift))).normalized()
+        comp[f'Bud_{cn}B{i}'] = closed_bud(P, hit, a, spin=math.radians(az_s))
+        if not inside(bvh[cn], hit - a * 0.03): print(f'  WARNING back bud {cn}B{i}: base outside its cluster')
     for i, (cn, daz, seed) in enumerate(TUFTS):
         az, r, z, D, s = CLUSTERS[cn]
         out = pol(az + daz, 1.0, 0.0)
         dirn = (out + Vector((0, 0, 0.55))).normalized()                # upper side of the drop
         hit = bvh[cn].ray_cast(cpos(cn) + dirn * D, -dirn)[0]
         comp[f'Tuft_{cn}{i}'] = leaf_tuft(P, hit, out, seed=seed)
-    print('  blooms', nb, '| buds', len(BUDS), '| tufts', len(TUFTS))
+    print('  blooms', nb, '| buds', len(BUDS) + len(BACK_BUDS), '| tufts', len(TUFTS))
     for cn in list(comp):
         P.comp.append((cn, comp[cn], False))
     return P
@@ -375,7 +398,18 @@ def part_tris(P):
 
 def build():
     colls = clear_own(); coll = colls[0]
-    img = pc.atlas_image(ATLAS_TEX, os.path.join(ART, 'Textures', ATLAS_TEX), PAL_F)
+    # STORE rework (2026-12-04): atlas F is shared by the pack -> loaded read only and checked against PAL_F
+    # (was pc.atlas_image(), which regenerated and saved the PNG on every build)
+    path = os.path.join(ART, 'Textures', ATLAS_TEX)
+    img = bpy.data.images.get(ATLAS_TEX)
+    if img is None or os.path.normcase(os.path.abspath(bpy.path.abspath(img.filepath))) != os.path.normcase(path):
+        img = bpy.data.images.load(path, check_existing=True)
+    px = list(img.pixels[:]); bad = []
+    for s, h in enumerate(PAL_F):
+        col, row = s % 4, s // 4; i = (((3 - row) * 64 + 32) * 256 + col * 64 + 32) * 4
+        want = [int(h[k:k + 2], 16) for k in (1, 3, 5)]; got = [round(c * 255) for c in px[i:i + 3]]
+        if max(abs(a - b) for a, b in zip(want, got)) > 2: bad.append((s, h, got))
+    print('  atlas F (read only)', path, 'palette mismatches', bad)
     mat = pc.material(ATLAS_MAT, img)
     bsdf = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     bsdf.inputs['Roughness'].default_value = 0.85                     # Smoothness ~0.15 (STYLE.md)
@@ -384,7 +418,7 @@ def build():
     pt = part_tris(P)
     ov_cc = overlaps(P, 'Cluster_', 'Cluster_'); ov_bb = overlaps(P, 'Bloom_', 'Bloom_')
     ov_bc = [(a, b) for a, b in overlaps(P, 'Bloom_', 'Cluster_')
-             if b.startswith('Cluster_') and a[6:].rstrip('0123456789') != b[8:]]
+             if b.startswith('Cluster_') and a[6:].rstrip('0123456789').removesuffix('B') != b[8:]]
     ob = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=tuple(nm for nm, _, _ in P.comp))
     bpy.context.view_layer.update()
     tot = pc.report({P.name: ob})

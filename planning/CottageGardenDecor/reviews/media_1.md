@@ -1,3 +1,5 @@
+Исторический документ — актуальная карточка: AssetStore/CottageGardenDecor/PACKAGE_METADATA.md (2026-12-04)
+
 # Review media_1 (Э12 media acceptance, 2026-11-26)
 
 Checked: exact pixel sizes of all 16 PNG in `AssetStore/CottageGardenDecor/Media/final/`; Card 1260 and 420 px, Icon 160 / 60 px (downscaled and viewed); all galleries at 100 %; texts against the Media section of PACKAGE_METADATA.md; labels of 06/06b/11 against `*_labels.json`; atlas swatches against `Assets/CottageGardenDecor/Art/Textures/FMS_Garden_Atlas{A,F}.png` (both 256x256, 16 colours = the 4x4 swatches shown, real); plate colours by pixel (#20242A, #C8473B correct); series comparison with Farm Machinery Card/Cover (same plate/accent/3D badge system, same title style).

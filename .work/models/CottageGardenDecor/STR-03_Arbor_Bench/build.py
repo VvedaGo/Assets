@@ -3,19 +3,19 @@
 # Headless:
 #   set PYTHONUTF8=1 & set PYTHONDONTWRITEBYTECODE=1
 #   blender.exe --background --factory-startup --python build.py -- STR-03 build|export|verify
-#   build  = build the model + printed checks + check renders to %TEMP%/assetnew_check/STR-03/
-#   export = build + FBX (+ .fbm) + collection-only .blend (for make_lod1.py) + ONE preview + FBX re-import verify
-#            + geometry dump (JSON, SHA1 for the live/headless comparison)
-#   verify = only re-import the FBX in art/ (run after make_lod1.py, which rewrites the FBX with _Low1 children)
+#   build  = build LOD0 + LOD1 + printed checks + check renders to %TEMP%/assetnew_check/STR-03/
+#            (reference view, 3/4, 128 px thumb, front/back/left/right/top sheet, LOD0 | LOD1 close-ups 3/4 and front)
+#   export = build LOD0 + LOD1 + FBX (+ .fbm) + collection-only .blend + FBX re-import verify + geometry dump
+#            (JSON, SHA1 for the live/headless comparison). `export preview` also re-renders the ONE preview (only
+#            needed when the LOD0 look changes).
+#   verify = only re-import the FBX in art/
 #   dump   = build + geometry dump only (live: compare with the headless export)
-#   LOD1 (catalogue: yes):
-#     blender.exe --background --factory-startup --python-expr "import sys; sys.dont_write_bytecode=True"
-#       --python Tools/blender/make_lod1.py -- --art <ABSOLUTE repo>/art/CottageGardenDecor FMS_Garden_Arbor_Bench
+#   LOD1 (STORE-05/06, PIPE-08) is AUTHORED here: parts <asset>_<Part>_Low1, direct root children, same pivot, written
+#   by the same export command. Do NOT run Tools/blender/make_lod1.py over this model.
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\STR-03_Arbor_Bench\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['STR-03', 'build']})
-#   Live mode touches only the collection STR-03_Arbor_Bench. Headless the collection is named FMS_Garden_Arbor_Bench
-#   (make_lod1.py looks the collection up by the asset name).
+#   Live mode touches only the collection STR-03_Arbor_Bench. Headless the collection is named FMS_Garden_Arbor_Bench.
 # Axes (Blender): X = across (Unity X), -Y = front / open side (Unity +Z, FBX -Z forward), Z = up (Unity Y).
 #   Spec (Unity) back wall Z = -0.34 -> Blender Y = +0.34; seat front edge Z +0.30 -> Blender Y = -0.30.
 # Pivot: centre of the footprint on the ground.
@@ -49,6 +49,7 @@ LIVE = 'LIVE_ARGS' in globals()
 ARGS = globals().get('LIVE_ARGS') or (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ID = ARGS[0] if ARGS else 'STR-03'
 MODE = ARGS[1] if len(ARGS) > 1 else 'build'
+WITH_PREVIEW = 'preview' in ARGS[2:]
 COLL = 'STR-03_Arbor_Bench' if LIVE else NAME
 
 # ---- dimensions (spec prompts/STR-03.3d.md; reference planning/CottageGardenDecor/references/STR-03.png, see notes.md) ----
@@ -72,6 +73,8 @@ SIDE_Y, SIDE_Z0, SIDE_Z1 = 0.282, 0.15, 1.94                   # side panels X =
 BACK_X, BACK_Y, BACK_Z0, BACK_Z1 = 0.782, 0.34, 0.44, 1.94     # back panel: bottom 1 cm inside the seat (lattice starts at the seat)
 SLAT_W, SLAT_GAP, SLAT_D = 0.05, 0.10, 0.03                    # 0.05 slats (MOD-01 / reference), 0.10 clear gaps, 45 deg
 PITCH = (SLAT_W + SLAT_GAP) * math.sqrt(2)                     # spacing of the slat lines measured along the vertical
+TRI_FRONT, TRI_REAR, TRI_H = 0.022, 0.008, 0.016                # LOD1 triangular slats: flat-face depth of the front / rear family
+                                                               # on the panel's main side (as LOD0 front faces), ridge height
 # bench (seat height 0.45 = functional)
 SEAT_X, SEAT_Y0, SEAT_Y1, Z_SEAT0, Z_SEAT1 = 0.79, -0.30, 0.32, 0.38, 0.45   # 0.07 slab (reference), post to post, front edge -> into the back rim
 LEG_X, LEG_W, LEG_YF, LEG_YR = 0.62, 0.09, -0.24, 0.255        # 4 legs 0.09 square (centres; reference ~0.09)
@@ -106,10 +109,14 @@ def clip_line(q0, d, poly):
     return (l0, l1) if l1 > l0 else None
 
 
-def lattice(P, cname, inner, embed, uc, v0, to3d, depth_ref, layers, slot):
+def lattice(P, cname, inner, embed, uc, v0, to3d, depth_ref, layers, slot, tri=False, main=1):
     """the shared lattice (as STR-01 / MOD-01): 45 deg slats, real gaps, two layers (A up-right, B up-left) crossing
     with an overlap in depth; slat ends cut square half-way inside the rim. inner = visible opening (convex CCW, 2D u/v),
-    embed = the same grown into the rim. to3d(u, v, depth) -> 3D. layers = (depth centre A, depth centre B, half depth)."""
+    embed = the same grown into the rim. to3d(u, v, depth) -> 3D. layers = (depth centre A, depth centre B, half depth).
+    tri = LOD1: triangular slats (8 tris instead of 12). Both families turn their full-width flat face to the panel's
+    MAIN side (main = +-1 along depth: outside for the side panels, towards the seat for the back panel) at the depths of
+    the LOD0 front faces, so the main side looks as LOD0; the ridges (33 deg) show only on the other side, uniformly on
+    both families. The families still cross with 2 mm depth overlap."""
     dA, dB, hd = layers; n = 0
     for fam, d, dc in (('A', (1 / math.sqrt(2), 1 / math.sqrt(2)), dA), ('B', (-1 / math.sqrt(2), 1 / math.sqrt(2)), dB)):
         for k in range(-40, 41):
@@ -117,8 +124,13 @@ def lattice(P, cname, inner, embed, uc, v0, to3d, depth_ref, layers, slot):
             vis = clip_line(q0, d, inner); emb = clip_line(q0, d, embed)
             if vis is None or emb is None or vis[1] - vis[0] < 0.04: continue
             p0 = (q0[0] + d[0] * emb[0], q0[1] + d[1] * emb[0]); p1 = (q0[0] + d[0] * emb[1], q0[1] + d[1] * emb[1])
-            prof = [(hd, SLAT_W / 2), (-hd, SLAT_W / 2), (-hd, -SLAT_W / 2), (hd, -SLAT_W / 2)]
-            pc.sweep(P, cname, to3d(p0[0], p0[1], dc), to3d(p1[0], p1[1], dc), prof, [(0, 1, 0), (1, 1, 0)],
+            if tri:
+                base = main * (TRI_FRONT if dc * main > 0 else TRI_REAR); dcs = 0.0
+                prof = [(base, SLAT_W / 2), (base - main * TRI_H, 0.0), (base, -SLAT_W / 2)]
+            else:
+                dcs = dc
+                prof = [(hd, SLAT_W / 2), (-hd, SLAT_W / 2), (-hd, -SLAT_W / 2), (hd, -SLAT_W / 2)]
+            pc.sweep(P, cname, to3d(p0[0], p0[1], dcs), to3d(p1[0], p1[1], dcs), prof, [(0, 1, 0), (1, 1, 0)],
                      slot, slot, slot, ref=depth_ref)
             n += 1
     return n
@@ -135,8 +147,9 @@ def z_top(x):
     return Z_C + math.sqrt(R_TOP ** 2 - x * x)
 
 
-def rafter_outline():
-    """CCW (x, z): flat seats on the post tops, inner arc (radius R-0.10) between them, top arc (8 segments)"""
+def rafter_outline(n=RAF_N):
+    """CCW (x, z): flat seats on the post tops, inner arc (radius R-0.10) between them, top arc (n segments; LOD1: 4)"""
+    RAF_N = n
     ri = R_TOP - RAF_H
     a_in = math.asin(RAF_XI / ri); a_top = math.asin(RAF_X / R_TOP)
     inner = [(ri * math.sin(-a_in + 2 * a_in * k / RAF_N), Z_C + ri * math.cos(-a_in + 2 * a_in * k / RAF_N)) for k in range(RAF_N + 1)]
@@ -159,17 +172,40 @@ def panel_ring_xz(P, yc, x, z0, z1):
 
 
 # ---------------- parts ----------------
-def build_frame():
-    P = Part('Frame')
+def seat_on_polyline(x, top):
+    """LOD1: point and upward normal of the straight-chord top polyline [(x, z)] at x (crown vertex: horizontal)"""
+    pts = sorted(top)
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        if x0 - 1e-9 <= x <= x1 + 1e-9:
+            if abs(x) < 1e-9: return Vector((0.0, max(z0, z1))), Vector((0.0, 1.0))
+            t = Vector((x1 - x0, z1 - z0)).normalized()
+            return Vector((x, z0 + (z1 - z0) * (x - x0) / (x1 - x0))), Vector((-t.y, t.x))
+    raise ValueError(x)
+
+
+def build_frame(lod=0):
+    """LOD1: posts plain 4-sided boxes (no chamfer), rafters = 4 straight chords (top and inner arc), cross slats the
+    same 0.06 boxes seated flat on their chord (8 mm), tops at the crown unchanged (2.30)"""
+    P = Part('Frame' if lod == 0 else 'Frame_Low1')
     for sx in (-1, 1):
         for sy in (-1, 1):
-            pc.rect_prism(P, 'Posts', sx * POST_X, sy * POST_Y, POST_W, POST_W, POST_C, [(0.0, 0), (Z_POST_TOP, 0)],
-                          WHITE, WHITE, WHITE, ground=True)
-    out = rafter_outline()
+            if lod == 0:
+                pc.rect_prism(P, 'Posts', sx * POST_X, sy * POST_Y, POST_W, POST_W, POST_C, [(0.0, 0), (Z_POST_TOP, 0)],
+                              WHITE, WHITE, WHITE, ground=True)
+            else:
+                h = POST_W / 2
+                obox(P, 'Posts', sx * POST_X - h, sx * POST_X + h, sy * POST_Y - h, sy * POST_Y + h, 0.0, Z_POST_TOP,
+                     WHITE, WHITE, WHITE, ground=True)
+    nseg = RAF_N if lod == 0 else 4
+    out = rafter_outline(nseg)
+    top = out[-(nseg + 1):]
     for sy in (-1, 1):
         xz_plate(P, 'Rafters', out, sy * POST_Y - RAF_T / 2, sy * POST_Y + RAF_T / 2, WHITE)
     for x in XSL_XS:                                   # radial on the rafter circle, seated XSL_SEAT
-        p = Vector((x, z_top(x))); nrm = (p - Vector((0.0, Z_C))).normalized()
+        if lod == 0:
+            p = Vector((x, z_top(x))); nrm = (p - Vector((0.0, Z_C))).normalized()
+        else:
+            p, nrm = seat_on_polyline(x, top)
         c = p + nrm * (XSL_W / 2 - XSL_SEAT)
         e1 = Vector((nrm.x, 0, nrm.y)); h = XSL_W / 2
         prof = [(h, h), (-h, h), (-h, -h), (h, -h)]
@@ -178,8 +214,11 @@ def build_frame():
     return P
 
 
-def build_panels():
-    P = Part('Panels')
+def build_panels(lod=0):
+    """LOD1: rims and side lattices = LOD0 (both faces of the side panels are seen in the main 3/4 views; triangular
+    slats there made the inner face stripy); back lattice with triangular slats, flat faces towards the seat (the
+    front view is unchanged, the ridges show only from behind the arbor)"""
+    P = Part('Panels' if lod == 0 else 'Panels_Low1'); tri = lod == 1
     # side panels in the YZ plane on the post axis X = +-0.84
     yi, z0i, z1i = SIDE_Y - RIM_W, SIDE_Z0 + RIM_W, SIDE_Z1 - RIM_W
     e = RIM_W / 2
@@ -196,12 +235,13 @@ def build_panels():
     inner = [(-xi, z0i), (xi, z0i), (xi, z1i), (-xi, z1i)]
     embed = [(-xi - e, z0i - e), (xi + e, z0i - e), (xi + e, z1i + e), (-xi - e, z1i + e)]
     lattice(P, 'LatticeBack', inner, embed, 0.0, (z0i + z1i) / 2, lambda u, v, dd: Vector((u, BACK_Y + dd, v)),
-            (0, 1, 0), (0.007, -0.007, SLAT_D / 2), WHITE)
+            (0, 1, 0), (0.007, -0.007, SLAT_D / 2), WHITE, tri, -1)
     return P
 
 
-def build_bench():
-    P = Part('Bench')
+def build_bench(lod=0):
+    """already straight boxes: LOD1 = the same boxes (the decimated draft had skewed leg shards)"""
+    P = Part('Bench' if lod == 0 else 'Bench_Low1')
     obox(P, 'Seat', -SEAT_X, SEAT_X, SEAT_Y0, SEAT_Y1, Z_SEAT0, Z_SEAT1, WOOD, WOOD, WOOD)
     h = LEG_W / 2
     for sx in (-1, 1):
@@ -294,7 +334,7 @@ def snap_report(obs, ems):
     pts = [o.matrix_world @ v.co for o in obs for v in o.data.vertices]
     lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
     em = {ekey(o): o.matrix_world.translation for o in ems}
-    bo = next(o for o in obs if o.name.endswith('_Bench'))
+    bo = next(o for o in obs if o.name.endswith('_Bench') or o.name.endswith('_Bench_Low1'))
     seat_top = max((bo.matrix_world @ v.co).z for v in bo.data.vertices)
     clear_h = Z_C + math.sqrt((R_TOP - RAF_H) ** 2 - RAF_XI ** 2)      # rafter underside at the opening edge (lowest point)
     print(f'  INFO front clear height under the arch (opening edge) {clear_h:.3f}, at the centre {Z_CROWN - RAF_H:.3f}; '
@@ -317,25 +357,36 @@ def snap_report(obs, ems):
     return ok
 
 
+def build_lod(lod, coll, mat, root, ems):
+    print(f'---- LOD{lod} ----')
+    obs, tris = {}, {}
+    for P, skip in ((build_frame(lod), ()), (build_panels(lod), ('LatticeBack',)), (build_bench(lod), ())):
+        tris[P.name] = part_tris(P)
+        obs[P.name] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=skip)
+    bpy.context.view_layer.update()
+    tot = pc.report(obs)
+    print(f'  LOD{lod} tris per component:', tris)
+    for o in obs.values(): pc.coplanar_overlaps(o)
+    print(f'  LOD{lod} coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
+    part_contacts(obs)
+    snap_report(list(obs.values()), ems)
+    return obs, tot
+
+
 def build():
     coll = clear_own()
     img, mat = atlas_and_material()
     root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
-    obs, tris = {}, {}
-    for P, skip in ((build_frame(), ()), (build_panels(), ('LatticeBack',)), (build_bench(), ())):
-        tris[P.name] = part_tris(P)
-        obs[P.name] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=skip)
     ems = empties(coll, root)
-    bpy.context.view_layer.update()
     print(f'== {NAME}')
-    tot = pc.report(obs)
-    print('  tris per component:', tris)
-    print(f'  budget {BUDGET} ->', 'OK' if tot <= BUDGET else f'OVER x{tot / BUDGET:.2f}')
-    for o in obs.values(): pc.coplanar_overlaps(o)
-    print('  coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
-    part_contacts(obs)
-    snap_report(list(obs.values()), ems)
-    return coll, root, obs, ems, img, mat
+    obs, t0 = build_lod(0, coll, mat, root, ems)
+    obs1, t1 = build_lod(1, coll, mat, root, ems)
+    print(f'  budget {BUDGET}: LOD0 {t0}', 'OK' if t0 <= BUDGET else f'OVER x{t0 / BUDGET:.2f}',
+          f'| LOD1 {t1} = {100 * t1 / t0:.0f}% of LOD0')
+    allo = list(obs.values()) + list(obs1.values())
+    print('  smooth faces', sum(p.use_smooth for o in allo for p in o.data.polygons), '| materials',
+          sorted({m.name for o in allo for m in o.data.materials}))
+    return coll, root, obs, obs1, ems, img, mat
 
 
 def geom_dump(obs, path):
@@ -437,23 +488,52 @@ def export_one(coll, root, ems, fbx):
 
 VIEW_REF = (0.42, -0.91, 0.58)                     # reference: front-right (rear posts shift right), ~30 deg above
 VIEW_PREVIEW = (0.85, -1.25, 0.75)                 # series preview 3/4 (~25 deg, as STR-01), same side as the reference
+VIEWS = {'front': (0.0, -1.0, 0.18), 'back': (0.0, 1.0, 0.18), 'left': (-1.0, 0.0, 0.18), 'right': (1.0, 0.0, 0.18),
+         'top': (0.0, -0.001, 1.0), '34': VIEW_PREVIEW}
+
+
+def sheet(paths, out, cols):
+    """glue same-size PNG renders into one sheet (check images only, %TEMP%)"""
+    import numpy as np
+    ims = [bpy.data.images.load(q, check_existing=False) for q in paths]
+    w, h = ims[0].size; rows = (len(ims) + cols - 1) // cols
+    big = np.ones((rows * h, cols * w, 4), dtype=np.float32)
+    for i, im in enumerate(ims):
+        a = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        r, c = divmod(i, cols); big[(rows - 1 - r) * h:(rows - r) * h, c * w:(c + 1) * w] = a
+    out_im = bpy.data.images.new('TMP_STR03_Sheet', cols * w, rows * h, alpha=True)
+    out_im.pixels.foreach_set(big.ravel()); out_im.filepath_raw = out; out_im.file_format = 'PNG'; out_im.save()
+    for im in ims + [out_im]: bpy.data.images.remove(im)
+    print('  sheet', out)
+
 
 if MODE == 'verify':
     pc.verify(os.path.join(ART, 'Meshes', NAME + '.fbx'))
 else:
-    coll, root, obs, ems, img, mat = build()
+    coll, root, obs, obs1, ems, img, mat = build()
     os.makedirs(CHECK_DIR, exist_ok=True)
-    objs = [root] + list(obs.values())
+    objs = [root] + list(obs.values()); objs1 = [root] + list(obs1.values())
+    tag = 'live' if LIVE else 'headless'
     if MODE == 'build':
-        tag = 'live' if LIVE else 'headless'
         render(objs, os.path.join(CHECK_DIR, f'STR-03_ref_{tag}.png'), VIEW_REF, res=(1254, 1254), fill_w=0.80, fill_h=0.85, lens=70)
-        render(objs, os.path.join(CHECK_DIR, f'STR-03_34_{tag}.png'), VIEW_PREVIEW)
         render(objs, os.path.join(CHECK_DIR, f'STR-03_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.85, fill_h=0.85)
+        vp = []
+        for k, d in VIEWS.items():                                     # STORE-04: all sides
+            q = os.path.join(CHECK_DIR, f'STR-03_{k}_{tag}.png'); vp.append(q)
+            render(objs, q, d, res=(700, 700), fill_w=0.86, fill_h=0.86, lens=None if k == 'top' else 70)
+        sheet(vp, os.path.join(CHECK_DIR, f'STR-03_views_{tag}.png'), 3)
+        lp = []
+        for k in ('34', 'front'):                                       # STORE-05: LOD0 | LOD1 close-ups
+            for lod, oo in (('lod0', objs), ('lod1', objs1)):
+                q = os.path.join(CHECK_DIR, f'STR-03_{k}_{lod}_{tag}.png'); lp.append(q)
+                render(oo, q, VIEWS[k], res=(900, 900), fill_w=0.95, fill_h=0.95)
+        sheet(lp, os.path.join(CHECK_DIR, f'STR-03_lod_{tag}.png'), 2)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbx = export_one(coll, root, ems, os.path.join(ART, 'Meshes', NAME + '.fbx'))
         save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), coll, mat, img)
-        render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
+        if WITH_PREVIEW: render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
         pc.verify(fbx)
     if MODE in ('export', 'dump'):
-        geom_dump(list(obs.values()) + ems, os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))
+        geom_dump(list(obs.values()) + list(obs1.values()) + ems,
+                  os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))

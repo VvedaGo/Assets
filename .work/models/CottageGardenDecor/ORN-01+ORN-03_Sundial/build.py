@@ -5,7 +5,7 @@
 #   blender.exe --background --factory-startup --python build.py -- <ORN-01|ORN-03> build|export|verify
 #   build  = build + printed checks (topology, coplanar, ground, contacts, tris, footprint) + check renders to
 #            %TEMP%/assetnew_check/<ID>/
-#   export = build + FBX (+ .fbm) per model (ORN-03 also _Planted) + collection-only .blend + ONE preview per ID
+#   export [var] = build + FBX (+ .fbm) per model (ORN-03 also _Planted; 'var' = only _Planted, base files untouched) + collection-only .blend + ONE preview per ID
 #            + (ORN-03) headless check render of _Planted + FBX re-import verify + geometry dump (JSON, SHA1 of all meshes)
 #   verify = only re-import the FBX in art/
 # Live (MCP execute_blender_code):
@@ -48,6 +48,7 @@ LIVE = 'LIVE_ARGS' in globals()
 ARGS = globals().get('LIVE_ARGS') or (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ID = ARGS[0] if ARGS else 'ORN-01'
 MODE = ARGS[1] if len(ARGS) > 1 else 'build'
+VAR_ONLY = len(ARGS) > 2 and ARGS[2] == 'var'   # export only the mesh variant (base files in art/ stay untouched)
 TAU = 2 * math.pi
 K8 = math.tan(math.pi / 8)
 
@@ -289,9 +290,15 @@ DROPS = [  # (az, r, D, z_bottom, seed): mound of faceted domed drops in the urn
 ]
 LEAF_D = 0.095                    # small leaf drops (ico sub 1 = 20 tris) along the hanging stems
 STEMS = [  # (az, z_end, bloom slots, bloom on the arc?, leaf drops at t along the hanging part) trailing stems over the lip
-    (-50.0, 0.900, (PINK_L, PINK, YELLOW), True, (0.30, 0.66)), (-39.0, 0.990, (WHITE, WHITE, YELLOW), False, (0.30, 0.66)),
-    (-130.0, 0.930, (PINK, PINK, YELLOW), True, (0.30, 0.66)), (-141.0, 1.000, (WHITE, WHITE, YELLOW), False, (0.30, 0.66)),
+    (-50.0, 0.900, (PINK_L, PINK, YELLOW), True, (0.30, 0.66)), (-39.0, 0.990, (WHITE, WHITE, YELLOW), False, (0.45,)),
+    (-130.0, 0.930, (PINK, PINK, YELLOW), True, (0.30, 0.66)), (-141.0, 1.000, (WHITE, WHITE, YELLOW), False, (0.45,)),
     (40.0, 0.950, (PINK_L, PINK, YELLOW), False, (0.45,)), (130.0, 0.960, (WHITE, WHITE, YELLOW), False, ()),
+]
+STEM_N = 6                        # STORE rework: 6-sided stems, 3 segments (same tris as the old 8-sided 2-segment rods)
+STEM_TWIST = (-12.0, -4.0, 0.0, 0.0)  # azimuth offsets of the 4 path points: the stem curls sideways over the lip, then
+                                      # hangs straight (a twist on the hanging part pushed leaves past the 0.60 footprint)
+BACK_BLOOMS = [  # STORE rework: 2 blooms on the back of the mound (audit: back side almost bare); (az, slots, spin deg)
+    (72.0, (PINK_L, PINK, YELLOW), 12.0), (104.0, (WHITE, WHITE, YELLOW), 31.0),
 ]
 CUP_PINK, CUP_WHITE, CUP_DEEP = (PINK_L, PINK, YELLOW), (WHITE, WHITE, YELLOW), (PINK, PINK, YELLOW)
 
@@ -301,8 +308,12 @@ def pol(az, r, z):
 
 
 def stem_path(az, z_end):
-    """2 segments: from inside the foliage mound over the lip edge, then hanging down past the belly"""
-    return [pol(az, 0.205, LIP_TOP + 0.022), pol(az, 0.318, LIP_TOP + 0.026), pol(az, 0.288, z_end)]
+    """STORE rework (2026-12-04): 3 bent segments instead of a straight radial rod over the lip: from inside the foliage
+    mound, cresting the lip top, down the outside of the lip band, then hanging along the belly; the azimuth drifts by
+    STEM_TWIST so the stem curls (top view: no straight spoke past the rim)"""
+    t = STEM_TWIST
+    return [pol(az + t[0], 0.228, LIP_TOP - 0.004), pol(az + t[1], 0.292, LIP_TOP + 0.020),
+            pol(az + t[2], 0.318, LIP_TOP - 0.055), pol(az + t[3], 0.288, z_end)]
 
 
 def plan_planting():
@@ -313,7 +324,7 @@ def plan_planting():
         drops.append((f'Drop_{i}', [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], slots))
         bm.free()
     for i, (az, z_end, cup, on_arc, leaves) in enumerate(STEMS):
-        path = stem_path(az, z_end); prims.append((f'Stem_{i}', 'rod', (path,)))
+        path = stem_path(az, z_end); prims.append((f'Stem_{i}', 'rod', (path, 0.015, STEM_N)))
         out = pol(az, 1.0, 0.0); side = pol(az + 90.0, 1.0, 0.0)
         a = (out * 0.85 + TOWARD * 0.35 + Vector((0, 0, -0.10))).normalized()
         prims.append((f'Bloom_{i}E', 'cup', (path[-1] + a * 0.008, a, math.radians(9 * i), cup)))
@@ -321,10 +332,13 @@ def plan_planting():
             p = path[0].lerp(path[1], 0.62); a2 = (out * 0.5 + TOWARD * 0.4 + Vector((0, 0, 0.8))).normalized()
             prims.append((f'Bloom_{i}A', 'cup', (p + a2 * 0.008, a2, math.radians(20 + 9 * i), CUP_DEEP if cup != CUP_DEEP else CUP_WHITE)))
         for k, t in enumerate(leaves):
-            c = path[1].lerp(path[2], t) + side * (0.020 * (1.0 if k % 2 == 0 else -1.0))
+            c = path[2].lerp(path[3], t) + side * (0.020 * (1.0 if k % 2 == 0 else -1.0))
             bm, slots = leaf_cluster(c, LEAF_D, 100 + 10 * i + k, H=0.75, noise=0.010, sub=1); bm.verts.index_update()
             drops.append((f'Drop_L{i}{k}', [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], slots))
             bm.free()
+    for i, (az, cup, spin) in enumerate(BACK_BLOOMS):
+        out = pol(az, 1.0, 0.0); a = (out * 0.75 + Vector((0, 0, 0.66))).normalized()
+        prims.append((f'Bloom_B{i}', 'cup', (pol(az, 0.228, LIP_TOP + 0.045), a, math.radians(spin), cup)))
     return drops, prims
 
 
@@ -351,6 +365,7 @@ VAR = CFG.get('var')
 COLL_VAR = (COLL + VAR) if VAR else None
 CHECK_DIR = os.path.join(os.environ.get('TEMP', '.'), 'assetnew_check', ID)
 VIEW_PREVIEW = (1.0, -1.25, 0.75)                # series preview 3/4 (front-right, ~30 deg), 70 mm
+SIDE_VIEWS = dict(front=(0, -1, 0.0001), back=(0, 1, 0.0001), left=(-1, 0, 0.0001), right=(1, 0, 0.0001), top=(0, -0.0001, 1))
 
 
 def part_tris(P):
@@ -594,16 +609,21 @@ else:
         if VAR:
             render(var_objs, os.path.join(CHECK_DIR, f'{ID}{VAR}_34_{tag}.png'), VIEW_PREVIEW)
             render(var_objs, os.path.join(CHECK_DIR, f'{ID}{VAR}_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.88, fill_h=0.88)
+            render(var_objs, os.path.join(CHECK_DIR, f'{ID}{VAR}_ref_{tag}.png'), CFG['view_ref'], res=(900, 900), fill_w=0.9, fill_h=0.9, lens=None)
+            for vn, vd in SIDE_VIEWS.items():                # STORE-04: front, back, left, right, top (orthographic)
+                render(var_objs, os.path.join(CHECK_DIR, f'{ID}{VAR}_v{vn}_{tag}.png'), vd, res=(700, 700), fill_w=0.85, fill_h=0.85, lens=None)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
-        fbx = export_keep_selection(NAME, R_['coll'], R_['root'], os.path.join(ART, 'Meshes', NAME + '.fbx'))
-        save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), R_['coll'], R_['mat'], R_['img'])
-        render(base_objs, os.path.join(ART, 'Previews', CFG['preview']), VIEW_PREVIEW)
+        fbx = None
+        if not VAR_ONLY:
+            fbx = export_keep_selection(NAME, R_['coll'], R_['root'], os.path.join(ART, 'Meshes', NAME + '.fbx'))
+            save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), R_['coll'], R_['mat'], R_['img'])
+            render(base_objs, os.path.join(ART, 'Previews', CFG['preview']), VIEW_PREVIEW)
         if VAR:
             fbx_v = export_keep_selection(NAME + VAR, R_['cv'], R_['vroot'], os.path.join(ART, 'Meshes', NAME + VAR + '.fbx'))
             save_lib(os.path.join(ART, 'Blend', NAME + VAR + '.blend'), R_['cv'], R_['mat'], R_['img'])
             render(var_objs, os.path.join(CHECK_DIR, f'{ID}{VAR}_check.png'), VIEW_PREVIEW)
-        pc.verify(fbx)
+        if fbx: pc.verify(fbx)
         if VAR: pc.verify(fbx_v)
     if MODE in ('export', 'dump'):
         geom_dump(R_['obs'] + (R_['vobs'] if VAR else []), os.path.join(CHECK_DIR, f'geom_{tag}.json'))

@@ -1,0 +1,104 @@
+{
+  "success": true,
+  "command": "command console",
+  "data": {
+    "command": "console",
+    "parameters": {
+      "tail": "200"
+    },
+    "result": {
+      "entries": [
+        {
+          "seq": 1,
+          "timestampUtc": "2026-12-04T17:51:39.923899Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph.",
+          "stackTrace": "UnityEditor.AssetPostprocessingInternal:PostprocessAllAssets (string[],string[],string[],string[],string[],bool)\n",
+          "seeded": false
+        },
+        {
+          "seq": 2,
+          "timestampUtc": "2026-12-04T17:51:39.9336612Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/Editor/Lighting/ProbeVolume/VirtualOffset/TraceVirtualOffset.urtshader.",
+          "stackTrace": "UnityEditor.AssetPostprocessingInternal:PostprocessAllAssets (string[],string[],string[],string[],string[],bool)\n",
+          "seeded": false
+        },
+        {
+          "seq": 3,
+          "timestampUtc": "2026-12-04T17:51:56.4718859Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph.",
+          "stackTrace": "UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)\n",
+          "seeded": false
+        },
+        {
+          "seq": 4,
+          "timestampUtc": "2026-12-04T17:51:56.4754983Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/Editor/Lighting/ProbeVolume/VirtualOffset/TraceVirtualOffset.urtshader.",
+          "stackTrace": "UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)\n",
+          "seeded": false
+        },
+        {
+          "seq": 5,
+          "timestampUtc": "2026-12-04T17:52:00.480086Z",
+          "level": "error",
+          "logType": "Exception",
+          "message": "DirectoryNotFoundException: Could not find a part of the path \"C:\\Users\\Sergv\\AppData\\Local\\Temp\\claude\\7a0e116d5fa480c3\\062772ef-7982-4023-bd79-41b214500eba\\scratchpad\\CGD_QA_2026-12-04\\Library\\PackageCache\\com.unity.visualscripting@191c0d7e3b69\\Editor\\VisualScripting.Core\\Dependencies\\YamlDotNet\\Unity.VisualScripting.YamlDotNet.dll\"",
+          "stackTrace": "\nSystem.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <41d29b352f6a475ab1bf7c6628b82790>:0)\nSystem.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) (at <41d29b352f6a475ab1bf7c6628b82790>:0)\n(wrapper remoting-invoke-with-check) System.IO.FileStream..ctor(string,System.IO.FileMode,System.IO.FileAccess,System.IO.FileShare)\nMono.Cecil.ModuleDefinition.GetFileStream (System.String fileName, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) (at <4e339395f8074c75847e518298d9c5fd>:0)\nMono.Cecil.ModuleDefinition.ReadModule (System.String fileName, Mono.Cecil.ReaderParameters parameters) (at <4e339395f8074c75847e518298d9c5fd>:0)\nMono.Cecil.AssemblyDefinition.ReadAssembly (System.String fileName, Mono.Cecil.ReaderParameters parameters) (at <4e339395f8074c75847e518298d9c5fd>:0)\nUnityEditor.AssemblyValidation.LoadAssemblyDefinitions (System.String[] assemblyPaths, System.String[] searchPaths) (at <49fcb209645d4ccfb3e373da32345d37>:0)\nUnityEditor.AssemblyValidation.ValidateAssemblies (System.String[] assemblyPaths, System.Boolean enableLogging) (at <49fcb209645d4ccfb3e373da32345d37>:0)\n",
+          "seeded": true
+        },
+        {
+          "seq": 6,
+          "timestampUtc": "2026-12-04T17:52:00.5792849Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph.",
+          "stackTrace": "UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)\n",
+          "seeded": false
+        },
+        {
+          "seq": 7,
+          "timestampUtc": "2026-12-04T17:52:00.5808256Z",
+          "level": "error",
+          "logType": "Error",
+          "message": "Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/Editor/Lighting/ProbeVolume/VirtualOffset/TraceVirtualOffset.urtshader.",
+          "stackTrace": "UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)\n",
+          "seeded": false
+        }
+      ],
+      "cursor": 7,
+      "session": "b109c0bf20924c99acaf4be3daed3f54",
+      "returned": 7,
+      "dropped": false,
+      "reset": false,
+      "counts": {
+        "error": 7,
+        "warn": 0,
+        "log": 0
+      },
+      "groundTruth": {
+        "sampledUtc": "2026-12-04T17:56:34.2133672Z",
+        "ageMs": 282,
+        "compilationFailed": false,
+        "compiling": false,
+        "consoleErrors": 7,
+        "consoleWarnings": 0,
+        "consoleLogs": 0,
+        "seeded": true
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7801,
+      "projectPath": "C:\\Users\\Sergv\\AppData\\Local\\Temp\\claude\\7a0e116d5fa480c3\\062772ef-7982-4023-bd79-41b214500eba\\scratchpad\\CGD_QA_2026-12-04"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

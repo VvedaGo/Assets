@@ -59,3 +59,11 @@ Closest approved model: PLT-01 `FMS_Garden_Rose_Bush` (same pack; preview and bu
 
 ## Owner note (2026-11-25, before build)
 - Tris budget raised: <= 1100 tris (was 700). Use it for a richer rose look matching the reworked PLT-01 (Fix 2 of PLT-01.3d.md): copy `rose_bloom_v2` (two petal rings, rim Ø0.11-0.12, ~70-90 tris) and the bumpier `leaf_cluster` from .work/models/CottageGardenDecor/PLT-01_Rose_Bush/build.py once PLT-01 Fix 2 is accepted; canes curved (4-6 smooth segments), a few closed buds. This note overrides the 34-tri bloom wording above.
+
+## STORE rework (2026-12-04)
+
+Audit `reviews/store_audit.md` §4. Changed in `.work/models/CottageGardenDecor/PLT-03_Rose_Climbing_Top/build.py` (details in its notes.md):
+- The two closed bud cones (floating spikes beside C2 / C4) removed.
+- Cane ends shortened from x ±0.66 to ±0.55 (no stubs under C1 / C5); right front gap narrowed.
+- Clusters larger / closer: every neighbour pair overlaps 0.048–0.133 m (printed check), the garland reads as one piece.
+- 1040 / 1100 tris, 1.560 × 0.555 × 0.507 m; SNAP contract, pivot, palette, `_Pink` unchanged.

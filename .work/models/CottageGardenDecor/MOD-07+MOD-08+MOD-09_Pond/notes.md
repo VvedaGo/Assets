@@ -114,3 +114,30 @@ above and remaining-difference 1 are superseded by this section.
   the assembled pond the corner continues the MOD-07 courses. Remaining: the reference's plain right face is not copied
   (spec + Fix 1 want blocks on both faces); palette greyer/cooler as the rest of the kit; the quoin's 0.204 short leg
   (0.21 incl. half joint) as asked by Fix 1.
+
+## STORE rework (2026-12-04) — audit store_audit.md §2/§4 MOD-07 / MOD-08 (STORE-01), MOD-09 unchanged
+
+FIX: MOD-07 and MOD-08 read as the same "box with coping" (and close to MOD-03); masonry only on one side.
+- MOD-07: half-pilasters 0.07 wide (A-11 light stone) at both ends, from the ground to the mortar bed (0.394), flush with
+  the coping face y 0.37 (2 cm proud of the blocks, 3 cm of the core), 6 mm short of the module end like the blocks →
+  in a run every 1 m node gets a 0.152 pilaster with a 12 mm joint. Face blocks shortened between the pilasters.
+  Inner (basin) face: masonry by tone (2 courses, joints at x 0.02 / −0.12 like the outer bond, A-12/A-11), flat on
+  y = 0 (contract: inner face on the grid line, water edge gap 0); bottom, inner coping band and end faces got the
+  matching vertices (explicit triangles, no T-junctions, no degenerate triangles).
+  NOT done: coping overhang on the basin side — it would hang over the water, break the inner-face contract and the
+  two lips would overlap at every inner corner. Pilasters are the "pilasters / overhang" alternative of the audit.
+- MOD-08: corner pier — the cap stone stands 0.05 above the edge coping (vertical faces to 0.50) and ends in a low
+  pyramid (apex 0.53 = 0.08 above the edge coping); bevel + flat top replaced by the pyramid. Butt faces x = 0 / y = 0
+  keep the MOD-07 end section below 0.45; above it the pier face shows. Quoin masonry on both outer faces unchanged.
+  Height 0.45 → 0.53 (catalogue size changes; the audit FIX asks for it).
+- Round 1 (live, both): views front/back/left/right/top + ref 3/4 + 128 px + 3×2 and 2×2 pond renders. Worst findings:
+  (1) MOD-07 pilasters flush with the coping, so the single-piece silhouette changes only at the ends; in a pond they
+  give a clear 1 m rhythm; (2) MOD-08 pyramid rises only 3 cm — the pier reads mainly by its thick 0.10 cap stone and
+  height; (3) inner masonry is by tone only and mostly under the water (0.38) in an assembled pond.
+- Checks: MOD-07 tris 112/120 (Shell 40, Pilasters 24, Blocks 48), MOD-08 76/80 (Shell 28, Blocks 48);
+  non-manifold/loose/degenerate 0, coplanar 0, worst gap 0, mirrorX 0 (MOD-07: pilasters only, the bond is asymmetric).
+  SNAP OK: MOD-07 bbox 1.0 × 0.37 × 0.45, inner face y = 0 (11 faces, nothing at y < 0), ends equal sections;
+  MOD-08 bbox 0.37 × 0.37 × 0.53, butt faces = MOD-07 end section; edge|edge gap 0, edge|corner|edge 0 overlaps / 0
+  z-fight; ponds 2×2 (16 pieces) and 3×2 (20 pieces): no interpenetration, water covers the interior exactly, inner
+  faces enclose the water with gap 0, no water steps. No LOD (catalogue). FBX re-import OK (112 / 76 tris, atlas A
+  found). Headless `export` SHA1 = live for both.

@@ -372,6 +372,9 @@ GameObject:
   m_Component:
   - component: {fileID: 731581259520343795}
   - component: {fileID: 3953578830467637327}
+  - component: {fileID: 1803464865060978001}
+  - component: {fileID: 2045800457475582486}
+  - component: {fileID: 7855316614151891411}
   m_Layer: 0
   m_Name: FMS_Garden_Pergola_Bay
   m_TagString: Untagged
@@ -424,6 +427,69 @@ LODGroup:
     - renderer: {fileID: 5859662593453771915}
     - renderer: {fileID: 5757034359380940819}
   m_Enabled: 1
+--- !u!65 &1803464865060978001
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5367959424041595274}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.18, y: 2.245, z: 0.18}
+  m_Center: {x: 3, y: 1.1225, z: 1.5}
+--- !u!65 &2045800457475582486
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5367959424041595274}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.18, y: 2.245, z: 0.18}
+  m_Center: {x: 3, y: 1.1225, z: -1.5}
+--- !u!65 &7855316614151891411
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5367959424041595274}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3, y: 0.38, z: 3.5}
+  m_Center: {x: 1.75, y: 2.43, z: 0}
 --- !u!1 &7173049214453291815
 GameObject:
   m_ObjectHideFlags: 0

@@ -51,3 +51,10 @@ Closest approved model: for `_Rose` blooms — PLT-01 `FMS_Garden_Rose_Bush` (sa
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+
+Audit `reviews/store_audit.md` §4, `_Rose` only. Changed in `.work/models/CottageGardenDecor/TOP-01+TOP-02+TOP-03+TOP-04_Topiary/build.py`:
+- The lower ring of 4 blooms (100° from the pole, tilted to the viewer → red wedges outside the ball) moved to 80°, axis on
+  the ball normal, cup sunk 0.032 into the ball: rose cups pressed into the surface.
+- `_Rose` 848 / 860 tris; TOP-01 base, TOP-02/03/04 unchanged (base FBX and preview not rewritten).

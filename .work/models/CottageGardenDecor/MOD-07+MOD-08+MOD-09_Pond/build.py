@@ -56,6 +56,16 @@ E_LIGHT = {(0, 1), (1, 0)}                   # (course, block index from -x)
 # MOD-08 (Fix 1, budget 80): per course a quoin wrapping the outer corner (0.21 on one face, 0.344 on the other) + a face
 # block (0.122) on the short side, pinwheel between the courses; shell 32 + 4 x 12 = 80 tris
 C_QUOIN = 0.21
+# STORE rework (2026-12-04, audit STORE-01: MOD-07/08 read as the same "box with coping" as MOD-03):
+#   MOD-07: half-pilasters (A-11, flush with the coping face 0.37, 2 cm proud of the blocks) at both ends -> a pilaster at
+#           every 1 m node of a run; masonry tones on the inner (basin) face too, flat on y = 0 (contract: inner face on
+#           the grid line, water edge gap 0). An inward coping overhang was rejected: it would hang over the water, break
+#           the inner-face contract and overlap at every inner corner.
+#   MOD-08: corner pier: the cap stone stands 0.05 above the edge coping (vertical faces to 0.50) and ends in a low
+#           pyramid (apex 0.53 = 0.08 above the edge coping). Bevel + flat top replaced by the pyramid (tris 80 -> 76).
+PIL_W = 0.07                                 # half-pilaster width at each MOD-07 end (12 mm joint at the node like the blocks)
+Z_MID = 0.20                                 # inner-face course line (centre of the outer bed joint)
+Z_PIER, Z_APEX = 0.50, 0.53                  # MOD-08 cap stone: vertical faces to 0.50, pyramid apex 0.53
 # MOD-09 water
 W_Z0, W_Z1 = 0.34, 0.38
 RIPPLE = {(1, 1): -0.004, (2, 1): -0.001, (1, 2): -0.002, (2, 2): -0.005}  # inner top vertices dz (<= +-0.005); only
@@ -102,22 +112,43 @@ def geo_edge():
     # section (y, z), closed: core part below z 0.40 (A-12), coping part above (A-11); the inner face y = 0 is split at
     # the coping underside so the coping band and the core show their own colour; one closed shell, inner face flat.
     yb, zb = COPE - BEV, Z_TOP - BEV
-    for x in (-0.5, 0.5):                                      # ends: core quad + coping polygon (fan, collinear base)
-        g.poly(S, [(x, 0, Z_CORE0), (x, CORE, Z_CORE0), (x, CORE, Z_COPE), (x, 0, Z_COPE)], STONE)
+    j0, j1 = E_JOINT[0], E_JOINT[1]
+    for x in (-0.5, 0.5):                                      # ends: core polygon (+ inner course vertex) + coping polygon
+        for t in cope_fan([(x, 0, Z_COPE), (x, 0, Z_MID), (x, 0, Z_CORE0), (x, CORE, Z_CORE0), (x, CORE, Z_COPE)]):
+            g.poly(S, t, STONE)
         for t in cope_fan([(x, 0, Z_COPE), (x, CORE, Z_COPE), (x, COPE, Z_COPE), (x, COPE, zb), (x, yb, Z_TOP), (x, 0, Z_TOP)]):
             g.poly(S, t, LIME)
-    sec = [((0, Z_CORE0), (CORE, Z_CORE0), STONE),            # bottom
-           ((CORE, Z_CORE0), (CORE, Z_COPE), STONE),          # core outer face (seen in the joints)
+    sec = [((CORE, Z_CORE0), (CORE, Z_COPE), STONE),          # core outer face (seen in the joints)
            ((CORE, Z_COPE), (COPE, Z_COPE), LIME),            # coping underside (overhang)
            ((COPE, Z_COPE), (COPE, zb), LIME),                # coping outer face
            ((COPE, zb), (yb, Z_TOP), LIME),                   # bevel 0.015 on the outer long top edge
-           ((yb, Z_TOP), (0, Z_TOP), LIME),                   # coping top
-           ((0, Z_TOP), (0, Z_COPE), LIME),                   # inner face, coping band
-           ((0, Z_COPE), (0, Z_CORE0), STONE)]                # inner face, core (flat, no relief)
+           ((yb, Z_TOP), (0, Z_TOP), LIME)]                   # coping top
     for (y0, z0), (y1, z1), sl in sec:
         g.poly(S, [(-0.5, y0, z0), (0.5, y0, z0), (0.5, y1, z1), (-0.5, y1, z1)], sl)
+    # bottom / inner coping band / inner core face: split at the inner masonry joints (explicit triangles where a face has
+    # collinear vertices, so no T-junctions and no degenerate triangles). Inner tones mirror the outer bond.
+    b0 = (-0.5, CORE, Z_CORE0)
+    for t in [(b0, (-0.5, 0, Z_CORE0), (j0, 0, Z_CORE0)), (b0, (j0, 0, Z_CORE0), (0.5, 0, Z_CORE0)),
+              (b0, (0.5, 0, Z_CORE0), (0.5, CORE, Z_CORE0))]:
+        g.poly(S, t, STONE)                                    # bottom
+    c0 = (0.5, 0, Z_TOP)
+    for t in [(c0, (-0.5, 0, Z_TOP), (-0.5, 0, Z_COPE)), (c0, (-0.5, 0, Z_COPE), (j1, 0, Z_COPE)),
+              (c0, (j1, 0, Z_COPE), (0.5, 0, Z_COPE))]:
+        g.poly(S, t, LIME)                                     # inner face, coping band
+    A = (-0.5, 0, Z_CORE0)
+    for t in [(A, (j0, 0, Z_CORE0), (j0, 0, Z_MID)), (A, (j0, 0, Z_MID), (j1, 0, Z_MID)), (A, (j1, 0, Z_MID), (-0.5, 0, Z_MID))]:
+        g.poly(S, t, STONE)                                    # inner core, lower course, block from -x (A-12)
+    g.poly(S, [(j0, 0, Z_CORE0), (0.5, 0, Z_CORE0), (0.5, 0, Z_MID), (j0, 0, Z_MID)], LIME)           # lower course, +x
+    g.poly(S, [(-0.5, 0, Z_MID), (j1, 0, Z_MID), (j1, 0, Z_COPE), (-0.5, 0, Z_COPE)], LIME)           # upper course, -x
+    B = (0.5, 0, Z_COPE)
+    for t in [(B, (j1, 0, Z_COPE), (j1, 0, Z_MID)), (B, (j1, 0, Z_MID), (j0, 0, Z_MID)), (B, (j0, 0, Z_MID), (0.5, 0, Z_MID))]:
+        g.poly(S, t, STONE)                                    # upper course, +x
+    e = 0.5 - G / 2 - PIL_W                                    # inner edge of the half-pilasters
+    for sx in (-1, 1):                                         # half-pilasters, light stone, ground to the mortar bed
+        g.box(f'Pilaster_{"L" if sx < 0 else "R"}', min(sx * e, sx * (0.5 - G / 2)), max(sx * e, sx * (0.5 - G / 2)),
+              BLK_BACK, COPE, 0.0, Z_COPE - G / 2, LIME)
     for c, (z0, z1) in enumerate(COURSES):
-        j = E_JOINT[c]; xs = [(-0.5 + G / 2, j - G / 2), (j + G / 2, 0.5 - G / 2)]
+        j = E_JOINT[c]; xs = [(-e + G, j - G / 2), (j + G / 2, e - G)]
         for b, (x0, x1) in enumerate(xs):
             sl = LIME if (c, b) in E_LIGHT else STONE; cn = f'Block_{c}{b}'
             g.box(cn, x0, x1, BLK_BACK, FACE, z0, z1, sl); blocks.append((cn, x1 - x0, sl))
@@ -131,16 +162,17 @@ def geo_corner():
     g.poly(S, [(0, 0, z0), (a, 0, z0), (a, a, z0), (0, a, z0)], STONE)                     # bottom
     g.poly(S, [(0, 0, z0), (0, a, z0), (0, a, zc), (0, 0, zc)], STONE)                     # inner x = 0, core
     g.poly(S, [(0, 0, z0), (a, 0, z0), (a, 0, zc), (0, 0, zc)], STONE)                     # inner y = 0, core
-    for t in cope_fan([(0, 0, zc), (0, a, zc), (0, c, zc), (0, c, zb), (0, b, zt), (0, 0, zt)]): g.poly(S, t, LIME)
-    for t in cope_fan([(0, 0, zc), (a, 0, zc), (c, 0, zc), (c, 0, zb), (b, 0, zt), (0, 0, zt)]): g.poly(S, t, LIME)
+    zp, za = Z_PIER, Z_APEX                                                                # STORE rework: pier cap
+    for t in cope_fan([(0, 0, zc), (0, a, zc), (0, c, zc), (0, c, zp), (0, 0, zp)]): g.poly(S, t, LIME)
+    for t in cope_fan([(0, 0, zc), (a, 0, zc), (c, 0, zc), (c, 0, zp), (0, 0, zp)]): g.poly(S, t, LIME)
     g.poly(S, [(a, 0, z0), (a, a, z0), (a, a, zc), (a, 0, zc)], STONE)                     # core outer x = 0.34
     g.poly(S, [(0, a, z0), (a, a, z0), (a, a, zc), (0, a, zc)], STONE)                     # core outer y = 0.34
     g.poly(S, [(a, 0, zc), (c, 0, zc), (c, c, zc), (0, c, zc), (0, a, zc), (a, a, zc)], LIME)   # coping underside (L)
-    g.poly(S, [(c, 0, zc), (c, c, zc), (c, c, zb), (c, 0, zb)], LIME)                      # coping outer x
-    g.poly(S, [(0, c, zc), (c, c, zc), (c, c, zb), (0, c, zb)], LIME)                      # coping outer y
-    g.poly(S, [(c, 0, zb), (c, c, zb), (b, b, zt), (b, 0, zt)], LIME)                      # bevel x (mitred)
-    g.poly(S, [(0, c, zb), (c, c, zb), (b, b, zt), (0, b, zt)], LIME)                      # bevel y
-    g.poly(S, [(0, 0, zt), (b, 0, zt), (b, b, zt), (0, b, zt)], LIME)                      # top
+    g.poly(S, [(c, 0, zc), (c, c, zc), (c, c, zp), (c, 0, zp)], LIME)                      # cap stone outer x
+    g.poly(S, [(0, c, zc), (c, c, zc), (c, c, zp), (0, c, zp)], LIME)                      # cap stone outer y
+    ap = (c / 2, c / 2, za)                                                                # low pyramid cap
+    for p0, p1 in (((0, 0, zp), (c, 0, zp)), ((c, 0, zp), (c, c, zp)), ((c, c, zp), (0, c, zp)), ((0, c, zp), (0, 0, zp))):
+        g.poly(S, [p0, p1, ap], LIME)
     # Fix 1 (review models_2): 2 blocks per course in a pinwheel = quoin wrapping the outer corner (full 0.344 on one face,
     # C_QUOIN on the other) + a face block of different length; the joint is on the x face in the bottom course and on the
     # y face in the top course. Tones alternate between the courses (bottom quoin A-12 / block A-11, top A-11 / A-12).
@@ -297,8 +329,8 @@ def snap_check():
         f'x {lo[0]:.3f}..{hi[0]:.3f} y(out) {lo[1]:.3f}..{hi[1]:.3f} z {lo[2]:.3f}..{hi[2]:.3f} (want +-0.5, 0..0.37, 0..0.45)')
     inner = [p for idx, _, cn in Fe for p in [Ve[i] for i in idx] if abs(p[1]) < 1e-9]
     infaces = [idx for idx, _, cn in Fe if all(abs(Ve[i][1]) < 1e-9 for i in idx)]
-    row('MOD-07 inner face flat on the grid line (y = 0, Unity Z = 0)', min(p[1] for p in Ve) > -1e-9 and len(infaces) == 2,
-        f'{len(infaces)} faces on y = 0 (core + coping band), nothing at y < 0')
+    row('MOD-07 inner face flat on the grid line (y = 0, Unity Z = 0)', min(p[1] for p in Ve) > -1e-9 and len(infaces) >= 2,
+        f'{len(infaces)} faces on y = 0 (masonry tones + coping band), nothing at y < 0')
     blk = [Ve[i] for idx, _, cn in Fe if cn.startswith('Block') for i in idx]
     row('MOD-07 blocks 0.01 proud, outer face 0.35, core 0.34', abs(max(p[1] for p in blk) - FACE) < 1e-9,
         f'block face {max(p[1] for p in blk):.3f}, core {CORE:.3f}, coping overhang {COPE - FACE:.3f}')
@@ -307,10 +339,11 @@ def snap_check():
     row('MOD-07 ends flat on x = +-0.5, equal sections (no notch)', endA == endB and not [p for p in Ve if abs(p[0]) > 0.5 + 1e-9],
         f'{len(endA)} section verts per end')
     lo, hi = bbox(Vc)
-    row('MOD-08 bbox / pivot = inner corner', all(abs(a - b) < 1e-6 for a, b in zip(lo + hi, [0, 0, 0, COPE, COPE, Z_TOP])),
-        f'x {lo[0]:.3f}..{hi[0]:.3f} y {lo[1]:.3f}..{hi[1]:.3f} z {lo[2]:.3f}..{hi[2]:.3f} (want 0..0.37 x 0..0.37 x 0..0.45)')
-    secC = {(round(p[1], 6), round(p[2], 6)) for p in Vc if abs(p[0]) < 1e-9}
-    secCy = {(round(p[0], 6), round(p[2], 6)) for p in Vc if abs(p[1]) < 1e-9}
+    row('MOD-08 bbox / pivot = inner corner', all(abs(a - b) < 1e-6 for a, b in zip(lo + hi, [0, 0, 0, COPE, COPE, Z_APEX])),
+        f'x {lo[0]:.3f}..{hi[0]:.3f} y {lo[1]:.3f}..{hi[1]:.3f} z {lo[2]:.3f}..{hi[2]:.3f} (want 0..0.37 x 0..0.37 x 0..{Z_APEX:.2f}; '
+        f'pier {Z_PIER - Z_TOP:.2f} / apex {Z_APEX - Z_TOP:.2f} above the edge coping)')
+    secC = {(round(p[1], 6), round(p[2], 6)) for p in Vc if abs(p[0]) < 1e-9 and p[2] <= Z_TOP + 1e-9}   # pier part above
+    secCy = {(round(p[0], 6), round(p[2], 6)) for p in Vc if abs(p[1]) < 1e-9 and p[2] <= Z_TOP + 1e-9}  # the edge excluded
     shellE = {q for q in endA}
     row('MOD-08 butt faces = MOD-07 end section', secC == secCy and secC <= shellE | {(0.0, round(Z_COPE, 6))},
         f'x = 0 face {len(secC)} verts, y = 0 face {len(secCy)} verts')
@@ -411,6 +444,7 @@ REG = {
 }
 CFG = REG[ID]; NAME = CFG['name']; COLL = CFG['coll']
 CHECK_DIR = os.path.join(os.environ.get('TEMP', '.'), 'assetnew_check', ID)
+SIDE_VIEWS = dict(front=(0, -1, 0.0001), back=(0, 1, 0.0001), left=(-1, 0, 0.0001), right=(1, 0, 0.0001), top=(0, -0.0001, 1))
 
 
 def clear_own():
@@ -461,7 +495,8 @@ def build():
     if blocks:
         print(f'  blocks {len(blocks)} ({sum(1 for b in blocks if b[2] == LIME)} second tone A-11, '
               f'{sum(1 for b in blocks if b[2] == STONE)} A-12); face lengths {sorted(round(b[1], 3) for b in blocks)}')
-    skip = tuple(sorted({c for _, _, c in F})) if ID != 'MOD-07' else tuple(b[0] for b in blocks)
+    # mirror X check: MOD-07 pilasters only (shell inner masonry and blocks follow the running bond = asymmetric by design)
+    skip = tuple(sorted({c for _, _, c in F} - ({'Pilaster_L', 'Pilaster_R'} if ID == 'MOD-07' else set())))
     ob = pc.to_object(to_part(V, F), NAME, coll, mat, (0, 0, 0), root, mirror_skip=skip)
     bpy.context.view_layer.update()
     tot = pc.report({'Body': ob})
@@ -593,6 +628,8 @@ else:
         render([root, ob], os.path.join(CHECK_DIR, f'{ID}_thumb_{tag}.png'), CFG['view_prev'], res=(128, 128), fill_w=0.9, fill_h=0.9)
         assembly_render(os.path.join(CHECK_DIR, f'assembly_3x2_{tag}.png'), mat)
         assembly_render(os.path.join(CHECK_DIR, f'assembly_2x2_out_{tag}.png'), mat, 2, 2, (0.75, 1.0, 0.75))
+        for vn, vd in SIDE_VIEWS.items():                    # STORE-04: front, back, left, right, top (orthographic)
+            render([root, ob], os.path.join(CHECK_DIR, f'{ID}_v{vn}_{tag}.png'), vd, res=(700, 700), fill_w=0.85, fill_h=0.85, lens=None)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbx = export_live_safe(coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))

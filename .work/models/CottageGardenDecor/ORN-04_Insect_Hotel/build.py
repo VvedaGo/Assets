@@ -55,7 +55,7 @@ CELL_W = (2 * XI - 2 * DIV) / 3                # 0.1267
 ZI1 = ZI0 + 3 * CELL_H + 2 * DIV               # inner top
 ZT = ZI1 + T                                   # frame top
 ROOF_X, ROOF_T, PITCH, OVER = 0.30, 0.03, math.radians(38), 0.03   # roof 0.60 wide, boards 0.03, pitch, overhang front/back
-RIDGE_W, RIDGE_H = 0.05, 0.03
+RIDGE_W, RIDGE_H = 0.05, 0.015                  # STORE rework: ridge 1.5 cm above the roof top line (was 3 cm)
 
 CX = [-XI + CELL_W / 2, 0.0, XI - CELL_W / 2]                       # cell centres, viewer's left (-X) -> right
 CZ0 = [ZI0 + r * (CELL_H + DIV) for r in range(3)]                  # cell floors, bottom -> top row
@@ -93,10 +93,17 @@ def frame(P):
     O = lambda y: [bm.verts.new(p) for p in ((-FX, y, Z0), (FX, y, Z0), (FX, y, ZT), (-FX, y, ZT))]
     I = lambda y: [bm.verts.new(p) for p in ((-XI, y, ZI0), (XI, y, ZI0), (XI, y, ZI1), (-XI, y, ZI1))]
     of, ob, inf, inb = O(-FY), O(FY), I(-FY), I(BACK_IN)
-    fs = []
+    # STORE rework (2026-12-04, audit FIX): closed gables. The outer sides x = +-FX are pentagons up to an apex on the
+    # ridge line, the frame top is two slopes 2 mm above (= inside) the roof underside, so no open triangle under the roof.
+    za = ZT + FY * math.tan(PITCH)
+    AL, AR = bm.verts.new((-FX, 0.0, za)), bm.verts.new((FX, 0.0, za))
+    fs = [P.face([of[0], of[1], ob[1], ob[0]], WOOD_D),                  # bottom
+          P.face([of[1], of[2], AR, ob[2], ob[1]], WOOD_D),              # right side + gable
+          P.face([of[3], of[0], ob[0], ob[3], AL], WOOD_D),              # left side + gable
+          P.face([of[2], of[3], AL, AR], WOOD_D),                        # top slope, front
+          P.face([AR, AL, ob[3], ob[2]], WOOD_D)]                        # top slope, back
     for k in range(4):
         k1 = (k + 1) % 4
-        fs.append(P.face([of[k], of[k1], ob[k1], ob[k]], WOOD_D))        # outer sides
         fs.append(P.face([of[k], inf[k], inf[k1], of[k1]], WOOD_D))      # front ring
         fs.append(P.face([inf[k], inb[k], inb[k1], inf[k1]], WOOD_D))    # inner walls
     fs.append(P.face(list(ob), WOOD_D)); fs.append(P.face(list(inb), WOOD_D))
@@ -137,7 +144,7 @@ def roof(P):
     sec, zt0 = roof_section()
     rings = [[Vector((x, p.x, p.y)) for p in sec] for x in (-ROOF_X, ROOF_X)]
     P.loft('Roof', rings, lambda j, k: WOOD if k in (1, 2) else WOOD_M, WOOD_M, WOOD_M)
-    obox(P, 'Ridge', -ROOF_X + 0.005, ROOF_X - 0.005, -RIDGE_W / 2, RIDGE_W / 2, zt0 - 0.014, zt0 + RIDGE_H, WOOD_D, WOOD_D, WOOD_D)
+    obox(P, 'Ridge', -ROOF_X + 0.005, ROOF_X - 0.005, -RIDGE_W / 2, RIDGE_W / 2, zt0 - 0.025, zt0 + RIDGE_H, WOOD_D, WOOD_D, WOOD_D)
     return zt0 + RIDGE_H
 
 
@@ -367,6 +374,7 @@ def export_sel(coll, root, fbx):
 
 VIEW_REF = (0.36, -1.0, 0.36)                               # reference: front-right ~20 deg yaw, ~19 deg above
 VIEW_PREVIEW = (0.85, -1.25, 0.75)                          # series preview 3/4 from the front-right (~25 deg)
+SIDE_VIEWS = dict(front=(0, -1, 0.0001), back=(0, 1, 0.0001), left=(-1, 0, 0.0001), right=(1, 0, 0.0001), top=(0, -0.0001, 1))
 
 if MODE == 'verify':
     pc.verify(os.path.join(ART, 'Meshes', NAME + '.fbx'))
@@ -380,6 +388,8 @@ else:
         render(objs, os.path.join(CHECK_DIR, f'ORN-04_34_{tag}.png'), VIEW_PREVIEW)
         render(objs, os.path.join(CHECK_DIR, f'ORN-04_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.85, fill_h=0.85)
         render(objs, os.path.join(CHECK_DIR, f'ORN-04_back_{tag}.png'), (-1.0, 0.9, 0.35), res=(800, 800), fill_w=0.7, fill_h=0.85)
+        for vn, vd in SIDE_VIEWS.items():                    # STORE-04: front, back, left, right, top (orthographic)
+            render(objs, os.path.join(CHECK_DIR, f'ORN-04_v{vn}_{tag}.png'), vd, res=(700, 700), fill_w=0.8, fill_h=0.8, lens=None)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbx = export_sel(coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))

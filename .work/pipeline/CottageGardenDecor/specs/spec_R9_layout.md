@@ -1,0 +1,16 @@
+Read your brief: Tools/agents/roles/codex-image.md (mode Э12, UPDATED on master). Repo root = this worktree (C:\Users\Sergv\orca\workspaces\Assets_Farm\AssetNew).
+Pack: CottageGardenDecor · Product: Cottage Garden Decor · Stage: Э12 · Portion: STORE rework, portion 5 (store media layout v2).
+New rules (master, REQUIREMENTS.md 7.4–7.6 updated + section 11–12): STORE-12 — text only on Card and Cover: the product title, optional publisher name / logo, ONE short tagline; NO counts, feature lists, badges (no `3D`), no captions. Icon and Social — no text at all. Screenshots (gallery) — no plates, no labels, no captions; the ONLY exception: triangle labels on the technical LOD frame. STORE-13 — everything is a Unity render (already done in raw_v2); layout scripts stay in the repo. Sizes (MKT-04): Icon 160×160 (+ 1024 master), Card 420×280 (+ 1260×840 master), Cover 1950×1300, Social 1200×630, gallery 2400×1600 (3:2).
+Inputs: AssetStore/CottageGardenDecor/Media/raw_v2/*.png and raw_v2/MANIFEST.md (gallery order inside); review planning/CottageGardenDecor/reviews/renders_v2.md; the existing layout code AssetStore/CottageGardenDecor/Media/layout/build_media.py + fonts (Montserrat OFL) — rewrite it for v2 (keep plate colours #20242A / #C8473B and the font for Card/Cover). LOD triangle numbers ONLY from .work/ImportReport_CottageGardenDecor.txt (gazebo STR-06 LOD0 / LOD1 — check the current values there; earlier 2,314 / 1,122).
+Texts: Card and Cover — title `COTTAGE GARDEN DECOR`, tagline `LOW POLY COTTAGE GARDEN` (accent plate); no logo exists — leave its slot empty, do not draw any mark.
+Build:
+- 01_Icon (160 + 1024): IconSource crop, no text, no badge.
+- 02_Card (420×280 + 1260×840): Card source + bottom dark plate with the title and the accent tagline line; main object not under the plate.
+- 03_Cover 1950×1300: Cover source + plate (title + tagline); main focus above the plate.
+- 04_Social 1200×630: Social source, no text.
+- Gallery 2400×1600 in the MANIFEST order, NO text: 05_Hero, 06_DetailsA, 07_DetailsB, 08_Closeups (collage of the four 08_Closeup frames, 2×2, thin gaps in the background colour, no captions), 09_Technical (the raw frame + ONLY two small triangle labels under LOD0 and LOD1, e.g. `LOD0 · 2,314 tris`), 10_Demo, 11a_Variants, 11b_Variants, 12_Compositions (3×2 grid of the six 800×800 vignettes, no labels), 13_Modules, 14a_Catalog, 14b_Catalog. Number the files in this order (05…16 if the count grows) and note the order in CHECKS.md.
+- Remove the obsolete v1 finals from AssetStore/CottageGardenDecor/Media/final/ (they break STORE-12) and write the v2 finals there; list removed files in CHECKS.md.
+Write only: AssetStore/CottageGardenDecor/Media/layout/**, AssetStore/CottageGardenDecor/Media/final/**, .work/pipeline/CottageGardenDecor/media_checks_v2/**. No image generation, no repainting renders, no git.
+Self-check (CHECKS.md): exact sizes; Card readable at 420×280, Icon at 160 and 60 px (downscale and LOOK); no text anywhere except Card/Cover plates and the two LOD labels; numbers on 09 = ImportReport; every final looked at full size (STORE-24).
+Report (worker_done): final file list with sizes and order; removed files; anything not satisfied.
+Placement: this machine (local), the user's worktree.

@@ -3,16 +3,19 @@
 # Headless:
 #   set PYTHONUTF8=1
 #   blender.exe --background --factory-startup --python build.py -- STR-04|STR-05 build|export|verify|dump|lodcheck
-#   build    = build the model + printed checks (topology, coplanar, ground, tris, functional heights,
-#              SNAP STR-04|STR-05 and STR-05|STR-05, PLT-03 garland on a beam) + check renders to %TEMP%/assetnew_check/<ID>/
-#   export   = build + FBX (+ .fbm) + collection-only .blend + ONE preview + FBX re-import verify + geometry dump (SHA1)
-#   verify   = only re-import the FBX in art/ (run after make_lod1.py)
+#   build    = build LOD0 + LOD1 + printed checks (topology, coplanar, ground, tris, functional heights,
+#              SNAP STR-04|STR-05 and STR-05|STR-05 for both LODs, PLT-03 garland on a beam) + check renders to
+#              %TEMP%/assetnew_check/<ID>/ (reference, 3/4, thumb, front/back/left/right/top sheet, LOD0 | LOD1 close-ups)
+#   export   = build LOD0 + LOD1 + FBX (+ .fbm) + collection-only .blend + FBX re-import verify + geometry dump (SHA1).
+#              `export preview` also re-renders the ONE preview (only needed when the LOD0 look changes).
+#   verify   = only re-import the FBX in art/
 #   dump     = build + geometry dump only (live/headless comparison)
-#   lodcheck = import the FBX (after make_lod1.py) and render LOD0 | LOD1 into the check dir
+#   lodcheck = import the FBX and render LOD0 | LOD1 (FBX nodes) into the check dir
 #   PACK_ART=<dir> redirects the outputs (headless reproduction); the atlas and the PLT-03 FBX are always read from the
 #   repo art/CottageGardenDecor (read only).
-# LOD1: blender.exe --background --factory-startup --python-expr "import sys; sys.dont_write_bytecode=True"
-#         --python Tools/blender/make_lod1.py -- --art <ABSOLUTE art/CottageGardenDecor> FMS_Garden_Pergola FMS_Garden_Pergola_Bay
+# LOD1 (STORE-05/06, PIPE-08) is AUTHORED here: <asset>_Posts_Low1 / _Beams_Low1 / _Rafters_Low1, direct root children,
+#   same pivot, written by the same export command: posts plain boxes (no chamfer), beams the same boxes, rafters plain
+#   boxes with square-cut ends (dark end faces) instead of the stepped point. Do NOT run Tools/blender/make_lod1.py here.
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\STR-04+STR-05_Pergola\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['STR-04', 'build']})
@@ -49,6 +52,7 @@ LIVE = 'LIVE_ARGS' in globals()
 ARGS = globals().get('LIVE_ARGS') or (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ID = ARGS[0] if ARGS else 'STR-04'
 MODE = ARGS[1] if len(ARGS) > 1 else 'build'
+WITH_PREVIEW = 'preview' in ARGS[2:]
 
 # ---- dimensions (spec prompts/STR-04.3d.md, STR-05.3d.md; CATALOG «Модули и стыковка» item 5) ----
 STEP = 3.0                                    # module step along spec X
@@ -115,9 +119,17 @@ def rafter_profile():
     return pts, slots
 
 
-def add_member(P, m):
+def add_member(P, m, lod=0):
+    """LOD1: posts = plain boxes, rafters = plain boxes cut square at the ends (end faces dark wood as the LOD0 cuts);
+    every member keeps its LOD0 bounding box, so the SNAP contract is the same for both LODs"""
     k, grp, p = m
-    if k == 'post':
+    if k == 'post' and lod == 1:
+        h = POST_W / 2
+        obox(P, 'Post', p['x'] - h, p['x'] + h, p['y'] - h, p['y'] + h, 0.0, Z_POST1, WOOD, WOOD, WOOD, ground=True)
+    elif k == 'rafter' and lod == 1:
+        L = P_OFF + OVH
+        obox(P, 'Rafter', p['x'] - RAF_W / 2, p['x'] + RAF_W / 2, -L, L, Z_RAF0, Z_RAF1, WOOD, WOOD_D, WOOD)
+    elif k == 'post':
         pc.rect_prism(P, 'Post', p['x'], p['y'], POST_W, POST_W, POST_C, [(0.0, 0), (Z_POST1, 0)], WOOD, WOOD, WOOD,
                       ground=True)
     elif k == 'beam':
@@ -133,7 +145,7 @@ def add_member(P, m):
         P.comp.append(('Rafter', fs, False))
 
 
-GROUPS = ('Posts', 'Beams', 'Rafters')        # one mesh object per role: make_lod1 halves each role separately
+GROUPS = ('Posts', 'Beams', 'Rafters')        # one mesh object per role (LOD1: <role>_Low1)
 
 
 # ---------------- checks / SNAP (contract: CATALOG «Модули и стыковка» item 5, step 3.0 along spec X) ----------------
@@ -181,7 +193,7 @@ def snap_pair(tag, A, offA, B, offB):
     return ok
 
 
-def snap_check(mesh_check=True):
+def snap_check(mesh_check=True, lod=0):
     ok1 = snap_pair('STR-04|STR-05', 'STR-04', (0, 0, 0), 'STR-05', (-1.5, 0, 0))
     ok2 = snap_pair('STR-05|STR-05', 'STR-05', (-1.5, 0, 0), 'STR-05', (-4.5, 0, 0))
     ok3 = True
@@ -189,7 +201,7 @@ def snap_check(mesh_check=True):
         bm = bmesh.new()
         for mid, off in (('STR-04', (0, 0, 0)), ('STR-05', (-1.5, 0, 0)), ('STR-05', (-4.5, 0, 0))):
             P = Part('tmp')
-            for m in members(mid): add_member(P, m)
+            for m in members(mid): add_member(P, m, lod)
             bmesh.ops.recalc_face_normals(P.bm, faces=P.bm.faces)
             bmesh.ops.translate(P.bm, vec=Vector(off), verts=P.bm.verts)
             me = bpy.data.meshes.new('TMP_STR04_snap'); P.bm.to_mesh(me); P.bm.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
@@ -198,10 +210,10 @@ def snap_check(mesh_check=True):
         n, smp = pc.coplanar_overlaps(ob)
         bpy.data.objects.remove(ob, do_unlink=True); bpy.data.meshes.remove(me)
         ok3 = n == 4
-        print(f'  SNAP assembly STR-04 + STR-05 + STR-05 (real meshes): coplanar pairs {n} (want 4 = 2 joints x 2 beams, '
+        print(f'  SNAP assembly LOD{lod} STR-04 + STR-05 + STR-05 (real meshes): coplanar pairs {n} (want 4 = 2 joints x 2 beams, '
               f'end faces back to back, both hidden) {"OK" if ok3 else "FAIL"}')
     ok = ok1 and ok2 and ok3
-    print('  SNAP', 'OK' if ok else 'FAIL')
+    print(f'  SNAP LOD{lod}', 'OK' if ok else 'FAIL')
     return ok
 
 
@@ -307,6 +319,23 @@ CHECK_DIR = os.path.join(os.environ.get('TEMP', '.'), 'assetnew_check', ID)
 # (the module is symmetric in Y, so this is the same picture as the front view of the Unity +X bay).
 VIEW_REF = {'STR-04': (0.50, -1.0, 0.66), 'STR-05': (-0.50, 1.0, 0.66)}
 VIEW_PREVIEW = {'STR-04': (0.62, -1.0, 0.70), 'STR-05': (-0.62, 1.0, 0.70)}
+VIEWS = {'front': (0.0, -1.0, 0.18), 'back': (0.0, 1.0, 0.18), 'left': (-1.0, 0.0, 0.18), 'right': (1.0, 0.0, 0.18),
+         'top': (0.0, -0.001, 1.0)}
+
+
+def sheet(paths, out, cols):
+    """glue same-size PNG renders into one sheet (check images only, %TEMP%)"""
+    import numpy as np
+    ims = [bpy.data.images.load(q, check_existing=False) for q in paths]
+    w, h = ims[0].size; rows = (len(ims) + cols - 1) // cols
+    big = np.ones((rows * h, cols * w, 4), dtype=np.float32)
+    for i, im in enumerate(ims):
+        a = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        r, c = divmod(i, cols); big[(rows - 1 - r) * h:(rows - r) * h, c * w:(c + 1) * w] = a
+    out_im = bpy.data.images.new('TMP_STR04_Sheet', cols * w, rows * h, alpha=True)
+    out_im.pixels.foreach_set(big.ravel()); out_im.filepath_raw = out; out_im.file_format = 'PNG'; out_im.save()
+    for im in ims + [out_im]: bpy.data.images.remove(im)
+    print('  sheet', out)
 
 
 def clear_own():
@@ -362,16 +391,12 @@ def to_object(P, asset, coll, mat, root):
     return ob
 
 
-def build():
-    coll = clear_own()
-    img, mat = atlas_and_material()
-    root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
-    ms = members(ID)
-    print(f'== {ID} {NAME}: {sum(m[0] == "post" for m in ms)} posts, {sum(m[0] == "beam" for m in ms)} beams, '
-          f'{sum(m[0] == "rafter" for m in ms)} rafters')
+def build_lod(lod, coll, mat, root):
+    print(f'---- LOD{lod} ----')
+    ms = members(ID); sfx = '' if lod == 0 else '_Low1'
     # whole-model topology / contact / ground / mirror check (one Part with every member as a component)
-    W = Part('Whole')
-    for m in ms: add_member(W, m)
+    W = Part('Whole' + sfx)
+    for m in ms: add_member(W, m, lod)
     bmesh.ops.recalc_face_normals(W.bm, faces=W.bm.faces)
     skip = () if ID == 'STR-04' else tuple({c for c, _, _ in W.comp})    # STR-05 is not symmetric in X
     res = pc.comp_checks(W, mirror_skip=skip)
@@ -379,17 +404,16 @@ def build():
     W.bm.free()
     obs = {}; tris = {}
     for g in GROUPS:
-        P = Part(g)
+        P = Part(g + sfx)
         for m in ms:
-            if m[1] == g: add_member(P, m)
+            if m[1] == g: add_member(P, m, lod)
         tris[g] = sum(len(f.verts) - 2 for f in P.bm.faces)
         obs[g] = to_object(P, NAME, coll, mat, root)
     bpy.context.view_layer.update()
     tot = pc.report(obs)
-    print('  tris per part:', tris)
-    print(f'  budget {CFG["budget"]} ->', 'OK' if tot <= CFG['budget'] else f'OVER x{tot / CFG["budget"]:.2f}')
+    print(f'  LOD{lod} tris per part:', tris)
     for o in obs.values(): pc.coplanar_overlaps(o)
-    print('  coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
+    print(f'  LOD{lod} coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
     cross_contacts(obs)
     cells = sorted({cell_of(o.data.uv_layers.active.data[p.loop_start].uv) for o in obs.values() for p in o.data.polygons})
     zmin = min((o.matrix_world @ v.co).z for o in obs.values() for v in o.data.vertices)
@@ -397,8 +421,23 @@ def build():
           '| materials', sorted({m.name for o in obs.values() for m in o.data.materials}),
           f'| min z {zmin:.4f} (posts on the ground)')
     functional_checks(obs)
-    snap_check()
-    return coll, root, obs, img, mat, tot
+    snap_check(lod=lod)
+    return obs, tot
+
+
+def build():
+    coll = clear_own()
+    img, mat = atlas_and_material()
+    root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
+    ms = members(ID)
+    print(f'== {ID} {NAME}: {sum(m[0] == "post" for m in ms)} posts, {sum(m[0] == "beam" for m in ms)} beams, '
+          f'{sum(m[0] == "rafter" for m in ms)} rafters')
+    obs, tot = build_lod(0, coll, mat, root)
+    obs1, t1 = build_lod(1, coll, mat, root)
+    print(f'  budget {CFG["budget"]}: LOD0 {tot}', 'OK' if tot <= CFG['budget'] else f'OVER x{tot / CFG["budget"]:.2f}',
+          f'| LOD1 {t1} = {100 * t1 / tot:.0f}% of LOD0 | LOD1 nodes {sorted(o.name for o in obs1.values())}, parents '
+          f'{sorted({o.parent.name for o in obs1.values()})}')
+    return coll, root, obs, obs1, img, mat, tot
 
 
 def geom_dump(obs, path):
@@ -476,7 +515,7 @@ def render(objs, out, view_dir, res=(1280, 800), fill_w=0.70, fill_h=0.9, lens=7
 
 
 def save_lib(path, coll, mat, img):
-    """collection-only library; inside the .blend the collection carries the ASSET name (make_lod1.py looks it up by it)"""
+    """collection-only library; inside the .blend the collection carries the ASSET name"""
     old = coll.name; clash = bpy.data.collections.get(NAME)
     if clash is not None and clash != coll: raise RuntimeError(f'collection {NAME} already exists')
     coll.name = NAME
@@ -502,7 +541,7 @@ def export_one(coll, root, fbx):
 
 
 def lodcheck():
-    """import the FBX (with _Low1 children from make_lod1.py) and render LOD0 / LOD1 separately into the check dir"""
+    """import the FBX (with the authored _Low1 children) and render LOD0 / LOD1 separately into the check dir"""
     fbx = os.path.join(ART, 'Meshes', NAME + '.fbx')
     win = bpy.context.window or bpy.context.window_manager.windows[0]
     prev = win.scene; sc = bpy.data.scenes.new('TMP_STR04_LOD'); bm_, bi_ = set(bpy.data.materials), set(bpy.data.images)
@@ -524,22 +563,34 @@ if MODE == 'verify':
 elif MODE == 'lodcheck':
     os.makedirs(CHECK_DIR, exist_ok=True); lodcheck()
 else:
-    coll, root, obs, img, mat, tot = build()
+    coll, root, obs, obs1, img, mat, tot = build()
     os.makedirs(CHECK_DIR, exist_ok=True)
-    objs = [root] + list(obs.values())
+    objs = [root] + list(obs.values()); objs1 = [root] + list(obs1.values())
     tag = 'live' if LIVE else 'headless'
     if MODE == 'build':
         rose_mount(list(obs.values()), os.path.join(CHECK_DIR, f'{ID}_rose_mount_{tag}.png'))
         render(objs, os.path.join(CHECK_DIR, f'{ID}_ref_{tag}.png'), VIEW_REF[ID], res=(1254, 1254), fill_w=0.82, fill_h=0.82)
         render(objs, os.path.join(CHECK_DIR, f'{ID}_34_{tag}.png'), VIEW_PREVIEW[ID])
         render(objs, os.path.join(CHECK_DIR, f'{ID}_thumb_{tag}.png'), VIEW_PREVIEW[ID], res=(128, 128), fill_w=0.85, fill_h=0.85)
+        vp = []
+        for k, d in list(VIEWS.items()) + [('34', VIEW_PREVIEW[ID])]:      # STORE-04: all sides
+            q = os.path.join(CHECK_DIR, f'{ID}_{k}_{tag}.png'); vp.append(q)
+            render(objs, q, d, res=(700, 700), fill_w=0.86, fill_h=0.86, lens=None if k == 'top' else 70)
+        sheet(vp, os.path.join(CHECK_DIR, f'{ID}_views_{tag}.png'), 3)
+        lp = []
+        for k in ('34', 'front'):                                          # STORE-05: LOD0 | LOD1 close-ups
+            d = VIEW_PREVIEW[ID] if k == '34' else VIEWS[k]
+            for lod, oo in (('lod0', objs), ('lod1', objs1)):
+                q = os.path.join(CHECK_DIR, f'{ID}_{k}_{lod}_{tag}.png'); lp.append(q)
+                render(oo, q, d, res=(900, 900), fill_w=0.95, fill_h=0.95)
+        sheet(lp, os.path.join(CHECK_DIR, f'{ID}_lod_{tag}.png'), 2)
     else:
         rose_mount(list(obs.values()))
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbx = export_one(coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))
         save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), coll, mat, img)
-        render(objs, os.path.join(ART, 'Previews', CFG['preview']), VIEW_PREVIEW[ID])
+        if WITH_PREVIEW: render(objs, os.path.join(ART, 'Previews', CFG['preview']), VIEW_PREVIEW[ID])
         pc.verify(fbx)
     if MODE in ('export', 'dump'):
-        geom_dump(list(obs.values()), os.path.join(CHECK_DIR, f'geom_{tag}.json'))
+        geom_dump(list(obs.values()) + list(obs1.values()), os.path.join(CHECK_DIR, f'geom_{tag}.json'))

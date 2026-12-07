@@ -1,0 +1,30 @@
+== Demo_CottageGarden
+camera Main Camera tag=MainCamera enabled=True pos=(2.58, 17.44, -21.98) fov=31,0 hdr=True clear=Skybox
+enabled cameras 1, enabled MainCamera 1, audio listeners 1
+objects 491, inactive 0
+name matches (staging/label/backdrop...): none
+component types: AudioListener=1; Camera=1; Light=2; LODGroup=15; MeshFilter=315; MeshRenderer=315; Rendering.Universal.UniversalAdditionalCameraData=1; Rendering.Universal.UniversalAdditionalLightData=2; Rendering.Volume=1; Transform=491; 
+lights: Key_Sun Directional i=1,95 on=True | Fill_Sky Directional i=0,38 on=True
+ambient: mode=Trilight sky=RGBA(0.700, 0.800, 0.960, 1.000) skybox=FMS_Garden_Demo_Sky fog=True
+render: clipped white 0,00%, black 0,00%, mean luma 158,2, msaa 1, hdr True
+scene dirty after checks: False
+== Demo_Compositions
+camera Main Camera tag=MainCamera enabled=True pos=(57.82, 65.70, -78.60) fov=30,0 hdr=True clear=Skybox
+enabled cameras 1, enabled MainCamera 1, audio listeners 1
+objects 530, inactive 0
+name matches (staging/label/backdrop...): none
+component types: AudioListener=1; Camera=1; Light=2; LODGroup=15; MeshFilter=330; MeshRenderer=330; Rendering.Universal.UniversalAdditionalCameraData=1; Rendering.Volume=1; Transform=530; 
+lights: Key_Sun Directional i=1,95 on=True | Fill_Sky Directional i=0,38 on=True
+ambient: mode=Trilight sky=RGBA(0.700, 0.800, 0.960, 1.000) skybox=FMS_Garden_Demo_Backdrop fog=False
+render: clipped white 0,00%, black 0,00%, mean luma 233,9, msaa 1, hdr True
+scene dirty after checks: False
+== Demo_Catalog
+camera Main Camera tag=MainCamera enabled=True pos=(6.80, 53.99, -66.87) fov=28,0 hdr=True clear=SolidColor
+enabled cameras 1, enabled MainCamera 1, audio listeners 1
+objects 714, inactive 0
+name matches (staging/label/backdrop...): ID_Labels (children 66)
+component types: AudioListener=1; Camera=1; Light=2; LODGroup=22; MeshFilter=424; MeshRenderer=490; Rendering.Universal.UniversalAdditionalCameraData=1; Rendering.Universal.UniversalAdditionalLightData=2; Rendering.Volume=1; TextMesh=66; Transform=714; 
+lights: Key_Sun Directional i=1,95 on=True | Fill_Sky Directional i=0,38 on=True
+ambient: mode=Trilight sky=RGBA(0.700, 0.800, 0.960, 1.000) skybox=FMS_Garden_Demo_Sky fog=False
+render: clipped white 0,01%, black 0,00%, mean luma 228,4, msaa 1, hdr True
+scene dirty after checks: False

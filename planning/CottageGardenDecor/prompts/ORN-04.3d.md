@@ -50,3 +50,6 @@ Closest approved model: none in this pack. Earlier packs by name only: Farm Yard
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+- Audit store_audit.md §4: gables closed — the frame sides are pentagons up to the ridge line and the frame top follows the roof underside (closed gable walls under the 3 cm roof overhang); ridge 1.5 cm above the roof (was 3 cm). 892/900 tris, size 0.60 x 0.377 x 0.865 (was 0.88).

@@ -80,3 +80,59 @@ Headless `build.py -- FLB-01 export` SHA1 of all 7 meshes (world verts + face UV
 6. `_Planted` borders split into 3 parts of 4 blocks (48 tris) so make_lod1 keeps them exact (> 60 tris would be
    collapsed into wedges and break the snap faces in LOD1).
 7. Preview is the base bed (one preview per ID); `_Planted` check renders only in %TEMP%/assetnew_check/FLB-01/.
+
+## STORE rework (2026-12-04, task R4_FLB) — audit `planning/CottageGardenDecor/reviews/store_audit.md` §3–4
+
+FIX list: (1) kerb joints showed the soil through the 0.01 reveals (front/back/left); (2) STORE-01 `_Planted` must
+differ from FLB-02/03 by planting structure — straight: low edging rows + 3 tall lupin accents; (3) LOD1 authored in
+`build.py` (make_lod1 decimation turned the stalks into hair lines). Snap contract, kerb sizes, pivot, names kept.
+
+### Round 1 (live)
+- Backing ring (closed ring prism 0.03..0.09 in from the outer faces, z 0.002..0.245, slot 14, 32 tris) inside the kerb:
+  joints now read as recessed grey lines as in the reference, no soil from any side; coplanar 0.
+- New planting: 2 rows × 7 cushions (sub-1 drops) with 2 small cups each, 2 low centre cushions, 3 lupin accents
+  (sub-2 drop + 5 lilac spikes, tips 0.64 / 0.70 / 0.64). No stalks; cups lean outwards (not to one camera side), so the
+  back no longer shows grey wedges. LOD1: sub-1 drops, cups 16 → 8 tris (5-point rim), spikes 6 → 4 sides with the same
+  radius 0.038, every flower re-seated on the LOD1 drop surface.
+- Worst: (a) the row cushions read as separate round gems with soil between them, the bed top view is a regular grid;
+  (b) the edging rows barely rise above the kerb from the front.
+
+### Round 2 (live) — accepted
+- Row cushions elongated along X (0.31 × 0.23, height 0.62 × length), overlapping 7 mm, small size / inward y jitter:
+  each row is one continuous low band (top ~0.34), the 3 lupin spires stand clear above it.
+- Views (front/back/left/right/top/3-4 of base, LOD0, LOD1) and LOD0 | LOD1 close-ups (3/4 + front): no zigzags,
+  spots, shards or collapsed thin parts; LOD1 differs only in the faceting of the accent drops and the 5-point cups.
+- 128 px next to FLB-02/03 `_Planted`: straight = two low bands + 3 spires; corner = rows rising to a corner crown;
+  round = concentric tiers. Only nitpicks left → exported.
+
+### Result after the rework
+| | Base | `_Planted` LOD0 | `_Planted` LOD1 (`_Low1`, authored) |
+|---|---|---|---|
+| Tris | 204 → **236** / 300 (blocks 144, backing 32, soil 60) | 1456 → **1456** / 1500 (kerb 144, backing 32, soil 60, cushions 16 × 20, accent drops 3 × 80, 30 small cups × 16, 15 spikes × 12) | 826 (make_lod1) → **976** (67 %): kerb/backing/soil exact copies 236, cushions 320, accent drops 3 × 20, cups 30 × 8, spikes 15 × 8 |
+| Parts | root + `_Body` | root + Border_S/N/Ends, Backing, Soil, Foliage, Flowers | + the same 7 with `_Low1` (direct root children) |
+
+Checks (whole model merged, LOD0 and LOD1 each): non-manifold 0, loose 0, degenerate 0, coplanar overlapping pairs 0,
+contact gaps 0, planting shells touching the kerb: none, all cup/spike bases inside their drops (LOD0 and LOD1).
+SNAP all OK for base, LOD0 and LOD1: footprint ±1.000 / ±0.500, min z 0, bed|bed X/Y gap 0.0000, border top 0.250,
+soil crown 0.200, planting x −0.823…0.824, y −0.353…0.359, top 0.700, margin 0.141.
+FBX re-import: base 2 nodes, 236 tris, 2.0/1.0/0.25; `_Planted` 15 nodes (empty + 7 + 7 `_Low1`), 2432 tris
+(1456 + 976), 2.0/1.0/0.7; texture found in each `.fbm`. Headless `build.py -- FLB-01 export` (one command, LOD0 +
+LOD1, no make_lod1) geometry SHA1 of all 15 meshes == live: `0382464d…`.
+Files: both FBX, both `.blend` (image path now saved RELATIVE), preview `FMS_Garden_FLB_01_Preview.png` (base look
+changed: joint lines). Check renders: `%TEMP%/assetnew_check/FLB-01/` (`FLB-01_views_live.png`, `FLB-01_lod_live.png`).
+
+Remaining: joint lines are subtle (10 mm recessed grey) — as in the reference; LOD1 is 67 % because the kerb, backing
+and soil stay exact (snap faces identical in LOD1); Unity prefab/LODGroup must be rebuilt by PackPrefabBuilder
+(new parts `Backing`, `*_Low1` now in the FBX from the build script).
+
+### Review R4 FIX 1 (2026-12-04, headless only — the live Blender was in use by another builder)
+Top view showed a 1–2 px sliver of background at the outer end of each joint and a soil dot at the inner end (backing
+ring 0.03..0.09 stopped short of the kerb faces). Fix: the ring section is now a trapezoid — TOP edges exactly on the
+outer (inset 0) and inner (inset 0.12) kerb faces, BOTTOM edges 0.01 inside (`BACK_TOP` / `BACK_BOT`). Flush faces
+would be coplanar with the block faces and +2 mm outwards would leave the snap footprint, so only the top edges touch
+the faces; the side faces lean 2.4° and stay hidden in the blocks. Tris unchanged.
+Headless `build.py -- <ID> export` (FLB-01, then FLB-02): base / LOD0 / LOD1 non-manifold, loose, degenerate,
+coplanar 0, contact gaps 0, plants-in-kerb none, SNAP all OK (incl. FLB-02|FLB-01 ×3, footprints still exactly on the
+grid); FBX re-import OK (FLB-01 236 / 2432 tris, FLB-02 300 / 2878, texture found). Top check from the exported FBX,
+orthographic, blue background: `%TEMP%/assetnew_check/FLB_top_fix1.png` (+ `_crop1..3`): joints grey from edge to edge,
+no background or soil pixel at either end. Live == headless SHA1 not re-run (no MCP this round).

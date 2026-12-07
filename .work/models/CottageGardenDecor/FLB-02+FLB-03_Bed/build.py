@@ -2,21 +2,24 @@
 # (FMS_Garden_Bed_Round), each + mesh variant _Planted; pack CottageGardenDecor (Cottage Garden Decor), atlas F Garden_Flora.
 # Registry form (one file, two items):
 #   set PYTHONUTF8=1
-#   blender.exe --background --factory-startup --python build.py -- <FLB-02|FLB-03> build|export|verify
-#   build  = build both models of the item + printed checks (topology, coplanar, ground, tris, SNAP) + check renders to
-#            %TEMP%/assetnew_check/<ID>/
-#   export = build + 2 FBX (base, _Planted; each with its .fbm) + 2 collection-only .blend (base; _Planted for
-#            make_lod1.py) + ONE preview (base) + FBX re-import verify + geometry dump (JSON, SHA1 of all meshes)
+#   blender.exe --background --factory-startup --python build.py -- <FLB-02|FLB-03> build|views|export|verify
+#   build  = build both models of the item (base; _Planted LOD0 + authored LOD1 "<part>_Low1") + printed checks
+#            (topology, coplanar, ground, tris, SNAP) + check renders to %TEMP%/assetnew_check/<ID>/
+#   views  = build + STORE-04 sheets (front/back/left/right/top/3-4: base, _Planted, _Planted LOD1) and the LOD0 | LOD1
+#            close-up sheet (3/4 + front) to %TEMP%/assetnew_check/<ID>/
+#   export = build + FBX (_Planted WITH its _Low1 parts, + .fbm) + collection-only .blend + (only if the base changed:
+#            base FBX, base .blend, ONE preview) + FBX re-import verify + geometry dump (JSON, SHA1 of all meshes incl. LOD1)
 #            + headless _Planted check render <ID>_Planted_check.png (same camera as the preview)
-#   verify = only re-import both FBX in art/ (run after make_lod1.py, which rewrites the _Planted FBX with _Low1 children)
-#   LOD1 (only _Planted, catalogue):
-#     blender.exe --background --factory-startup --python-expr "import sys; sys.dont_write_bytecode=True"
-#       --python Tools/blender/make_lod1.py -- --art <ABSOLUTE repo>/art/CottageGardenDecor FMS_Garden_Bed_Corner_Planted
+#   verify = only re-import both FBX in art/
+#   LOD1 (only _Planted, catalogue) is authored here (STORE-05/06, PIPE-08): no make_lod1.py step (it would decimate).
+# STORE rework 2026-12-04: FLB-02 backing ring under the kerb joints (no soil through the 0.01 reveals; FLB-03 joints
+# taper to 0 at the outer face and stay unchanged, base FLB-03 not re-exported); _Planted re-planted by structure
+# (FLB-02: low edging rows on the arms rising to a tall corner group; FLB-03: three tiers, centre 0.80); LOD1 authored.
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\FLB-02+FLB-03_Bed\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['FLB-02', 'build']})
 #   Live mode touches only the collection <ID>_Bed_<Name> and its child <ID>_Bed_<Name>_Planted.
-#   Headless the collections are named after the asset (make_lod1.py looks the collection up by the asset name).
+#   Headless the collections are named after the asset.
 # Axes (Blender): X, Y ground, Z up. Pivot: centre of the 2.0 x 2.0 footprint bounding box on the ground.
 # Series mapping Blender (x, y, z) -> Unity (-x, z, -y) (Unity's FBX import negates X; -Z forward baked).
 #   FLB-02: spec missing quadrant Unity X > 0, Z > 0  ->  Blender x < 0, y < 0 (front-left, faces the preview camera as in
@@ -61,8 +64,12 @@ SOIL_CROWN = 0.20
 SOIL_IN = 0.01                    # soil rim reaches 0.01 into the blocks (closed against the inner faces, no coplanar faces)
 SOIL_Z0 = 0.005                   # soil bottom (5 mm above the block bottoms: no coplanar bottom faces)
 PLANT_MARGIN = 0.02               # plants at least 0.02 inside the outer faces
-TOWARD = Vector((-0.45, -0.89, 0.0)).normalized()   # blooms lean towards the front-left viewer side (preview camera)
 DROP_SINK = 0.03                  # drop bottom below the soil surface
+CUSH_SINK = 0.025                 # edging cushion bottom below the soil surface
+BACK_TOP = (0.0, BW)              # FLB-02 joint backing ring (review R4 FIX 1): top edges exactly on the outer / inner kerb
+BACK_BOT = (0.01, BW - 0.01)      # faces (top view of a joint closed edge to edge), bottom edges 0.01 inside (trapezoid
+                                  # section: side faces lean 2.4 deg, never coplanar with a block face, footprint unchanged)
+BACK_Z0, BACK_Z1 = 0.002, 0.245   # ... z range (no face coplanar with a block face)
 CUP_SLOTS = {'pink': (PINK_L, PINK, YELLOW), 'white': (WHITE, WHITE, YELLOW)}   # outer petals, inner petals, centre
 
 
@@ -160,23 +167,47 @@ def soil_round():
 # =====================================================================================================================
 # planting layouts: (kind, x, y, D, seed[, H]) ; kinds alternate so that no two same colours touch
 # =====================================================================================================================
+# STORE rework 2026-12-04 (STORE-01): the three _Planted differ by planting STRUCTURE, not only by outline:
+#   FLB-01 straight: two low edging rows + 3 tall lupin accents (its own build.py)
+#   FLB-02 corner:   low edging rows on both arms (~0.34) -> medium clumps at the arm roots (~0.47) -> tall corner group
+#                    (pink ~0.53 + lilac spikes to 0.70) in the corner square: height profile rising to the corner
+#   FLB-03 round:    three concentric tiers: low edging ring R 0.68 (~0.34), clump ring R 0.40 (~0.50), lilac centre 0.80
+# items: ('cushion', x, y, D (long), Dy (short), rot deg (long axis), H, seed, [(dx, dy, slot), ...]) - sub-1 drop, small cups
+#        ('clump', x, y, D, H, seed, kind 'pink'|'white', n_cups, face deg) - sub-2 drop, n cup blooms around the face dir
+#        ('lilac', x, y, D, H, seed, top, n_ring) - sub-2 drop, centre + ring lilac spikes, tallest tip = top
+def _rows_arm(axis, rows, along, slots, seed0):
+    """edging cushions of one arm: axis 'x' = cushions along X (back arm), 'y' = along Y (right arm)"""
+    out = []; jit = [(0.010, 0.0), (-0.008, 0.015), (0.006, -0.012)]
+    for ri, r in enumerate(rows):
+        for i, t in enumerate(along):
+            j, jd = jit[(i + ri) % 3]
+            sl = slots[ri][i % 2]
+            offs = [(-0.065, 0.03, sl), (0.06, -0.025, sl)]
+            if axis == 'x': out.append(('cushion', t + j, r, 0.31 + jd, 0.23, 0.0, 0.62, seed0 + 10 * ri + i, offs))
+            else: out.append(('cushion', r, t + j, 0.31 + jd, 0.23, 90.0, 0.62, seed0 + 10 * ri + i,
+                              [(-dy, dx, s_) for dx, dy, s_ in offs]))
+    return out
+
+
 REG = {
     'FLB-02': dict(name='FMS_Garden_Bed_Corner', coll='FLB-02_Bed_Corner', preview='FMS_Garden_FLB_02_Preview.png',
-                   budget=(400, 2200), h_max=0.70, lilac_top=0.70,
-                   clumps=[('yellow', -0.64, 0.38, 0.34, 41), ('pink', -0.43, 0.64, 0.38, 42),
-                           ('white', -0.21, 0.37, 0.38, 43), ('pink', 0.03, 0.64, 0.40, 44),
-                           ('white', 0.33, 0.33, 0.36, 45), ('lilac', 0.57, 0.57, 0.48, 46, 0.70),
-                           ('pink', 0.64, 0.03, 0.40, 47), ('white', 0.37, -0.21, 0.38, 48),
-                           ('pink', 0.64, -0.43, 0.38, 49), ('yellow', 0.38, -0.64, 0.34, 50)],
-                   fillers=[(-0.72, 0.70, 0.24, 61), (-0.43, 0.27, 0.26, 62), (0.03, 0.28, 0.26, 63),
-                            (0.28, 0.03, 0.26, 64), (0.27, -0.43, 0.26, 65), (0.62, -0.68, 0.24, 66)]),
+                   budget=(400, 2200), h_max=0.70, base_changed=True,
+                   items=_rows_arm('x', (0.69, 0.31), (-0.70, -0.46, -0.22), ((YELLOW, WHITE), (PINK, YELLOW)), 200) +
+                         _rows_arm('y', (0.69, 0.31), (-0.70, -0.46, -0.22), ((WHITE, YELLOW), (YELLOW, PINK)), 230) +
+                         [('clump', -0.02, 0.50, 0.32, 0.85, 241, 'white', 2, -135),
+                          ('clump', 0.50, -0.02, 0.32, 0.85, 242, 'white', 2, -135),
+                          ('clump', 0.24, 0.68, 0.36, 0.95, 243, 'pink', 3, -150),
+                          ('clump', 0.68, 0.24, 0.36, 0.95, 244, 'pink', 3, -120),
+                          ('clump', 0.28, 0.28, 0.32, 0.90, 245, 'white', 3, -135),
+                          ('lilac', 0.60, 0.60, 0.40, 0.62, 246, 0.70, 8)]),
     'FLB-03': dict(name='FMS_Garden_Bed_Round', coll='FLB-03_Bed_Round', preview='FMS_Garden_FLB_03_Preview.png',
-                   budget=(400, 1800), h_max=0.80, lilac_top=0.80,
-                   clumps=[('lilac', 0.0, 0.0, 0.46, 51, 0.80)] +
-                          [(k, *pol(az, 0.37), 0.40, 52 + i, 0.92)
-                           for i, (k, az) in enumerate((('pink', -120), ('white', -30), ('pink', 60), ('white', 150)))] +
-                          [('yellow', *pol(az, 0.62), 0.38, 56 + i, 0.70) for i, az in enumerate((-75, 15, 105, 195))],
-                   fillers=[(*pol(az, 0.56), 0.30, 66 + i, 0.64) for i, az in enumerate((-120, -30, 60, 150))]),
+                   budget=(400, 1800), h_max=0.80, base_changed=False,
+                   items=[('cushion', *pol(az, 0.66), 0.34, 0.24, az + 90, 0.58, 300 + i,
+                           [(*pol(az + 90, -0.06), (YELLOW, PINK)[i % 2]), (*pol(az + 90, 0.06), (YELLOW, PINK)[i % 2])])
+                          for i, az in enumerate(range(15, 375, 30))] +
+                         [('clump', *pol(az, 0.40), 0.35, 0.80, 320 + i, ('pink', 'white')[i % 2], 2, az)
+                          for i, az in enumerate(range(0, 360, 60))] +
+                         [('lilac', 0.0, 0.0, 0.40, 0.80, 330, 0.80, 7)]),
 }
 CFG = REG[ID]
 NAME = CFG['name']
@@ -185,6 +216,7 @@ COLL_VAR = COLL + VAR
 PREVIEW = CFG['preview']
 BUDGET, BUDGET_VAR = CFG['budget']
 H_MAX = CFG['h_max']
+BASE_CHANGED = CFG['base_changed']
 CHECK_DIR = os.path.join(os.environ.get('TEMP', '.'), 'assetnew_check', ID)
 TMP = 'TMP_' + ID.replace('-', '')
 
@@ -222,11 +254,12 @@ def bridge(P, A, angA, B, angB, slot):
     return faces
 
 
-def leaf_cluster(c, D, seed, H=0.80, widest=0.40, noise=0.035, sub=2, under_k=0.85, up=0.6, down=-0.2):
+def leaf_cluster(c, D, seed, H=0.80, widest=0.40, noise=0.035, sub=2, under_k=0.85, up=0.6, down=-0.2, Dy=None, rot=0.0):
     """LEAF CLUSTER v2 (PLT-01): faceted domed foliage drop from a full ico sphere (sub 2 = 80 tris, sub 1 = 20 tris),
     re-profiled (widest ring at `widest` of the height, domed top, rounded underside), +-noise per vertex (fixed seed).
-    Width ~D, height H*D, centre c = mid-height. Face slot by normal: up -> LEAF_UP, side -> LEAF, down -> LEAF_DN."""
-    rnd = random.Random(seed)
+    Width ~D (STORE rework: Dy = other width, long axis turned `rot` deg about Z: elongated edging cushions), height H*D,
+    centre c = mid-height. Face slot by normal: up -> LEAF_UP, side -> LEAF, down -> LEAF_DN."""
+    rnd = random.Random(seed); Dy = D if Dy is None else Dy; cr, sr = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1.0)
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(rnd.uniform(0, TAU), 3, 'Z'))
     for v in bm.verts:
@@ -234,7 +267,8 @@ def leaf_cluster(c, D, seed, H=0.80, widest=0.40, noise=0.035, sub=2, under_k=0.
         if zo >= 0: f, r = widest + (1 - widest) * zo, ro
         else: f, r = widest * (1 + zo), ro * (1 - (1 - under_k) * (-zo))
         n = Vector([rnd.uniform(-noise, noise) for _ in range(3)])
-        v.co = Vector((r * math.cos(az) * D / 2, r * math.sin(az) * D / 2, (f - 0.5) * H * D)) + n + Vector(c)
+        lx, ly = r * math.cos(az) * D / 2, r * math.sin(az) * Dy / 2
+        v.co = Vector((cr * lx - sr * ly, sr * lx + cr * ly, (f - 0.5) * H * D)) + n + Vector(c)
     bm.normal_update()
     slots = [LEAF_UP if f.normal.z > up else (LEAF_DN if f.normal.z < down else LEAF) for f in bm.faces]
     return bm, slots
@@ -259,6 +293,30 @@ def block(P, cname, quad):
         k1 = (k + 1) % 4
         f.append(P.face([V[k], V[k1], V[4 + k1], V[4 + k]], STONE))
     P.comp.append((cname, f, True))
+
+
+def backing_ring():
+    """FLB-02 joint backing: the L outline inset -> {(level, side): 6-gon} for the top (BACK_TOP) and bottom (BACK_BOT)"""
+    def inset(d):
+        return [(-1.0 + d, 0.0 + d), (0.0 + d, 0.0 + d), (0.0 + d, -1.0 + d), (1.0 - d, -1.0 + d), (1.0 - d, 1.0 - d), (-1.0 + d, 1.0 - d)]
+    return {('top', 'o'): inset(BACK_TOP[0]), ('top', 'i'): inset(BACK_TOP[1]),
+            ('bot', 'o'): inset(BACK_BOT[0]), ('bot', 'i'): inset(BACK_BOT[1])}
+
+
+def backing(P):
+    """closed ring prism inside the kerb band, z BACK_Z0..BACK_Z1 (48 tris): hidden in the blocks, seen only in the
+    0.01 joints as a recessed grey line (as in the reference) - no soil through the joints. Slot STONE."""
+    g = backing_ring(); n = len(g[('top', 'o')])
+    Vo0 = [P.bm.verts.new((x, y, BACK_Z0)) for x, y in g[('bot', 'o')]]
+    Vo1 = [P.bm.verts.new((x, y, BACK_Z1)) for x, y in g[('top', 'o')]]
+    Vi0 = [P.bm.verts.new((x, y, BACK_Z0)) for x, y in g[('bot', 'i')]]
+    Vi1 = [P.bm.verts.new((x, y, BACK_Z1)) for x, y in g[('top', 'i')]]
+    f = []
+    for k in range(n):
+        k1 = (k + 1) % n
+        f += [P.face([Vo0[k], Vo0[k1], Vo1[k1], Vo1[k]], STONE), P.face([Vi0[k1], Vi0[k], Vi1[k], Vi1[k1]], STONE),
+              P.face([Vo1[k], Vo1[k1], Vi1[k1], Vi1[k]], STONE), P.face([Vo0[k1], Vo0[k], Vi0[k], Vi0[k1]], STONE)]
+    P.comp.append(('Backing', f, False))
 
 
 def soil_mesh():
@@ -326,8 +384,17 @@ def cup_bloom(P, p, a, spin, slots, depth=0.03, r=0.05, h=0.048, hc=0.022, rc=0.
     return f
 
 
+def cup_low(P, p, a, spin, slots, depth=0.03, r=0.05, h=0.044, hc=0.026):
+    """LOD1 cup bloom, ONE closed shell, 12 tris, same D 0.10: buried apex -> 6-point rim (outer petals) -> sunken
+    centre point (inner petals)"""
+    so, si, sc = slots; a = Vector(a).normalized(); p = Vector(p)
+    A = P.bm.verts.new(p - a * depth); C = P.bm.verts.new(p + a * hc)
+    R = [P.bm.verts.new(q) for q in ring(p + a * h, a, r, 6, spin)[0]]
+    return [P.face([A, R[(k + 1) % 6], R[k]], so) for k in range(6)] + [P.face([R[k], R[(k + 1) % 6], C], si) for k in range(6)]
+
+
 def small_cup(P, p, a, spin, slot=YELLOW, depth=0.025, r=0.042, h=0.034, hc=0.014):
-    """small 8-sided yellow cup, ONE closed shell, 16 tris, D 0.084: buried apex -> petal rim -> sunken centre"""
+    """small 8-sided cup, ONE closed shell, 16 tris, D 0.084: buried apex -> petal rim -> sunken centre"""
     a = Vector(a).normalized(); p = Vector(p)
     A = P.bm.verts.new(p - a * depth); Cv = P.bm.verts.new(p + a * hc)
     R = [P.bm.verts.new(q) for q in petal_rim(p, a, r, h, spin, notch_dz=0.010)[0]]
@@ -335,74 +402,90 @@ def small_cup(P, p, a, spin, slot=YELLOW, depth=0.025, r=0.042, h=0.034, hc=0.01
            [P.face([R[k], R[(k + 1) % 8], Cv], slot) for k in range(8)]
 
 
-def spike(P, base, a, L, spin, r=0.038, t_ring=0.28, depth=0.05, slot=LILAC):
-    """lilac flower spike: 6-sided bipyramid, ONE closed shell, 12 tris; lower apex buried `depth` in the foliage,
-    widest ring at t_ring of the visible length L, tip at base + a*L"""
+def small_cup_low(P, p, a, spin, slot=YELLOW, depth=0.025, r=0.042, h=0.030):
+    """LOD1 small cup, ONE closed shell, 8 tris: buried apex -> 5-point rim (same D 0.084) -> flat pentagon top"""
+    a = Vector(a).normalized(); p = Vector(p)
+    A = P.bm.verts.new(p - a * depth)
+    R = [P.bm.verts.new(q) for q in ring(p + a * h, a, r, 5, spin)[0]]
+    return [P.face([A, R[(k + 1) % 5], R[k]], slot) for k in range(5)] + [P.face(R, slot)]
+
+
+def spike(P, base, a, L, spin, r=0.038, t_ring=0.28, depth=0.05, slot=LILAC, n=6):
+    """lilac flower spike: n-sided bipyramid, ONE closed shell, 2n tris (LOD0 n=6, LOD1 n=4, same radius: no hair
+    lines); lower apex buried `depth` in the foliage, widest ring at t_ring of the visible length L, tip at base + a*L"""
     a = Vector(a).normalized(); base = Vector(base)
     lo = P.bm.verts.new(base - a * depth); hi = P.bm.verts.new(base + a * L)
-    Rg = [P.bm.verts.new(q) for q in ring(base + a * (L * t_ring), a, r, 6, spin)[0]]
-    return [P.face([lo, Rg[(k + 1) % 6], Rg[k]], slot) for k in range(6)] + \
-           [P.face([Rg[k], Rg[(k + 1) % 6], hi], slot) for k in range(6)]
+    Rg = [P.bm.verts.new(q) for q in ring(base + a * (L * t_ring), a, r, n, spin)[0]]
+    return [P.face([lo, Rg[(k + 1) % n], Rg[k]], slot) for k in range(n)] + \
+           [P.face([Rg[k], Rg[(k + 1) % n], hi], slot) for k in range(n)]
 
 
-# ============ planting layout (computed once, emitted into any Part) ============
+def lean_axis(dx, dy, deg):
+    """bloom axis tilted `deg` from vertical, outwards from its drop centre (open blooms on every side)"""
+    out = Vector((dx, dy, 0.0))
+    if out.length < 1e-6: return Vector((0, 0, 1))
+    out.normalize(); g = math.radians(deg)
+    return (Vector((0, 0, 1)) * math.cos(g) + out * math.sin(g)).normalized()
+
+
+# ============ planting layout (computed once, emitted into any Part): LOD0 and authored LOD1 ============
 def plan_planting():
-    """returns drops [(name, verts, faces, slots)] and flower primitives [(name, kind, args)].
-    FLB-01 review: no brown stalks (no 'lollipops'); pink/white cups sit on the foliage, tilted ~10 deg more towards the
-    viewer than FLB-01 (32-40 deg); low filler drops cover the bare soil at the front edges."""
-    sb = soil_bvh(); drops = []; prims = []; warn = []
-    down = Vector((0, 0, -1))
+    """returns (drops, prims) for LOD0 and (drops1, prims1) for LOD1 from CFG['items']. drops [(name, verts, faces,
+    slots)], prims [(name, kind, args)]. LOD1: sub-2 drops -> sub-1 drops (same seed and size), every flower re-seated
+    on the LOD1 drop surface (no floating or buried blooms), cup blooms 22 -> 12 tris, small cups 16 -> 8, spikes
+    12 -> 8 (same radius)."""
+    sb = soil_bvh(); down = Vector((0, 0, -1)); warn = []
+    D0, P0, D1, P1 = [], [], [], []
     def soil_z(x, y): return sb.ray_cast(Vector((x, y, 1.0)), down)[0].z
-    def tilt_axis(dx, dy, deg):
-        out = Vector((dx, dy, 0.0)); out = out.normalized() if out.length > 1e-6 else Vector((0, 0, 0))
-        d = (TOWARD + out * 0.45).normalized(); ax = d.cross(Vector((0, 0, 1)))
-        return Matrix.Rotation(math.radians(-deg), 3, ax.normalized()) @ Vector((0, 0, 1))
-    for fi, fl in enumerate(CFG['fillers']):
-        x, y, D, seed = fl[:4]; H = fl[4] if len(fl) > 4 else 0.70
-        z0 = soil_z(x, y) - DROP_SINK * 0.7
-        bm, slots = leaf_cluster(Vector((x, y, z0 + 0.5 * H * D)), D, seed, H=H, noise=0.012, sub=1)
-        bm.verts.index_update()
-        drops.append((f'Filler_{fi}', [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], slots))
-        bm.free()
-    for ci, cl in enumerate(CFG['clumps']):
-        kind, x, y, D, seed = cl[:5]; H = cl[5] if len(cl) > 5 else 0.80
-        z0 = soil_z(x, y) - DROP_SINK
-        c = Vector((x, y, z0 + 0.5 * H * D))
-        bm, slots = leaf_cluster(c, D, seed, H=H, noise=0.025)
-        bvh = BVHTree.FromBMesh(bm)
-        bm.verts.index_update()
-        drops.append((f'Drop_{ci}{kind[0].upper()}', [v.co.copy() for v in bm.verts],
-                      [[v.index for v in f.verts] for f in bm.faces], slots))
-        bm.free()
-        def hit(dx, dy): return bvh.ray_cast(Vector((x + dx, y + dy, 2.0)), down)[0]
-        if kind in CUP_SLOTS:
-            # 4 cups on the foliage: two on the viewer side, one on the back shoulder, one on the crown
-            for bi, (dx, dy, tl) in enumerate(((-0.10, -0.07, 40), (0.07, -0.10, 38), (-0.04, 0.09, 30), (0.03, 0.0, 26))):
-                k = D / 0.38; p = hit(dx * k, dy * k); a = tilt_axis(dx, dy, tl)
-                prims.append((f'Bloom_{ci}{bi}', 'cup', (p, a, math.radians(20 * bi + 5 * ci), CUP_SLOTS[kind])))
-                if not inside(bvh, p - a * 0.025): warn.append(f'bloom {ci}{bi} apex outside its drop')
-        elif kind == 'yellow':
-            offs = [(0.0, 0.0, 14)] + [(0.085 * math.cos(math.radians(az)), 0.085 * math.sin(math.radians(az)), 34)
-                                        for az in (-115, -10, 120)]
-            for bi, (dx, dy, tl) in enumerate(offs):
-                p = hit(dx, dy); a = tilt_axis(dx, dy, tl)
-                prims.append((f'Cup_{ci}{bi}', 'small', (p, a, math.radians(13 * bi))))
-                if not inside(bvh, p - a * 0.02): warn.append(f'cup {ci}{bi} apex outside its drop')
+    def drop(name, x, y, D, H, seed, sub, sub1, sink, noise, widest=0.40, Dy=None, rot=0.0):
+        c = Vector((x, y, soil_z(x, y) - sink + 0.5 * H * D)); out = []
+        for s_, lst in ((sub, D0), (sub1, D1)):
+            bm, slots = leaf_cluster(c, D, seed, H=H, widest=widest, noise=noise, sub=s_, Dy=Dy, rot=rot)
+            out.append(BVHTree.FromBMesh(bm)); bm.verts.index_update()
+            lst.append((name, [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], slots))
+            bm.free()
+        return out
+    def hit(bvh, x, y):
+        h = bvh.ray_cast(Vector((x, y, 2.0)), down)[0]
+        assert h is not None, ('no drop surface at', x, y)
+        return h
+    for ii, it in enumerate(CFG['items']):
+        kind = it[0]
+        if kind == 'cushion':
+            _, x, y, D, Dy, rot, H, seed, offs = it
+            bv = drop(f'Cushion_{ii}', x, y, D, H, seed, 1, 1, CUSH_SINK, 0.010, 0.45, Dy, rot)
+            for bi, (dx, dy, slot) in enumerate(offs):
+                a = lean_axis(dx, dy, 25)
+                for lod, (bvh, lst, k) in enumerate(((bv[0], P0, 'small'), (bv[1], P1, 'small1'))):
+                    p = hit(bvh, x + dx, y + dy)
+                    lst.append((f'Cup_{ii}{bi}', k, (p, a, math.radians(13 * bi + 7 * ii), slot)))
+                    if not inside(bvh, p - a * 0.02): warn.append(f'cup {ii}{bi} LOD{lod} apex outside its drop')
+        elif kind == 'clump':
+            _, x, y, D, H, seed, ck, n, face = it
+            bv = drop(f'Drop_{ii}{ck[0].upper()}', x, y, D, H, seed, 2, 1, DROP_SINK, 0.022)
+            for bi in range(n):
+                az = math.radians(face + 360.0 * bi / n); rr = 0.30 * D
+                dx, dy = rr * math.cos(az), rr * math.sin(az); a = lean_axis(dx, dy, 32)
+                for lod, (bvh, lst, k) in enumerate(((bv[0], P0, 'cup'), (bv[1], P1, 'cup1'))):
+                    p = hit(bvh, x + dx, y + dy)
+                    lst.append((f'Bloom_{ii}{bi}', k, (p, a, math.radians(20 * bi + 5 * ii), CUP_SLOTS[ck])))
+                    if not inside(bvh, p - a * 0.025): warn.append(f'bloom {ii}{bi} LOD{lod} apex outside its drop')
         elif kind == 'lilac':
-            top = CFG['lilac_top']
-            n_ring = 8
+            _, x, y, D, H, seed, top, n_ring = it
+            bv = drop(f'Drop_{ii}L', x, y, D, H, seed, 2, 1, DROP_SINK, 0.022)
             rr = 0.115 * D / 0.40
             offs = [(0.0, 0.0)] + [(rr * math.cos(math.radians(az)), rr * math.sin(math.radians(az)))
                                    for az in [-100 + 360 * k / n_ring for k in range(n_ring)]]
             for bi, (dx, dy) in enumerate(offs):
-                p = hit(dx, dy)
                 lean = Vector((dx * 1.8, dy * 1.8, 1.0)).normalized()
                 tip_z = top - (0.0 if bi == 0 else (0.03, 0.08, 0.05)[bi % 3])
-                L = (tip_z - p.z) / lean.z
-                prims.append((f'Spike_{ci}{bi}', 'spike', (p, lean, L, math.radians(10 * bi))))
-                if not inside(bvh, p - lean * 0.04): warn.append(f'spike {ci}{bi} base outside its drop')
+                for lod, (bvh, lst, n) in enumerate(((bv[0], P0, 6), (bv[1], P1, 4))):
+                    p = hit(bvh, x + dx, y + dy)
+                    L = (tip_z - p.z) / lean.z
+                    lst.append((f'Spike_{ii}{bi}', 'spike', (p, lean, L, math.radians(10 * bi), 0.038, 0.28, 0.05, LILAC, n)))
+                    if not inside(bvh, p - lean * 0.04): warn.append(f'spike {ii}{bi} LOD{lod} base outside its drop')
     for w in warn: print('  WARNING', w)
-    return drops, prims
+    return D0, P0, D1, P1
 
 
 def emit_drops(P, drops):
@@ -414,14 +497,17 @@ def emit_drops(P, drops):
 def emit_flowers(P, prims):
     for nm, kind, args in prims:
         if kind == 'cup': f = cup_bloom(P, *args)
+        elif kind == 'cup1': f = cup_low(P, *args)
         elif kind == 'small': f = small_cup(P, *args)
+        elif kind == 'small1': f = small_cup_low(P, *args)
         else: f = spike(P, *args)
         P.comp.append((nm, f, False))
 
 
 # ============ parts (objects) ============
-# base: one mesh. _Planted: role-based parts so make_lod1.py halves only the planting (border parts of 4 blocks =
-# 48 tris and the soil <= 60 tris stay below its 60-tri threshold and keep their exact LOD0 shape -> snap holds in LOD1).
+# base: one mesh. _Planted: role parts (names kept from the first export); each part has an authored LOD1
+# "<part>_Low1" (direct root child, PackPrefabBuilder re-parents it). Kerb, backing and soil LOD1 = exact LOD0 copies
+# (snap faces identical in LOD1), Foliage/Flowers LOD1 = the simplified planting of plan_planting().
 def planted_border_groups():
     names = [n for n, _ in border_blocks()]
     if ID == 'FLB-02':
@@ -431,9 +517,10 @@ def planted_border_groups():
     return {f'Border_Q{q}': (lambda n, q=q: int(n[-2:]) // 4 == q) for q in range(4)}
 
 
-def gen_bed(P, pick=lambda n: True, with_soil=True):
+def gen_bed(P, pick=lambda n: True, with_soil=True, with_backing=None):
     for nm, quad in border_blocks():
         if pick(nm): block(P, nm, quad)
+    if ID == 'FLB-02' and (with_soil if with_backing is None else with_backing): backing(P)
     if with_soil: soil(P)
 
 
@@ -636,42 +723,61 @@ def plants_vs_border(drops, prims):
     return hits
 
 
+def planted_parts(cv, mat, vroot, drops, prims, suf=''):
+    """_Planted role parts (LOD0: suf '', LOD1: suf '_Low1'); kerb, backing and soil identical in both LODs"""
+    obs = {}
+    for pn, pick in planted_border_groups().items():
+        P = Part(pn); gen_bed(P, pick, with_soil=False); obs[pn] = to_obj(P, f'{NAME}{VAR}_{pn}{suf}', cv, mat, vroot)
+    if ID == 'FLB-02':
+        P = Part('Backing'); backing(P); obs['Backing'] = to_obj(P, f'{NAME}{VAR}_Backing{suf}', cv, mat, vroot)
+    P = Part('Soil'); soil(P); obs['Soil'] = to_obj(P, f'{NAME}{VAR}_Soil{suf}', cv, mat, vroot)
+    P = Part('Foliage'); emit_drops(P, drops); obs['Foliage'] = to_obj(P, f'{NAME}{VAR}_Foliage{suf}', cv, mat, vroot)
+    P = Part('Flowers'); emit_flowers(P, prims); obs['Flowers'] = to_obj(P, f'{NAME}{VAR}_Flowers{suf}', cv, mat, vroot)
+    return obs
+
+
+def whole_checks(label, drops, prims):
+    print(f'CHECK {label} (blocks + backing + soil + planting):')
+    Pc = Part(label); gen_bed(Pc); emit_drops(Pc, drops); emit_flowers(Pc, prims); pt = part_tris(Pc)
+    bmesh.ops.recalc_face_normals(Pc.bm, faces=Pc.bm.faces)
+    c = pc.comp_checks(Pc, mirror_skip=tuple(n for n, _, _ in Pc.comp)); Pc.bm.free()
+    return c, pt
+
+
 def build():
     coll, cv = clear_own()
     img, mat = atlas_and_material()
-    drops, prims = plan_planting()
-    print('CHECK base (blocks + soil):')
+    drops, prims, drops1, prims1 = plan_planting()
+    print('CHECK base (blocks + backing + soil):')
     Pc = Part('Base'); gen_bed(Pc); pt_base = part_tris(Pc)
     Pc.bm.normal_update(); bmesh.ops.recalc_face_normals(Pc.bm, faces=Pc.bm.faces)
     cb = pc.comp_checks(Pc, mirror_skip=tuple(n for n, _, _ in Pc.comp)); Pc.bm.free()
-    print('CHECK planted (blocks + soil + planting):')
-    Pc = Part('Planted'); gen_bed(Pc); emit_drops(Pc, drops); emit_flowers(Pc, prims); pt_var = part_tris(Pc)
-    bmesh.ops.recalc_face_normals(Pc.bm, faces=Pc.bm.faces)
-    cv_ = pc.comp_checks(Pc, mirror_skip=tuple(n for n, _, _ in Pc.comp)); Pc.bm.free()
-    pvb = plants_vs_border(drops, prims)
+    cv_, pt_var = whole_checks('Planted', drops, prims)
+    cv1, pt_var1 = whole_checks('Planted_Low1', drops1, prims1)
+    pvb = plants_vs_border(drops, prims); pvb1 = plants_vs_border(drops1, prims1)
     root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
     P = Part('Body'); gen_bed(P); ob = to_obj(P, NAME + '_Body', coll, mat, root)
     vroot = bpy.data.objects.new(NAME + VAR, None); cv.objects.link(vroot)
-    vobs = {}
-    for pn, pick in planted_border_groups().items():
-        P = Part(pn); gen_bed(P, pick, with_soil=False); vobs[pn] = to_obj(P, f'{NAME}{VAR}_{pn}', cv, mat, vroot)
-    P = Part('Soil'); soil(P); vobs['Soil'] = to_obj(P, f'{NAME}{VAR}_Soil', cv, mat, vroot)
-    P = Part('Foliage'); emit_drops(P, drops); vobs['Foliage'] = to_obj(P, f'{NAME}{VAR}_Foliage', cv, mat, vroot)
-    P = Part('Flowers'); emit_flowers(P, prims); vobs['Flowers'] = to_obj(P, f'{NAME}{VAR}_Flowers', cv, mat, vroot)
+    vobs = planted_parts(cv, mat, vroot, drops, prims)
+    lobs = planted_parts(cv, mat, vroot, drops1, prims1, '_Low1')
     bpy.context.view_layer.update()
     print('REPORT base:'); tot = pc.report({'Body': ob})
     print(f'  budget {BUDGET} ->', 'OK' if tot <= BUDGET else f'x{tot / BUDGET:.2f}', '| parts', pt_base)
-    print('REPORT planted:'); tot_v = pc.report(vobs)
+    print('REPORT planted LOD0:'); tot_v = pc.report(vobs)
     print(f'  budget {BUDGET_VAR} ->', 'OK' if tot_v <= BUDGET_VAR else f'x{tot_v / BUDGET_VAR:.2f}', '| parts', pt_var)
-    print('  flowers:', {k: sum(1 for _, kk, _ in prims if kk == k) for k in ('cup', 'small', 'spike')},
-          'drops', sum(1 for d in drops if d[0].startswith('Drop')), 'fillers', sum(1 for d in drops if d[0].startswith('Filler')))
-    n_cop = all_coplanar([ob]); n_cop_v = all_coplanar(list(vobs.values()))
+    print('REPORT planted LOD1:'); tot_l = pc.report(lobs)
+    print(f'  LOD1 {tot_l} = {100 * tot_l / tot_v:.0f}% of LOD0 | parts', pt_var1)
+    print('  flowers:', {k: sum(1 for _, kk, _ in prims if kk == k) for k in ('cup', 'small', 'spike')}, 'drops', len(drops))
+    n_cop = all_coplanar([ob]); n_cop_v = all_coplanar(list(vobs.values())); n_cop_l = all_coplanar(list(lobs.values()))
     snap = snap_checks([ob], list(vobs.values()), [vobs['Foliage'], vobs['Flowers']])
+    snap1 = snap_checks([ob], list(lobs.values()), [lobs['Foliage'], lobs['Flowers']])
     print(f'SUMMARY base: tris {tot}/{BUDGET} nonmanifold {cb["nonmanifold"]} loose {cb["loose"]} degenerate {cb["degenerate"]} '
           f'coplanar {n_cop} problems {cb["problems"]}')
-    print(f'SUMMARY planted: tris {tot_v}/{BUDGET_VAR} nonmanifold {cv_["nonmanifold"]} loose {cv_["loose"]} '
+    print(f'SUMMARY planted LOD0: tris {tot_v}/{BUDGET_VAR} nonmanifold {cv_["nonmanifold"]} loose {cv_["loose"]} '
           f'degenerate {cv_["degenerate"]} coplanar {n_cop_v} problems {cv_["problems"]} plants-in-border {pvb} SNAP {"OK" if snap else "FAIL"}')
-    return coll, cv, root, ob, vroot, vobs, img, mat
+    print(f'SUMMARY planted LOD1: tris {tot_l} ({100 * tot_l / tot_v:.0f}%) nonmanifold {cv1["nonmanifold"]} loose {cv1["loose"]} '
+          f'degenerate {cv1["degenerate"]} coplanar {n_cop_l} problems {cv1["problems"]} plants-in-border {pvb1} SNAP {"OK" if snap1 else "FAIL"}')
+    return coll, cv, root, ob, vroot, vobs, lobs, img, mat
 
 
 def geom_dump(obs, path):
@@ -689,7 +795,8 @@ def geom_dump(obs, path):
 
 
 # ---------------- renders (temporary scene: the open scene and its settings are not touched; copied from FLB-01) ----------------
-def render(objs, out, view_dir, res=(1280, 800), fill_w=0.62, fill_h=0.9, lens=70, bg=(0xC8, 0xCC, 0xD4)):
+def render(objs, out, view_dir, res=(1280, 800), fill_w=0.62, fill_h=0.9, lens=70, bg=(0xC8, 0xCC, 0xD4), frame=None):
+    """frame: objects that set the camera framing (default objs) - LOD0 | LOD1 pairs use the same camera"""
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.data.scenes.new(TMP + '_Render')
     try:
@@ -720,7 +827,7 @@ def render(objs, out, view_dir, res=(1280, 800), fill_w=0.62, fill_h=0.9, lens=7
     if lens: cd.lens = lens
     else: cd.type = 'ORTHO'; cd.ortho_scale = 1.0                   # lens=None: orthographic (reference sheet comparison)
     cam = bpy.data.objects.new(TMP + '_Cam', cd); sc.collection.objects.link(cam); sc.camera = cam; tmp.append(cam)
-    pts = world_pts(objs)
+    pts = world_pts(frame or objs)
     target = Vector((0, 0, (min(p.z for p in pts) + max(p.z for p in pts)) / 2)); dv = Vector(view_dir).normalized()
     def place(d):
         loc = target + dv * d; q = (target - loc).to_track_quat('-Z', 'Y')
@@ -745,9 +852,29 @@ def render(objs, out, view_dir, res=(1280, 800), fill_w=0.62, fill_h=0.9, lens=7
     print('  render', out)
 
 
+def sheet(sets, out, views, res=(560, 360), lens=None, fill=0.86):
+    """grid sheet: one row per (label, objs, frame) set, one column per (label, view_dir); tiles rendered with render()
+    to CHECK_DIR/_tile.png and composed with numpy (row 0 at the top). Check renders only, never into art/."""
+    import numpy as np
+    rows = []
+    for slab, objs, frame in sets:
+        row = []
+        for vlab, v in views:
+            tp = os.path.join(CHECK_DIR, '_tile.png')
+            render(objs, tp, v, res=res, fill_w=fill, fill_h=fill, lens=lens, frame=frame)
+            im = bpy.data.images.load(tp); a = np.array(im.pixels[:], dtype=np.float32).reshape(res[1], res[0], 4)
+            bpy.data.images.remove(im); row.append(a)
+        rows.append(np.concatenate(row, axis=1))
+    g = np.concatenate(rows[::-1], axis=0)        # Blender pixel rows start at the bottom
+    H, W = g.shape[:2]
+    im = bpy.data.images.new('TMP_sheet', W, H, alpha=True); im.pixels[:] = g.ravel()
+    im.filepath_raw = out; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
+    print('  sheet', out, '| rows', [r[0] for r in sets], '| cols', [v[0] for v in views])
+
+
 def save_lib(path, coll, mat, img):
     data = {coll, mat, img} | set(coll.objects) | {o.data for o in coll.objects if o.data}
-    bpy.data.libraries.write(path, data, fake_user=True, path_remap='ABSOLUTE')
+    bpy.data.libraries.write(path, data, fake_user=True, path_remap='RELATIVE')
     print('lib blend', path)
 
 
@@ -766,12 +893,15 @@ def export_keep_selection(name, coll, root, fbx):
 VIEW_REF = (-0.62, -1.0, 0.95) if ID == 'FLB-02' else (-0.10, -1.0, 0.62)
 VIEW_PREVIEW = (-0.55, -1.0, 0.68)            # series preview 3/4 (~30 deg), same as FLB-01
 
+VIEWS6 = [('front', (0, -1, 0.10)), ('back', (0, 1, 0.10)), ('left', (-1, 0, 0.10)), ('right', (1, 0, 0.10)),
+          ('top', (0, -0.02, 1)), ('3/4', VIEW_PREVIEW)]
+
 if MODE == 'verify':
     for suf in ('', VAR): pc.verify(os.path.join(ART, 'Meshes', NAME + suf + '.fbx'))
 else:
-    coll, cv, root, ob, vroot, vobs, img, mat = build()
+    coll, cv, root, ob, vroot, vobs, lobs, img, mat = build()
     os.makedirs(CHECK_DIR, exist_ok=True)
-    base_objs = [root, ob]; var_objs = [vroot] + list(vobs.values())
+    base_objs = [root, ob]; var_objs = [vroot] + list(vobs.values()); low_objs = [vroot] + list(lobs.values())
     tag = 'live' if LIVE else 'headless'
     if MODE == 'build':
         render(base_objs, os.path.join(CHECK_DIR, f'{ID}_ref_{tag}.png'), VIEW_REF, res=(1254, 1254), fill_w=0.84, fill_h=0.84, lens=None)
@@ -779,15 +909,23 @@ else:
         render(var_objs, os.path.join(CHECK_DIR, f'{ID}P_34_{tag}.png'), VIEW_PREVIEW)
         render(base_objs, os.path.join(CHECK_DIR, f'{ID}_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.88, fill_h=0.88)
         render(var_objs, os.path.join(CHECK_DIR, f'{ID}P_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.88, fill_h=0.88)
+    if MODE == 'views':
+        sheet([('base', base_objs, None), ('planted LOD0', var_objs, None), ('planted LOD1', low_objs, var_objs)],
+              os.path.join(CHECK_DIR, f'{ID}_views_{tag}.png'), VIEWS6)
+        sheet([('LOD0', var_objs, var_objs), ('LOD1', low_objs, var_objs)], os.path.join(CHECK_DIR, f'{ID}_lod_{tag}.png'),
+              [('3/4', VIEW_PREVIEW), ('front', (0, -1, 0.25))], res=(1000, 760), lens=70, fill=0.9)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
-        fbx = export_keep_selection(NAME, coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))
         fbx_v = export_keep_selection(NAME + VAR, cv, vroot, os.path.join(ART, 'Meshes', NAME + VAR + '.fbx'))
-        save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), coll, mat, img)
         save_lib(os.path.join(ART, 'Blend', NAME + VAR + '.blend'), cv, mat, img)
-        render(base_objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
+        if BASE_CHANGED:                        # FLB-03 base is unchanged by the STORE rework: its files stay as they are
+            fbx = export_keep_selection(NAME, coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))
+            save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), coll, mat, img)
+            render(base_objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
+            pc.verify(fbx)
         if not LIVE:
             render(var_objs, os.path.join(CHECK_DIR, f'{ID}_Planted_check.png'), VIEW_PREVIEW)
-        pc.verify(fbx); pc.verify(fbx_v)
+        pc.verify(fbx_v)
     if MODE in ('export', 'dump'):
-        geom_dump([ob] + list(vobs.values()), os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))
+        geom_dump([ob] + list(vobs.values()) + list(lobs.values()),
+                  os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))

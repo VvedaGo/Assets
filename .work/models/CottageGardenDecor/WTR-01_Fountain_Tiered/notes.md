@@ -9,16 +9,16 @@ Cube and the other collections were not touched; selection (Cube, active Cube) c
 
 | | |
 |---|---|
-| FBX | `art/CottageGardenDecor/Meshes/FMS_Garden_Fountain_Tiered.fbx` (+ `.fbm/FMS_Garden_AtlasA.png`), LOD0 + `_Low1` children |
+| FBX | `art/CottageGardenDecor/Meshes/FMS_Garden_Fountain_Tiered.fbx` (+ `.fbm/FMS_Garden_AtlasA.png`), LOD0 + authored `_Low1` children (one command, STORE rework 2026-12-04) |
 | Blend | `art/CottageGardenDecor/Blend/FMS_Garden_Fountain_Tiered.blend` (collection `FMS_Garden_Fountain_Tiered`, headless export) |
 | Preview | `art/CottageGardenDecor/Previews/FMS_Garden_WTR_01_Preview.png` (one) |
-| Tris LOD0 | **1258 / 2800** — Basin 124 · Lower 360 (pedestal 172 + bowl 188) · Upper 454 (neck 156 + bowl 188 + finial 110) · Streams 320 (8 objects × 40: upper ribbon 20 + lower ribbon 20) |
-| Tris LOD1 | **788** (`make_lod1.py`): Basin 62, Lower 180, Upper 226, Streams 8 × 40 (kept: ≤ 60 tris per object, so the ribbons are untouched) |
+| Tris LOD0 | **1482 / 2800** (audit cap 1500) — Basin 124 · Lower 360 (pedestal 172 + bowl 188) · Upper 454 (neck 156 + bowl 188 + finial 110) · StreamTop 112 (4 × 28) · StreamUpper 144 (4 × 36) · StreamLower 288 (8 × 36). Before the rework: 1258 (8 straight stream pairs, 320) |
+| Tris LOD1 | **1050 = 71 %** (authored in `build.py`): Basin_Low1 92 (12 panels) · Lower_Low1 232 (pedestal 140 + 8-sided bowl 92) · Upper_Low1 310 (neck 124 + 8-sided bowl 92 + finial 94) · StreamTop_Low1 80 (4 × 20) · StreamUpper_Low1 112 (4 × 28) · StreamLower_Low1 224 (8 × 28). Before: 788 by `make_lod1.py` decimation (audit: crumpled basin, shards) |
 | Size | X 2.400 × Y 2.400 × Z 2.420 m (Blender) |
-| Hierarchy / pivot | root empty `FMS_Garden_Fountain_Tiered` at (0,0,0) = centre of the basin on the ground; 11 meshes `_Basin _Lower _Upper _Stream1.._Stream8` (+ 11 `_Low1`), all direct children, pivot (0,0,0), rot 0, scale 1. Static |
-| Material | one, `M_Garden_Build` + shared `FMS_Garden_AtlasA.png` (read only: loaded, never saved; MD5 `119daf05…` before = after; palette pixel check 0 mismatches). Cells: A-11 limestone, A-12 stone (basin inner wall, foot block, bowl inner walls, finial tier bands), A-15 water, A-9 light row on the ribbons |
+| Hierarchy / pivot | root empty `FMS_Garden_Fountain_Tiered` at (0,0,0) = centre of the basin on the ground; 6 meshes `_Basin _Lower _Upper _StreamTop _StreamUpper _StreamLower` + 6 `_Low1`, all direct children, pivot (0,0,0), rot 0, scale 1. Static. (Before: `_Stream1.._Stream8`; nothing in the repo referenced those names) |
+| Material | one, `M_Garden_Build` + shared `FMS_Garden_AtlasA.png` (read only: loaded, never saved; MD5 `119daf05…` before = after; palette pixel check 0 mismatches). Cells: A-11 limestone, A-12 stone (basin inner wall, foot block, bowl inner walls, finial tier bands), A-15 water (discs and all stream faces; the A-9 light row is no longer used) |
 
-## Checks (live = headless)
+## Checks (live = headless) — 2026-11-25 build, superseded by «STORE rework» below
 - Per part: non-manifold 0, loose 0, degenerate 0; mirror X 0.000000 (whole model); smooth faces 0.
 - Coplanar overlapping face pairs 0 per part and 0 with all parts merged.
 - Contacts: Basin ↔ Lower, Lower ↔ Upper interpenetrate (each tier starts 4 cm under the water of the tier below and ends
@@ -62,10 +62,10 @@ Ortho check render with the same scale and bottom line: bbox 144..1109 × 74..11
 5. **Upper neck Ø0.186 across flats / 0.20 across corners**: the reference neck is ≈ Ø0.15; kept at the spec minimum
    ("no pedestal thinner than Ø0.2", across corners).
 6. **Finial without a stem**: the reference bulb rises straight out of the upper water; it is sunk 5 cm into the bowl.
-7. **Ribbons 0.07 × 0.035, hooked over the rim**, both sets at the same azimuths (reference), not "starting outside the rim"
+7. *(superseded 2026-12-04: arcs, see «STORE rework»)* **Ribbons 0.07 × 0.035, hooked over the rim**, both sets at the same azimuths (reference), not "starting outside the rim"
    and not offset 22.5° (spec). Top face of the hook and one side face in A-9 (light), the rest A-15 water.
 8. **No basin floor face**: the water discs are the top caps of closed shells (as WTR-03), nothing under them is visible.
-9. **LOD1 788 = 63 %**, not 50 %: the 8 stream objects (40 tris each) are kept intact by `make_lod1.py` (≤ 60 tris), which
+9. *(superseded 2026-12-04: LOD1 authored in build.py, 1050 = 71 %)* **LOD1 788 = 63 %**, not 50 %: the 8 stream objects (40 tris each) are kept intact by `make_lod1.py` (≤ 60 tris), which
    is what the spec asks for ("LOD1 keeps the ribbons"). The decimated basin in LOD1 is irregular in its lower ring
    (visible only up close; three discs and the ribbons keep the silhouette).
 10. Stone colour: as WTR-03/MOD-03, slots 11/12 render greyer/whiter than the beige reference — palette, not retinted.
@@ -82,3 +82,59 @@ Ortho check render with the same scale and bottom line: bbox 144..1109 × 74..11
 Remaining (nitpicks): reference stone warmer/beiger (palette); reference upper neck slimmer (spec minimum kept); reference
 upper-bowl ellipse slightly flatter than the ortho model (AI picture inconsistency, ~2–3 cm in the rim height); reference
 ribbons look slightly lighter overall.
+
+## STORE rework (2026-12-04, Э7 portion 2, task R1_WTR-01)
+
+Audit `planning/CottageGardenDecor/reviews/store_audit.md` §1/§4 (8 vertical stream bars read as a fence; grey "paws" on
+top) and §3 (LOD1 by decimation: crumpled basin, uneven upper rim, spots). Live Blender 5.2 via MCP (add-on OUTDATED,
+fallback mode; execute + look worked); only the collection `WTR-01_Fountain_Tiered` was rebuilt; renders in a temporary
+scene; the owner's file was not saved; Cube/selection unchanged (active and selected Cube after the run).
+
+**FIX done**
+- 8 straight stream pairs → arcs (one ribbon per stream, swept along a centre line in its radial plane: buried start,
+  across the rim top 5 mm sunk, horizontal exit over the outer edge, quarter-ellipse bend D out / H down, vertical fall,
+  end 15 mm under the water disc and inside it):
+  - `StreamTop` 4 short falls out of the finial band 2 (z 2.235) into the upper bowl, 0.25 m high, 0.045 → 0.022 wide,
+    0.02 thick, azimuths 0/90/180/270 (finial faces);
+  - `StreamUpper` 4 arcs from the upper rim into the lower bowl, 0.08 → 0.035 wide, D 0.12, H 0.16, azimuths 45 + 90k;
+  - `StreamLower` 8 arcs from the lower rim into the basin, 0.09 → 0.04 wide, D 0.15, H 0.22, azimuths 22.5 + 45k.
+  Thickness 0.025 (audit 0.02–0.03). The width tapers from the lip to the water. The three sets are staggered.
+- Light A-9 faces removed (the grey "paws" on the rims from the top and the lit "posts" from the front): all stream
+  faces are A-15 opaque water, as the discs.
+- LOD1 authored in the same script, same command (`-- WTR-01 export`): basin 12 straight panels (vertex front/+X, bbox
+  stays 2.4), bowls 8-sided (lower: phase 0, upper: flat front; spills on face centres), pedestals/finial 8-sided with
+  fewer chamfer rings, streams with the same section and one ring per bend. `make_lod1.py` is out of the export path.
+- Unchanged: size 2.4 × 2.4 × 2.42, pivot, root name, part names Basin/Lower/Upper, profiles of the stone parts,
+  palette cells, atlas (read only), no variants.
+
+**Checks (live = headless)**
+- Per part LOD0 and LOD1: non-manifold 0, loose 0, degenerate 0, mirror X 0.000000 (whole model, both LODs), smooth 0.
+- Coplanar overlapping pairs 0 per part and 0 with all parts of a LOD merged.
+- Streams (each ribbon): contact with the part it leaves (buried start) OK, contact with the water part OK, end under
+  the water and inside the disc (end r max: top 0.205 < 0.34, upper 0.558 < 0.59, lower 0.903 < 0.957 / LOD1 0.939);
+  clearance of the exposed arc to any stone ≥ 0.024 (top), 0.079 (upper), 0.100 (lower); LOD1 ≥ 0.022.
+  `comp_checks` prints a "gap" between the ribbons of one stream object — by design (separate ribbons).
+- Tiers: Basin ↔ Lower ↔ Upper interpenetrate as before; min z 0.0000. SNAP: no contract → n/a.
+- FBX re-import: 13 nodes (root + 6 + 6 `_Low1`), 1482 + 1050 = 2532 tris, dims 2.4 / 2.4 / 2.42, texture found in `.fbm`.
+- Headless `build.py -- WTR-01 export` geometry SHA1 (LOD0 + LOD1) == live SHA1
+  `64f8f0dd63107cd7b00237a28030f921469b2f1b` (1354 verts / 1368 faces). No `Tools/blender/__pycache__`.
+- Atlas MD5 `119daf0562690ceb5916362cdf5f2b69` before = after.
+
+**Rounds (live, 4 of 5)** — views FRONT/BACK/LEFT/RIGHT/TOP/3-4 sheet + LOD0 | LOD1 close-ups each round
+(`%TEMP%/assetnew_check/WTR-01/WTR-01_views_live.png`, `WTR-01_lod_live.png`).
+1. Arcs with constant width and the A-9 side row. Worst: front view still a row of 8 "canes" (long straight falls, lit
+   side faces read as posts); finial falls read as cup handles; arcs short (D 0.10/0.12).
+2. Taper lip → water, all faces water blue, wider arcs (D 0.12/0.15). Worst: LOD1 triangular stream section read about
+   half as thick as LOD0 in the 3/4 close-up; finial falls still a bit heavy.
+3. LOD1 streams back to the rectangular section (one ring per bend; +120 tris). Remaining thinner look of one LOD1
+   stream at the far left in 3/4 is shading only (the drop geometry is identical to LOD0 to the mm; the 8-sided bowl
+   casts a different shadow).
+4. Finial falls 0.02 thick, 0.045 → 0.022 wide. Only nitpicks left.
+
+**Remaining (nitpicks / for the reviewer)**
+- The 8 lower falls are still long (1.15 m: the bowl overhangs to 0.735 while the basin water ends at 0.957, so the
+  arc can only go 0.15 out); from the front they read as falling ribbons with a bend at the lip, not as bars.
+- LOD1 = 71 % of LOD0 (the audit asks for actual numbers): most tris stay in the 8-sided pedestals (spec: stem 8-sided)
+  and in the 16 rectangular streams; the 8-sided LOD1 lower bowl has a corner to the front (LOD0 flat face).
+- The reference showed light (A-9) faces on the streams; dropped on purpose for the audit (grey paws from the top).
+- Unity: the prefab/LODGroup must be rebuilt by `PackPrefabBuilder` from the new FBX (node names changed).

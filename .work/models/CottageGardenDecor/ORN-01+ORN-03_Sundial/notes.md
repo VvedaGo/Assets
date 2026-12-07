@@ -97,3 +97,23 @@ ORN-03:
    a little soil stays visible at the back), top 1.384 (≤ 1.4).
 6. The short horizontal stem segment over the lip is bare on the right stem (az 40); budget is at 1296/1300.
 7. Palette: stone whiter/cooler than the beige reference (fixed palette).
+
+## STORE rework (2026-12-04) — audit store_audit.md §4 ORN-03 Urn_Planted (ORN-01 and the ORN-03 base unchanged)
+
+FIX: 4 straight stem rods sticking diagonally past the rim (top view), back side almost without blooms.
+- Stems: 3 bent segments instead of 2 straight ones — from inside the mound at the inner wall (r 0.228, lip top −4 mm),
+  cresting the lip (r 0.292), down the outside of the lip band (r 0.318, z 1.145), hanging along the belly to z_end;
+  azimuth curls −12° → −4° → 0° over the rim, so the top view shows short curled hooks, not spokes. 6-sided rods
+  (3 × 12 + 2 × 4 = 44 tris, same as the old 8-sided 2-segment rods). A twist on the hanging part was tried in round 1
+  and dropped: the leaves went past the 0.60 footprint.
+- Back: 2 cup blooms (pink az 72°, white az 104°) on the back of the mound, tilted out and up.
+- Budget: 2 leaf drops removed (stems az −39 and −141 keep one leaf each) to pay for the 2 blooms → 1300/1300.
+- Rounds: 3 live. R1 worst: stem crossing over the lip still a straight spoke in top view; footprint 0.626. R2: crossing
+  shortened (start at the inner wall), hanging part straight → x OK, y 0.305 (back blooms). R3: back blooms r 0.250 →
+  0.228 → footprint 0.600 × 0.600 OK. Remaining: soil still visible in two small spots at the back of the mound (top
+  view) — not in the FIX, unchanged.
+- Checks _Planted: tris 1300/1300 (Body 436 + Plants 864: Drop 380, Stem 264, Bloom 220); non-manifold/loose/degenerate
+  0, coplanar 0, contact problems 0, footprint OK, plants lowest 0.846, top 1.384. No LOD. FBX re-import: Body + Plants
+  + root, 1300 tris, atlas F found. Headless `build.py -- ORN-03 export var` SHA1 = live (base mesh included in the dump).
+- Export: new `var` flag exports only `_Planted` (FBX + .blend + check render); the base FBX/.blend and the ORN-03
+  preview stay untouched because the base look did not change.

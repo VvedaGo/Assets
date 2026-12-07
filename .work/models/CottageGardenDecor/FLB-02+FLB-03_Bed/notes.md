@@ -106,3 +106,66 @@ FLB-02 `14351a49…`, FLB-03 `11416fff…`. Live selection/active restored after
    `%TEMP%/assetnew_check/FLB-02/FLB-02_Planted_check.png`, `%TEMP%/assetnew_check/FLB-03/FLB-03_Planted_check.png`.
 8. FLB-03 front ring shows some soil between the outer yellow clumps (tiered layout); FLB-02 lilac spikes are short
    (~0.2 above the foliage) because the corner limit is 0.70.
+
+## STORE rework (2026-12-04, task R4_FLB) — audit `planning/CottageGardenDecor/reviews/store_audit.md` §3–4
+
+FIX list: FLB-02 kerb joints showed the soil (FLB-03 joints taper to 0 at the outer face — audit "без щелей", base
+FLB-03 unchanged and not re-exported); STORE-01: `_Planted` by structure — corner: low edging + tall group in the corner
+(≤ 0.7); round: tiers, centre 0.8; LOD1 authored in `build.py` (no make_lod1). Snap contracts, kerb sizes, pivots,
+names, palette/atlas F unchanged.
+
+### Round 1 (live, both)
+- FLB-02 backing ring: the L outline inset 0.03 (outer) / 0.09 (inner), z 0.002..0.245, slot 14, 48 tris — hidden in
+  the blocks, joints read as recessed grey lines, coplanar 0.
+- New layouts from `CFG['items']` (cushion / clump / lilac): FLB-02 = 2 rows × 3 elongated cushions on each arm (2 small
+  cups each, top ~0.34) → white clumps at the arm roots (~0.47) → corner square: 2 pink + 1 white clump (~0.53) and the
+  lilac drop with 9 spikes (0.70). FLB-03 = outer ring of 12 tangential cushions (R 0.68) → ring of 6 pink/white clumps
+  (R 0.40) → centre lilac drop with 8 spikes (0.80). Cups lean outwards from their drop (all sides read).
+- Worst: (a) FLB-02 two corner pink drops touched the kerb (plants-in-border check); (b) lilac spikes stood only
+  ~0.2 above their tall drops (corner / centre crown weak); (c) FLB-03 outer ring sparse (soil between small cushions).
+
+### Round 2 (live, both) — accepted
+- FLB-02: corner pinks moved to (0.24, 0.68) / (0.68, 0.24), lilac drop D 0.40 H 0.62 (spikes ~0.25 clear).
+  FLB-03: outer cushions 0.34 × 0.24 on R 0.66 (nearly closed ring), clump ring D 0.35, centre drop H 0.80.
+- Views (front/back/left/right/top/3-4: base, LOD0, LOD1) and LOD0 | LOD1 close-ups: no shards, spots or hair lines;
+  front profiles: FLB-02 rises to the corner, FLB-03 is a stepped cone. 128 px with FLB-01: three distinct structures.
+
+### Result after the rework
+| | FLB-02 base | FLB-02 `_Planted` LOD0 | FLB-02 LOD1 | FLB-03 base | FLB-03 `_Planted` LOD0 | FLB-03 LOD1 |
+|---|---|---|---|---|---|---|
+| Tris | 252 → **300** / 400 (blocks 192, backing 48, soil 60) | 2024 → **1798** / 2200 | 1138 → **1080** (60 %) | **250** (unchanged) | 1766 → **1794** / 1800 | 1008 → **1030** (57 %) |
+
+FLB-02 `_Planted` LOD0: kerb 192, backing 48, soil 60, cushions 12 × 20, clump drops 6 × 80, 24 small cups × 16,
+13 cup blooms × 22, 9 spikes × 12. FLB-03 LOD0: kerb 192, soil 58, cushions 12 × 20, drops 7 × 80, 24 small cups,
+12 cup blooms, 8 spikes. LOD1: kerb/backing/soil exact copies; drops sub-1 (20), cup blooms 22 → 12 (6-point rim,
+same Ø 0.10), small cups 16 → 8, spikes 12 → 8 (same radius), all re-seated on the LOD1 drops.
+
+Checks (each model merged, LOD0 and LOD1): non-manifold 0, loose 0, degenerate 0, coplanar 0, contact gaps 0, planting
+touching the kerb: none. SNAP all OK (base, LOD0, LOD1): FLB-02 bbox ±1.000, L polygon, 6 outline edges carry block
+faces, FLB-02|FLB-01 ×3 and FLB-02|FLB-02 X/Y penetration 0.0000, touching; planting top 0.700, margin 0.130 (LOD1
+0.149). FLB-03: 16 outer vertices on R 1.0000, FLB-03|FLB-01 and FLB-03|FLB-03 penetration 0.0000; top 0.800,
+margin 0.204.
+FBX re-import: FLB-02 base 2 nodes 300 tris 2/2/0.25; FLB-02 `_Planted` 17 nodes (empty + 8 + 8 `_Low1`) 2878 tris
+(1798 + 1080) 2/2/0.7; FLB-03 `_Planted` 15 nodes 2824 tris (1794 + 1030) 2/2/0.8; texture found in each `.fbm`.
+Headless `build.py -- <ID> export` (one command, LOD0 + LOD1) geometry SHA1 == live: FLB-02 `b586bac3…`,
+FLB-03 `210e4542…`.
+Files written: FLB-02 base + `_Planted` FBX/.blend + preview `FMS_Garden_FLB_02_Preview.png` (joint lines);
+FLB-03 only `_Planted` FBX/.blend (base FBX/.blend/preview untouched: base look unchanged). `.blend` image paths
+now RELATIVE. Check renders: `%TEMP%/assetnew_check/FLB-02|FLB-03/` (`*_views_live.png`, `*_lod_live.png`,
+`%TEMP%/assetnew_check/FLB_group_128.png`).
+
+Remaining: FLB-03 clump ring has 2 blooms per clump (budget 1794/1800); soil strips between the edging rows of
+FLB-02 stay visible (bedding look); Unity prefabs/LODGroups must be rebuilt (new `Backing` part on FLB-02, `*_Low1`
+now from the build script).
+
+### Review R4 FIX 1 (2026-12-04, headless only — the live Blender was in use by another builder)
+Top view showed a 1–2 px sliver of background at the outer end of each joint and a soil dot at the inner end (backing
+ring 0.03..0.09 stopped short of the kerb faces). Fix: the ring section is now a trapezoid — TOP edges exactly on the
+outer (inset 0) and inner (inset 0.12) kerb faces, BOTTOM edges 0.01 inside (`BACK_TOP` / `BACK_BOT`). Flush faces
+would be coplanar with the block faces and +2 mm outwards would leave the snap footprint, so only the top edges touch
+the faces; the side faces lean 2.4° and stay hidden in the blocks. Tris unchanged.
+Headless `build.py -- <ID> export` (FLB-01, then FLB-02): base / LOD0 / LOD1 non-manifold, loose, degenerate,
+coplanar 0, contact gaps 0, plants-in-kerb none, SNAP all OK (incl. FLB-02|FLB-01 ×3, footprints still exactly on the
+grid); FBX re-import OK (FLB-01 236 / 2432 tris, FLB-02 300 / 2878, texture found). Top check from the exported FBX,
+orthographic, blue background: `%TEMP%/assetnew_check/FLB_top_fix1.png` (+ `_crop1..3`): joints grey from edge to edge,
+no background or soil pixel at either end. Live == headless SHA1 not re-run (no MCP this round).

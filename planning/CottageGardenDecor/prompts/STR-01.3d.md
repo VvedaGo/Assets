@@ -49,3 +49,9 @@ Within this pack: none before this model; STR-01 is the anchor for the lattice a
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+`_Gate` only (STORE-04): strap hinges and latch on both leaf faces (bars through the leaf, 6 mm proud each side, wrapping
+the edge); straps start 2 mm off the hinge axis, no leaf ↔ arch faces closer than 2 mm; leaf bottom 0.10 → 0.05 (audit:
+gap 0.03–0.05), so the leaf runs Y 0.05 → 1.60. Hinge pivot, rotation axis and the 90° clamp, base, `_White`, sizes,
+names and tris (1264) unchanged; preview unchanged.

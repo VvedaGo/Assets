@@ -78,3 +78,37 @@ Not a round bush, not a hedge strip.
   canes and the front clusters (the attachment still works: canes on z 0, front clusters at 0.010–0.016).
 - Clusters slightly lumpier / less round than the reference drops (PLT-01 generator kept for series consistency).
 - Closed buds (owner note) are not in the reference; from some 3/4 angles the C4 bud reads as a small red spike.
+
+---
+
+# STORE rework (2026-12-04, Э7 portion 2, task R5_PLT-01_PLT-03_TOP-01)
+
+Audit `planning/CottageGardenDecor/reviews/store_audit.md` §4 (STORE-04 FIX). Live Blender 5.2 via MCP, **5 of 5 rounds**,
+only collection `PLT-03_Rose_Climbing_Top` (+ `_Pink`); other collections, the Cube and the selection untouched; owner file
+not saved. Pre-rework script `%TEMP%/cgd_check/PLT-03/build_before_store.py`; sheets `%TEMP%/cgd_check/PLT-03/r0 … r5.png`,
+3/4 close-ups `r3_34big … r5_34big.png`.
+
+| FIX item | Done |
+|---|---|
+| two small bud cones floating beside the foliage (top) | closed buds on C2 / C4 removed (`BUDS = []`, −24 tris) |
+| branch stub bottom right (3/4) | cane ends pulled in: `CANE_X` 0.66 → 0.55 (ends deep inside C1 / C5; they poked out under the pulled-in cluster bottoms); the right front gap narrowed (C3 x −0.015 → 0.010, C5 0.550 → 0.505) |
+| clumps barely overlap, garland falls into 3 pieces | drops larger (front 0.42 → 0.46, back 0.45 → 0.48), rows closer (y ±0.085 → −0.070 / +0.065), back row lower (z 0.27 → 0.225). New printed check `cluster overlap` (depth along the centre line): C1–C2 0.077, C2–C3 0.048, C3–C4 0.077, C4–C5 0.133 m (≥ 0.03 required) — one continuous garland in every view |
+| keep | SNAP contract (attachment plane, length 1.55–1.60, depth ≤ 0.60, canes over the 0.10 beam), pivot, names, palette, `_Pink` remap, ONE preview |
+
+Result: **1040 / 1100 tris** (was 1064) — Clusters 400 (5 × 80), Canes 232, Blooms 408 (6 × 68). Size 1.560 × 0.555 × 0.507 m
+(was 1.571 × 0.563 × 0.539). Checks: non-manifold 0, loose 0, degenerate 0, coplanar 0, worst gap 0; canes intersecting:
+none; blooms touching: none; every calyx inside its cluster; **SNAP OK** (all 8 rows, pivot X offset −0.014 ≤ 0.02).
+FBX re-import (base, `_Pink`): 2 nodes, 1040 tris, dims as above, atlas in `.fbm`. Headless `build.py -- PLT-03 export`
+SHA1 == live `8bced46b…` (2 meshes, 546 verts / 932 faces each). No LOD (catalogue).
+
+## Rounds (STORE rework, live)
+1. Buds removed, drops 0.46 / 0.48, rows closer, back row 0.24: one garland (overlaps 0.05–0.09). Worst: SNAP pivot X 0.021 (FAIL); cane stub still under C5 in 3/4.
+2. C1 / C5 shifted −0.02 (SNAP OK). Worst: cane ends poke out below C5 (right side view) and C1; short cane piece under C4 / C5.
+3. `CANE_X` 0.66 → 0.55: ends hidden. Worst: an L-shaped cane piece shows in the C3 / C5 front gap (3/4).
+4. Back row z 0.225, y 0.065: the piece is smaller but still reads as an L.
+5. C3 / C5 moved to narrow the right front gap (C1 balanced): the piece is now a short cane entering C3 and C5 on both ends. Round limit reached.
+
+## Remaining
+- 3/4 view: a ~4 cm cane piece still shows in the C3 / C5 front gap below C4 (both ends enter foliage, no free end) — the
+  reference shows cane crossings in the gaps, so it is left visible.
+- Garland height 0.507 (catalogue 0.40, reference ~0.55), as before.

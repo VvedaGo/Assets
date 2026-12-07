@@ -2,15 +2,19 @@
 # Headless:
 #   set PYTHONUTF8=1 & set PYTHONDONTWRITEBYTECODE=1
 #   blender.exe --background --factory-startup --python build.py -- STR-06 build|export|verify
-#   build  = build + printed checks + check renders to %TEMP%/assetnew_check/STR-06/
-#   export = build + FBX (+ .fbm) + collection-only .blend + ONE preview + FBX re-import verify + geometry dump (JSON)
-#   verify = only re-import the FBX in art/ (run after make_lod1.py, which rewrites the FBX with the _Low1 children)
-#   LOD1:  blender.exe --background --factory-startup --python Tools/blender/make_lod1.py -- --art art/CottageGardenDecor FMS_Garden_Gazebo
+#   build  = build LOD0 + LOD1 + printed checks + check renders to %TEMP%/assetnew_check/STR-06/
+#            (reference view, 3/4, 128 px thumb, front/back/left/right/top sheet, LOD0 | LOD1 close-ups 3/4 and front)
+#   export = build LOD0 + LOD1 + FBX (+ .fbm) + collection-only .blend + FBX re-import verify + geometry dump (JSON).
+#            `export preview` also re-renders the ONE preview (only needed when the LOD0 look changes).
+#   verify = only re-import the FBX in art/
+#   dump   = build + geometry dump (LOD0 and LOD1) for the live/headless comparison
+#   LOD1 (STORE-05/06, PIPE-08) is AUTHORED here: parts <asset>_<Part>_Low1, direct root children, same pivot, written
+#   by the same export command. Do NOT run Tools/blender/make_lod1.py over this model.
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\STR-06_Gazebo\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['STR-06', 'build']})
 #   Live mode touches only the collection STR-06_Gazebo (other objects, scenes and the owner's .blend stay as they are).
-#   Headless the collection is named FMS_Garden_Gazebo (make_lod1.py looks the collection up by the asset name).
+#   Headless the collection is named FMS_Garden_Gazebo (the asset name).
 # Axes (Blender): X = entrance (Unity +X), Y = across, Z = up. Pivot: centre of the hexagon on the ground.
 import bpy, bmesh, math, os, sys, json, hashlib
 from mathutils import Vector, Matrix
@@ -42,6 +46,7 @@ LIVE = 'LIVE_ARGS' in globals()
 ARGS = globals().get('LIVE_ARGS') or (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ID = ARGS[0] if ARGS else 'STR-06'
 MODE = ARGS[1] if len(ARGS) > 1 else 'build'
+WITH_PREVIEW = 'preview' in ARGS[2:]
 COLL = 'STR-06_Gazebo' if LIVE else NAME
 
 C30 = math.cos(math.pi / 6); T30 = math.tan(math.pi / 6)
@@ -56,6 +61,7 @@ STEP_W, STEP_X0, STEP_X1, STEP_X2 = 1.40, 1.297, 1.672, 2.002   # treads 0.33 (r
 ROOF_R = 1.70; ROOF_A = ROOF_R * C30          # eave circumradius / apothem
 Z_SOFFIT, Z_FASCIA, Z_PEAK = 2.59, 2.71, 3.68
 COURSES, TILE_W, SH_H, OVERHANG = 7, 0.22, 0.035, 0.06
+COURSES_L1 = 3                                # LOD1 roof: 3 courses = 3 colour bands (no single tiles)
 RAIL_FACES = (60, 120, 180, 240, 300)         # face normal angles (deg); 0 = entrance, open
 BENCH_FACES = (120, 180, 240)
 
@@ -86,8 +92,9 @@ def rand01(*k):
 
 
 # ---------------- Base: skirt + deck (one shell, planks) + steps ----------------
-def build_base():
-    P = Part('Base'); bm = P.bm
+def build_base(lod=0):
+    """LOD1: skirt and steps = LOD0; the deck is one slab (edge faces + one top face, no boards/joints)"""
+    P = Part('Base' if lod == 0 else 'Base_Low1'); bm = P.bm
     S0 = [bm.verts.new(v) for v in hexc(SKIRT_R, 0.0)]; S1 = [bm.verts.new(v) for v in hexc(SKIRT_R, Z_SKIRT)]
     D0 = [bm.verts.new(v) for v in hexc(DECK_R, Z_SKIRT)]
     skirt = [P.face(list(reversed(S0)), WOOD_D)]
@@ -95,6 +102,12 @@ def build_base():
         k1 = (k + 1) % 6
         skirt.append(P.face([S0[k], S0[k1], S1[k1], S1[k]], WOOD_D))
         skirt.append(P.face([S1[k], S1[k1], D0[k1], D0[k]], WOOD_D))           # ledge under the deck overhang
+    if lod == 1:
+        T = [bm.verts.new(v) for v in hexc(DECK_R, Z_DECK)]
+        deck = [P.face([D0[k], D0[(k + 1) % 6], T[(k + 1) % 6], T[k]], WOOD) for k in range(6)] + [P.face(T, WOOD)]
+        P.comp.append(('Skirt', skirt, True)); P.comp.append(('Deck', deck, False))
+        build_steps(P)
+        return P
     # deck top: boundary loop with the board/joint lines x = const
     A = DECK_R * C30; bw = (2 * A - (BOARD_N - 1) * JOINT_W) / BOARD_N
     xs = []; x = -A
@@ -121,6 +134,12 @@ def build_base():
         vs.sort(key=lambda v: math.atan2(v.co.y - c.y, v.co.x - c.x))
         deck.append(P.face(vs, WOOD if b % 2 == 0 else WOOD_M))
     P.comp.append(('Skirt', skirt, True)); P.comp.append(('Deck', deck, False))
+    build_steps(P)
+    return P
+
+
+def build_steps(P):
+    bm = P.bm
     # steps: one L-section solid (two equal 0.12 rises; the deck top is the third), back face 2 mm inside the skirt
     prof = [(STEP_X0, 0.0), (STEP_X2, 0.0), (STEP_X2, 0.12), (STEP_X1, 0.12), (STEP_X1, 0.238), (STEP_X0, 0.238)]
     slots = [WOOD_D, WOOD_D, WOOD, WOOD_D, WOOD, WOOD_D]          # bottom, outer riser, outer tread, inner riser, inner tread, back
@@ -129,15 +148,21 @@ def build_base():
     for i in range(6):
         i1 = (i + 1) % 6; st.append(P.face([L[i], R[i], R[i1], L[i1]], slots[i]))
     P.comp.append(('Steps', st, True))
-    return P
 
 
 # ---------------- Frame: posts with capitals, ring beam, rafters, centre boss ----------------
-def build_frame():
-    P = Part('Frame'); d = (POST_W - CAP_W) / -2 + 0.0
+def build_frame(lod=0):
+    """LOD1: posts plain square shafts with a simple cube capital (one closed 4-sided loft, step at Z_CAP0);
+    ring beam, rafters and boss = LOD0"""
+    P = Part('Frame' if lod == 0 else 'Frame_Low1'); d = (POST_W - CAP_W) / -2 + 0.0
+    def sq(cx, cy, w, z): return [Vector((cx + x * w / 2, cy + y * w / 2, z)) for x, y in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
     for v in hexc(POST_R, 0):
-        pc.rect_prism(P, 'Posts', v.x, v.y, CAP_W, CAP_W, 0.015,
-                      [(Z_POST0, d), (Z_CAP0, d), (Z_CAP1, 0.0), (Z_CAP2, 0.0)], WHITE, WHITE, WHITE)
+        if lod == 0:
+            pc.rect_prism(P, 'Posts', v.x, v.y, CAP_W, CAP_W, 0.015,
+                          [(Z_POST0, d), (Z_CAP0, d), (Z_CAP1, 0.0), (Z_CAP2, 0.0)], WHITE, WHITE, WHITE)
+        else:
+            P.loft('Posts', [sq(v.x, v.y, POST_W, Z_POST0), sq(v.x, v.y, POST_W, Z_CAP0), sq(v.x, v.y, CAP_W, Z_CAP0),
+                             sq(v.x, v.y, CAP_W, Z_CAP2)], WHITE, WHITE, WHITE)
     ro, ri = POST_R + BEAM_W / 2 / C30, POST_R - BEAM_W / 2 / C30
     P.torus_loft('RingBeam', [hexc(ro, Z_BEAM0), hexc(ro, Z_BEAM1), hexc(ri, Z_BEAM1), hexc(ri, Z_BEAM0)], WHITE)
     P.comp[-1] = ('RingBeam', P.comp[-1][1], False)
@@ -151,8 +176,10 @@ def build_frame():
 
 
 # ---------------- Railings (5 faces, entrance open) ----------------
-def build_railings():
-    P = Part('Railings')
+def build_railings(lod=0):
+    """LOD1: rails = LOD0; every second baluster kept (4 per face, centred on the LOD0 pairs), 0.09 instead of 0.06
+    along the rail, full height (never shorter)"""
+    P = Part('Railings' if lod == 0 else 'Railings_Low1')
     for th in RAIL_FACES:
         a = math.radians(th - 30); b = math.radians(th + 30)
         Va = Vector((POST_R * math.cos(a), POST_R * math.sin(a), 0)); Vb = Vector((POST_R * math.cos(b), POST_R * math.sin(b), 0))
@@ -162,17 +189,19 @@ def build_railings():
             pc.sweep(P, 'Rails', Va + d * 0.02 + Vector((0, 0, zc)), Vb - d * 0.02 + Vector((0, 0, zc)), pr,
                      [(0, 1, 0), (1, 1, 0)], WHITE, WHITE, WHITE, ref=(0, 0, 1))
         n = 8; span = Lf - 0.20
-        for j in range(n):
-            c = Va + d * (0.10 + (j + 0.5) * span / n)
-            pr = [(0.03, 0.025), (-0.03, 0.025), (-0.03, -0.025), (0.03, -0.025)]     # 0.06 along the rail x 0.05
+        bw = 0.03 if lod == 0 else 0.045
+        for j in (range(n) if lod == 0 else range(0, n, 2)):
+            c = Va + d * (0.10 + (j + 0.5 + lod * 0.5) * span / n)
+            pr = [(bw, 0.025), (-bw, 0.025), (-bw, -0.025), (bw, -0.025)]     # 0.06 (LOD1 0.09) along the rail x 0.05
             pc.sweep(P, 'Balusters', c + Vector((0, 0, 0.52)), c + Vector((0, 0, 1.21)), pr,
                      [(0, 1, 0), (1, 1, 0)], WHITE, WHITE, WHITE, ref=tuple(d))
     return P
 
 
 # ---------------- Benches (3 back faces) ----------------
-def build_benches():
-    P = Part('Benches')
+def build_benches(lod=0):
+    """already plain prisms: LOD1 = the same prisms (the decimated draft skewed them)"""
+    P = Part('Benches' if lod == 0 else 'Benches_Low1')
     def loc(u, v, a, s): return (u * a + v * s).to_tuple()[:2]
     for th in BENCH_FACES:
         t = math.radians(th); u = Vector((math.cos(t), math.sin(t), 0)); v = Vector((-math.sin(t), math.cos(t), 0))
@@ -186,8 +215,12 @@ def build_benches():
 
 
 # ---------------- Roof: shingle courses (one closed hex shell), hip ribs, spire ----------------
-def build_roof():
-    P = Part('Roof'); bm = P.bm
+def build_roof(lod=0):
+    """LOD1: the same stepped hip shell with COURSES_L1 courses and no tile split: each course one colour band
+    (TILE / RED / TILE: the darker tile on the big lower band keeps the LOD0 mean tone at the switch distance) with
+    the RED_D butt riser as the row line; ribs and spire = LOD0"""
+    P = Part('Roof' if lod == 0 else 'Roof_Low1'); bm = P.bm
+    COURSES = globals()['COURSES'] if lod == 0 else COURSES_L1
     run, rise = ROOF_A, Z_PEAK - Z_FASCIA; Ls = math.hypot(run, rise); phi = math.atan2(rise, run)
     n2 = (math.sin(phi), math.cos(phi))
     def p(s, h=0.0): return (ROOF_A - s * math.cos(phi) + h * n2[0], Z_FASCIA + s * math.sin(phi) + h * n2[1])
@@ -198,6 +231,7 @@ def build_roof():
     fracs = []
     for i in range(COURSES):
         side = p((s_[i] + s_[i + 1]) / 2)[0] / C30; n = max(1, round(side / TILE_W))
+        if lod == 1: fracs.append([]); continue
         fracs.append([(j + 0.5) / n for j in range(n)] if i % 2 else [j / n for j in range(1, n)])
     roof = []
     SO = ring((ROOF_A, Z_SOFFIT), []); F = ring(p(0), []); E = ring(p(-OVERHANG), [])
@@ -213,7 +247,7 @@ def build_roof():
             tone = int(rand01(i, k, 3) < 0.5)
             for m in range(len(B[k]) - 1):
                 if m and rand01(i, k, m, 7) < 0.75: tone ^= 1          # mostly alternating, random runs (no diagonal stripes)
-                slot = (RED, TILE)[tone]
+                slot = (RED, TILE)[tone] if lod == 0 else (TILE, RED)[i % 2]
                 roof.append(P.face([B[k][m], B[k][m + 1], T[k][m + 1], T[k][m]], slot))
         prev = T
     Cb = ring(p(s_[-1], SH_H), [])
@@ -320,25 +354,37 @@ def mirror_y(obs):
     return m
 
 
+def build_lod(lod, coll, mat, root):
+    print(f'---- LOD{lod} ----')
+    obs = {}; tris = {}
+    for fn in (build_base, build_frame, build_railings, build_benches, build_roof):
+        P = fn(lod); tris[P.name] = part_tris(P)
+        obs[P.name] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=tuple(nm for nm, _, _ in P.comp))
+    bpy.context.view_layer.update()
+    tot = pc.report(obs)
+    print(f'  LOD{lod} tris per component:', tris)
+    for o in obs.values(): pc.coplanar_overlaps(o)
+    print(f'  LOD{lod} coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
+    cross_contacts(list(obs.values())); mirror_y(list(obs.values()))
+    return obs, tot
+
+
 def build():
     coll = clear_own()
     img, mat = atlas_and_material()
     root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
-    obs = {}; tris = {}
-    for fn in (build_base, build_frame, build_railings, build_benches, build_roof):
-        P = fn(); tris[P.name] = part_tris(P)
-        obs[P.name] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=tuple(nm for nm, _, _ in P.comp))
-    bpy.context.view_layer.update()
-    tot = pc.report(obs)
-    print('  tris per component:', tris)
-    print(f'  budget {BUDGET} ->', 'OK' if tot <= BUDGET else f'OVER x{tot / BUDGET:.2f}')
-    for o in obs.values(): pc.coplanar_overlaps(o)
-    print('  coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
-    cross_contacts(list(obs.values())); mirror_y(list(obs.values()))
+    obs, t0 = build_lod(0, coll, mat, root)
+    obs1, t1 = build_lod(1, coll, mat, root)
+    print(f'  budget {BUDGET}: LOD0 {t0}', 'OK' if t0 <= BUDGET else f'OVER x{t0 / BUDGET:.2f}',
+          f'| LOD1 {t1} = {100 * t1 / t0:.0f}% of LOD0')
+    allo = list(obs.values()) + list(obs1.values())
+    print('  smooth faces', sum(p.use_smooth for o in allo for p in o.data.polygons), '| materials',
+          sorted({m.name for o in allo for m in o.data.materials}))
     clear = Z_BEAM0 - Z_DECK
     print(f'  entrance opening: clear height deck->beam {clear:.2f} m, clear width between front posts '
           f'{2 * POST_R * math.sin(math.radians(30)) - POST_W:.2f} m (capitals {2 * POST_R * 0.5 - CAP_W:.2f} m from z {Z_CAP0})')
-    return coll, root, obs, img, mat, tot
+    print('  SNAP: no contract for STR-06 -> n/a')
+    return coll, root, obs, obs1, img, mat, t0
 
 
 def geom_dump(obs, path):
@@ -420,23 +466,52 @@ def save_lib(path, coll, mat, img):
 
 VIEW_REF = (1.0, 0.0, math.tan(math.radians(14)))          # reference: entrance face to the camera, ~14 deg above, ~50 mm
 VIEW_PREVIEW = (1.0, -0.55, 0.55)                           # series preview 3/4 (entrance side visible)
+# STORE-04 sides in the asset's own frame: front = entrance (+X)
+VIEWS = {'front': (1.0, 0.0, 0.18), 'back': (-1.0, 0.0, 0.18), 'left': (0.0, 1.0, 0.18), 'right': (0.0, -1.0, 0.18),
+         'top': (0.001, 0.0, 1.0), '34': VIEW_PREVIEW}
+
+
+def sheet(paths, out, cols):
+    """glue same-size PNG renders into one sheet (check images only, %TEMP%)"""
+    import numpy as np
+    ims = [bpy.data.images.load(q, check_existing=False) for q in paths]
+    w, h = ims[0].size; rows = (len(ims) + cols - 1) // cols
+    big = np.ones((rows * h, cols * w, 4), dtype=np.float32)
+    for i, im in enumerate(ims):
+        a = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        r, c = divmod(i, cols); big[(rows - 1 - r) * h:(rows - r) * h, c * w:(c + 1) * w] = a
+    out_im = bpy.data.images.new('TMP_STR06_Sheet', cols * w, rows * h, alpha=True)
+    out_im.pixels.foreach_set(big.ravel()); out_im.filepath_raw = out; out_im.file_format = 'PNG'; out_im.save()
+    for im in ims + [out_im]: bpy.data.images.remove(im)
+    print('  sheet', out)
+
 
 if MODE == 'verify':
     pc.verify(os.path.join(ART, 'Meshes', NAME + '.fbx'))
 else:
-    coll, root, obs, img, mat, tot = build()
+    coll, root, obs, obs1, img, mat, tot = build()
     os.makedirs(CHECK_DIR, exist_ok=True)
-    objs = [root] + list(obs.values())
+    objs = [root] + list(obs.values()); objs1 = [root] + list(obs1.values())
+    tag = 'live' if LIVE else 'headless'
     if MODE == 'build':
-        tag = 'live' if LIVE else 'headless'
         render(objs, os.path.join(CHECK_DIR, f'STR-06_ref_{tag}.png'), VIEW_REF, res=(1254, 1254), fill_w=0.77, fill_h=0.87, lens=50)
-        render(objs, os.path.join(CHECK_DIR, f'STR-06_34_{tag}.png'), VIEW_PREVIEW)
         render(objs, os.path.join(CHECK_DIR, f'STR-06_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.85, fill_h=0.85)
+        vp = []
+        for k, d in VIEWS.items():                                     # STORE-04: all sides
+            q = os.path.join(CHECK_DIR, f'STR-06_{k}_{tag}.png'); vp.append(q)
+            render(objs, q, d, res=(700, 700), fill_w=0.86, fill_h=0.86, lens=None if k == 'top' else 70)
+        sheet(vp, os.path.join(CHECK_DIR, f'STR-06_views_{tag}.png'), 3)
+        lp = []
+        for k in ('34', 'front'):                                       # STORE-05: LOD0 | LOD1 close-ups
+            for lod, oo in (('lod0', objs), ('lod1', objs1)):
+                q = os.path.join(CHECK_DIR, f'STR-06_{k}_{lod}_{tag}.png'); lp.append(q)
+                render(oo, q, VIEWS[k], res=(900, 900), fill_w=0.95, fill_h=0.95)
+        sheet(lp, os.path.join(CHECK_DIR, f'STR-06_lod_{tag}.png'), 2)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbx = pc.export(NAME, coll, root, os.path.join(ART, 'Meshes', NAME + '.fbx'))
         save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), coll, mat, img)
-        render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
+        if WITH_PREVIEW: render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
         pc.verify(fbx)
     if MODE in ('export', 'dump'):
-        geom_dump(list(obs.values()), os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))
+        geom_dump(list(obs.values()) + list(obs1.values()), os.path.join(CHECK_DIR, f'geom_{tag}.json'))

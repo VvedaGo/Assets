@@ -47,3 +47,14 @@ Closest approved model in this pack: PLT-01 Rose Bush (foliage drops and cup blo
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+
+Audit store_audit.md §3–4. Kerb: a hidden backing ring (0.03–0.09 in from the outer faces, top 0.245) closes the
+0.01 joints — they read as recessed grey lines, no soil through them; sizes and snap contract unchanged.
+`_Planted` (STORE-01): two low edging rows of elongated cushions with small cups (top ~0.34) + 3 tall lupin accents on
+the centre line (spikes to 0.64 / 0.70 / 0.64), no stalks. LOD1 is authored by `build.py` (`<part>_Low1`, one command
+`-- FLB-01 export`; make_lod1.py no longer used): kerb/backing/soil exact, sub-1 drops, 8-tri cups, 4-sided spikes of
+the same radius. Tris: base 236/300; `_Planted` LOD0 1456/1500, LOD1 976.
+
+Review R4 FIX 1 (2026-12-04): the backing ring has a trapezoid section with its top edges flush with the outer and inner kerb faces — the top view of every joint is closed edge to edge; sizes, snap contract and tris unchanged.

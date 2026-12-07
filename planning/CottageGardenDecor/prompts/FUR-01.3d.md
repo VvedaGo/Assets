@@ -47,3 +47,8 @@ Within this pack: none (the first wooden frame furniture); wording for the posts
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+LOD1 authored in build.py (no make_lod1.py): `Seat_Low1` with 4-sided hanger rods 0.032 × 0.032, straight seat board,
+box cushion, triangular back slats; pivot = Seat pivot (beam axis 2.04). Frame parts `_Low1` = same boxes.
+Tris LOD0 580 / LOD1 356 → 436 (75 %). LOD0, sizes, pivots and names unchanged; preview unchanged.

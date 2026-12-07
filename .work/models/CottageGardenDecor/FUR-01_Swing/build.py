@@ -3,20 +3,22 @@
 # Headless:
 #   set PYTHONUTF8=1 & set PYTHONDONTWRITEBYTECODE=1
 #   blender.exe --background --factory-startup --python build.py -- FUR-01 build|export|verify|dump
-#   build  = build the model + printed checks + check renders to %TEMP%/assetnew_check/FUR-01/
-#   export = build + FBX (+ .fbm) + collection-only .blend (for make_lod1.py) + ONE preview + FBX re-import verify
-#            + geometry dump (JSON, SHA1 for the live/headless comparison)
-#   verify = only re-import the FBX in art/ (run after make_lod1.py, which rewrites the FBX with _Low1 children)
+#   build  = build LOD0 + LOD1 + printed checks + check renders to %TEMP%/assetnew_check/FUR-01/
+#            (reference view, 3/4, swing 30, 128 px thumb, front/back/left/right/top sheet, LOD0 | LOD1 close-ups)
+#   export = build LOD0 + LOD1 + FBX (+ .fbm) + collection-only .blend + FBX re-import verify + geometry dump
+#            (JSON, SHA1 for the live/headless comparison). `export preview` also re-renders the ONE preview (only
+#            needed when the LOD0 look changes).
+#   verify = only re-import the FBX in art/
 #   dump   = build + geometry dump only (live: compare with the headless export)
-#   LOD1 (catalogue: yes; `Seat` stays a separate node):
-#     blender.exe --background --factory-startup --python-expr "import sys; sys.dont_write_bytecode=True"
-#       --python Tools/blender/make_lod1.py -- --art <ABSOLUTE repo>/art/CottageGardenDecor FMS_Garden_Swing
+#   LOD1 (STORE-05/06, PIPE-08) is AUTHORED here: parts <asset>_<Part>_Low1 and `Seat_Low1`, direct root children at
+#   the pose of their LOD0 part (Seat_Low1 pivot = the Seat pivot on the beam axis), written by the same export command.
+#   Do NOT run Tools/blender/make_lod1.py over this model.
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\FUR-01_Swing\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['FUR-01', 'build']})
-#   Live mode touches only the collection FUR-01_Swing (moving part named FMS_Garden_Swing_Seat there). Headless the
-#   collection is FMS_Garden_Swing and the moving part carries the bare spec name `Seat` (the .blend that make_lod1.py
-#   re-exports keeps it, so the final FBX has `Seat` + `Seat_Low1`).
+#   Live mode touches only the collection FUR-01_Swing (moving part named FMS_Garden_Swing_Seat there, its LOD1
+#   FMS_Garden_Swing_Seat_Low1). Headless the collection is FMS_Garden_Swing and the moving part carries the bare spec
+#   name `Seat` / `Seat_Low1`; the FBX always has `Seat` + `Seat_Low1`.
 # Axes (Blender): X = along the top beam (Unity X), -Y = front (Unity +Z, FBX -Z forward), Z = up (Unity Y).
 # Pivot: root = centre of the footprint on the ground. `Seat` (bench + cushion + 4 hanger rods + seat brackets) pivots
 #   on the top-beam axis (0, 0, 2.04) Blender = (0, 2.04, 0) Unity; rotation axis X, rest 0, travel +-30 deg.
@@ -49,8 +51,10 @@ LIVE = 'LIVE_ARGS' in globals()
 ARGS = globals().get('LIVE_ARGS') or (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ID = ARGS[0] if ARGS else 'FUR-01'
 MODE = ARGS[1] if len(ARGS) > 1 else 'build'
+WITH_PREVIEW = 'preview' in ARGS[2:]
 COLL = 'FUR-01_Swing' if LIVE else NAME
 SEAT_NAME = (NAME + '_Seat') if LIVE else 'Seat'
+SEAT1_NAME = SEAT_NAME + '_Low1'
 
 # ---- dimensions (spec prompts/FUR-01.3d.md; reference planning/CottageGardenDecor/references/FUR-01.png, see notes.md) ----
 # A-frame
@@ -77,6 +81,9 @@ CUSH_X, CUSH_Y0, CUSH_Y1, Z_CUSH0, Z_CUSH1 = 0.70, -0.22, 0.17, 0.445, 0.545  # 
 ROD_X, ROD_R = 0.84, 0.019                   # hanger rods: 8-sided, 0.035 across flats, plane X = +-0.84
 ROD_YB, ROD_ZB, ROD_ZEND = 0.22, 0.50, 0.44  # rod line passes (+-0.84, +-0.22, 0.50) and ends inside the bracket
 BRK_X0, BRK_X1, BRK_Y0, BRK_Y1, BRK_Z0, BRK_Z1 = 0.785, 0.885, 0.195, 0.255, 0.34, 0.47   # iron corner brackets
+# LOD1 (authored, STORE-05): hangers 4-sided 0.032 square (audit: >= 0.03), triangular back slats (flat face to the
+# front, ridge 2 cm towards the rear, same footprint as the LOD0 front face), box cushion
+ROD1_W, SLAT1_H = 0.032, 0.02
 
 
 # ---------------- small geometry helpers ----------------
@@ -103,6 +110,14 @@ def tilted_box(P, cn, x0, x1, v0, v1, dd, slot):
     """box in the backrest frame: X x0..x1, v0..v1 along the tilt, depth +-dd/2 (12 tris)"""
     c0 = back_pt((x0 + x1) / 2, v0); c1 = back_pt((x0 + x1) / 2, v1)
     pc.sweep(P, cn, c0, c1, sq(x1 - x0, dd), [(0, 1, 0), (1, 1, 0)], slot, slot, slot, ref=(1, 0, 0))
+
+
+def tilted_tri(P, cn, x0, x1, v0, v1, dd, slot):
+    """LOD1 slat: triangular prism in the backrest frame, full-width flat face at the LOD0 front face (d = -dd/2),
+    ridge SLAT1_H behind it (8 tris)"""
+    c0 = back_pt((x0 + x1) / 2, v0); c1 = back_pt((x0 + x1) / 2, v1); w = (x1 - x0) / 2
+    pc.sweep(P, cn, c0, c1, [(w, -dd / 2), (0.0, -dd / 2 + SLAT1_H), (-w, -dd / 2)], [(0, 1, 0), (1, 1, 0)],
+             slot, slot, slot, ref=(1, 0, 0))
 
 
 def leg_y(z):
@@ -137,8 +152,10 @@ def build_frame(name='Frame', side=None):
     return P
 
 
-def build_seat():
-    P = Part('Seat')
+def build_seat(lod=0):
+    """LOD1 (authored): the same straight boxes for board, aprons, posts, armrests, rails and brackets; triangular back
+    slats; a plain box cushion; 4-sided hanger rods 0.032 square on the same rod lines"""
+    P = Part('Seat' if lod == 0 else 'Seat_Low1')
     obox(P, 'SeatBoard', -SEAT_X, SEAT_X, -SEAT_Y, SEAT_Y, Z_SEAT0, Z_SEAT1, WOOD, WOOD, WOOD)
     for sy in (-1, 1):
         y0, y1 = sorted((sy * APRON_Y0, sy * APRON_Y1))
@@ -155,12 +172,17 @@ def build_seat():
     span = 2 * POST_X0
     for i in range(SLAT_N):
         xc = -POST_X0 + span * (i + 0.5) / SLAT_N
-        tilted_box(P, 'Slats', xc - SLAT_W / 2, xc + SLAT_W / 2, SLAT_V[0], SLAT_V[1], SLAT_D, WOOD)
+        (tilted_box if lod == 0 else tilted_tri)(P, 'Slats', xc - SLAT_W / 2, xc + SLAT_W / 2, SLAT_V[0], SLAT_V[1],
+                                                  SLAT_D, WOOD)
     # cushion: slightly rounded box (8-sided chamfered outline, softened top and bottom edges)
     cy, w, h, c = (CUSH_Y0 + CUSH_Y1) / 2, 2 * CUSH_X, CUSH_Y1 - CUSH_Y0, 0.03
-    def ring(z, d): return [Vector((x, cy + y, z)) for x, y in pc.chamf_rect(w - 2 * d, h - 2 * d, c)]
-    P.loft('Cushion', [ring(Z_CUSH0, 0.015), ring(Z_CUSH0 + 0.02, 0.0), ring(Z_CUSH1 - 0.025, 0.0), ring(Z_CUSH1, 0.02)],
-           lambda j, k: CREAM_D if j == 0 else CREAM, CREAM_D, CREAM)
+    if lod == 0:
+        def ring(z, d): return [Vector((x, cy + y, z)) for x, y in pc.chamf_rect(w - 2 * d, h - 2 * d, c)]
+        P.loft('Cushion', [ring(Z_CUSH0, 0.015), ring(Z_CUSH0 + 0.02, 0.0), ring(Z_CUSH1 - 0.025, 0.0), ring(Z_CUSH1, 0.02)],
+               lambda j, k: CREAM_D if j == 0 else CREAM, CREAM_D, CREAM)
+    else:                                      # box, 1 cm inside the LOD0 outline (the chamfer corners stay inside it)
+        obox(P, 'Cushion', -CUSH_X + 0.01, CUSH_X - 0.01, CUSH_Y0 + 0.005, CUSH_Y1 - 0.005, Z_CUSH0, Z_CUSH1 - 0.01,
+             CREAM, CREAM, CREAM)
     # hangers + corner brackets
     for sx in (-1, 1):
         bx0, bx1 = sorted((sx * BRK_X0, sx * BRK_X1))
@@ -169,7 +191,8 @@ def build_seat():
             obox(P, 'Brackets', bx0, bx1, by0, by1, BRK_Z0, BRK_Z1, IRON, IRON, IRON)
             top = Vector((sx * ROD_X, 0.0, Z_AXIS)); mid = Vector((sx * ROD_X, sy * ROD_YB, ROD_ZB))
             end = top + (mid - top) * ((Z_AXIS - ROD_ZEND) / (Z_AXIS - ROD_ZB))
-            pc.sweep(P, 'Rods', end, top, pc.ngon(ROD_R, 8, math.pi / 8), [(0, 1, 0), (1, 1, 0)], IRON, IRON, IRON, ref=(1, 0, 0))
+            prof = pc.ngon(ROD_R, 8, math.pi / 8) if lod == 0 else sq(ROD1_W, ROD1_W)
+            pc.sweep(P, 'Rods', end, top, prof, [(0, 1, 0), (1, 1, 0)], IRON, IRON, IRON, ref=(1, 0, 0))
     return P
 
 
@@ -266,33 +289,51 @@ def functional_report(obs):
     return ok
 
 
-def build():
-    coll = clear_own()
-    img, mat = atlas_and_material()
-    root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
-    Pf, Ps = build_frame(), build_seat()
+def build_lod(lod, coll, mat, root):
+    """LOD0 or the authored LOD1: frame parts (EndFrame_A/B, Beam: plain boxes, the same at both LODs) + Seat"""
+    print(f'---- LOD{lod} ----')
+    sfx = '' if lod == 0 else '_Low1'
+    Pf, Ps = build_frame('Frame' + sfx), build_seat(lod)
     tris = {'Frame': part_tris(Pf), 'Seat': part_tris(Ps)}
     sw = swing_check(Pf, Ps)
     print('  whole frame (before the split):'); pc.comp_checks(Pf); Pf.bm.free()
     obs = {}
     for nm, side in FRAME_PARTS:
-        P = build_frame(nm, side)
+        P = build_frame(nm + sfx, side)
         skip = () if side == 0 else tuple({c for c, _, _ in P.comp})     # an end frame alone is not X-symmetric
         obs[nm] = pc.to_object(P, NAME, coll, mat, (0, 0, 0), root, mirror_skip=skip)
+    seat_nm = SEAT_NAME if lod == 0 else SEAT1_NAME
     obs['Seat'] = pc.to_object(Ps, NAME, coll, mat, (0, 0, Z_AXIS), root, mirror_skip=())
-    obs['Seat'].name = SEAT_NAME; obs['Seat'].data.name = SEAT_NAME
-    if obs['Seat'].name != SEAT_NAME: raise RuntimeError(f'seat name clash: {obs["Seat"].name}')
+    obs['Seat'].name = seat_nm; obs['Seat'].data.name = seat_nm
+    if obs['Seat'].name != seat_nm: raise RuntimeError(f'seat name clash: {obs["Seat"].name}')
     bpy.context.view_layer.update()
-    print(f'== {NAME}')
     tot = pc.report(obs)
-    print('  tris per component:', tris)
-    print(f'  budget {BUDGET} ->', 'OK' if tot <= BUDGET else f'OVER x{tot / BUDGET:.2f}')
+    print(f'  LOD{lod} tris per component:', tris)
     for o in obs.values(): pc.coplanar_overlaps(o)
-    print('  coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
+    print(f'  LOD{lod} coplanar overlaps, all parts together:', all_coplanar(list(obs.values())))
     part_contacts(obs)
     f = functional_report(obs)
-    print('  FUNCTIONAL', 'OK' if (f and sw) else 'FAIL')
-    return coll, root, obs, img, mat
+    print(f'  LOD{lod} FUNCTIONAL', 'OK' if (f and sw) else 'FAIL')
+    return obs, tot
+
+
+def build():
+    coll = clear_own()
+    img, mat = atlas_and_material()
+    root = bpy.data.objects.new(NAME, None); coll.objects.link(root)
+    print(f'== {NAME}')
+    obs, t0 = build_lod(0, coll, mat, root)
+    obs1, t1 = build_lod(1, coll, mat, root)
+    print(f'  budget {BUDGET}: LOD0 {t0}', 'OK' if t0 <= BUDGET else f'OVER x{t0 / BUDGET:.2f}',
+          f'| LOD1 {t1} = {100 * t1 / t0:.0f}% of LOD0')
+    print('  LOD1 nodes', sorted(o.name for o in obs1.values()), '| parents',
+          sorted({o.parent.name for o in obs1.values()}), '| Seat_Low1 pivot',
+          [round(x, 4) for x in obs1['Seat'].matrix_world.translation], '== Seat pivot',
+          [round(x, 4) for x in obs['Seat'].matrix_world.translation])
+    allo = list(obs.values()) + list(obs1.values())
+    print('  smooth faces', sum(p.use_smooth for o in allo for p in o.data.polygons), '| materials',
+          sorted({m.name for o in allo for m in o.data.materials}))
+    return coll, root, obs, obs1, img, mat
 
 
 def all_coplanar(obs):
@@ -344,7 +385,7 @@ def render(objs, out, view_dir, res=(1280, 800), fill_w=0.62, fill_h=0.9, lens=7
     sc.view_settings.view_transform = 'Standard'
     tc = bpy.data.collections.new('TMP_FUR01_Objects'); sc.collection.children.link(tc)
     for o in objs: tc.objects.link(o)
-    seat = next((o for o in objs if o.name == SEAT_NAME), None); rot0 = None
+    seat = next((o for o in objs if o.name in (SEAT_NAME, SEAT1_NAME)), None); rot0 = None
     if seat is not None and swing:
         rot0 = seat.rotation_euler.copy(); seat.rotation_euler.x = math.radians(swing); bpy.context.view_layer.update()
     lin = lambda c: ((c / 255) / 12.92) if c / 255 <= 0.04045 else (((c / 255) + 0.055) / 1.055) ** 2.4
@@ -402,16 +443,18 @@ def save_lib(path, coll, mat, img):
     print('lib blend', path)
 
 
-def export_one(coll, root, seat, fbx):
-    """the moving part carries the bare spec name `Seat` inside the FBX; the owner's selection / active object are restored"""
+def export_one(coll, root, seat, seat1, fbx):
+    """the moving part carries the bare spec name `Seat` (LOD1 `Seat_Low1`) inside the FBX; the owner's selection /
+    active object are restored"""
     vl = bpy.context.view_layer
     sel = [o for o in vl.objects if o.select_get()]; act = vl.objects.active
-    old = seat.name; seat.name = 'Seat'
-    if seat.name != 'Seat': raise RuntimeError(f'another object is named Seat: got {seat.name}')
+    old, old1 = seat.name, seat1.name; seat.name = 'Seat'; seat1.name = 'Seat_Low1'
+    if seat.name != 'Seat' or seat1.name != 'Seat_Low1':
+        raise RuntimeError(f'another object is named Seat / Seat_Low1: got {seat.name}, {seat1.name}')
     try:
         pc.export(NAME, coll, root, fbx)
     finally:
-        seat.name = old
+        seat.name = old; seat1.name = old1
         for o in vl.objects: o.select_set(o in sel)
         vl.objects.active = act
     return fbx
@@ -419,24 +462,54 @@ def export_one(coll, root, seat, fbx):
 
 VIEW_REF = (0.42, -0.88, 0.50)                     # reference: front-right (right frame nearer), ~27 deg, wide lens
 VIEW_PREVIEW = (0.85, -1.25, 0.75)                 # series preview 3/4 (~25-30 deg), front-right, as STR-01 / STR-03
+VIEWS = {'front': (0.0, -1.0, 0.18), 'back': (0.0, 1.0, 0.18), 'left': (-1.0, 0.0, 0.18), 'right': (1.0, 0.0, 0.18),
+         'top': (0.0, -0.001, 1.0), '34': VIEW_PREVIEW}
+
+
+def sheet(paths, out, cols):
+    """glue same-size PNG renders into one sheet (check images only, %TEMP%)"""
+    import numpy as np
+    ims = [bpy.data.images.load(q, check_existing=False) for q in paths]
+    w, h = ims[0].size; rows = (len(ims) + cols - 1) // cols
+    big = np.ones((rows * h, cols * w, 4), dtype=np.float32)
+    for i, im in enumerate(ims):
+        a = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        r, c = divmod(i, cols); big[(rows - 1 - r) * h:(rows - r) * h, c * w:(c + 1) * w] = a
+    out_im = bpy.data.images.new('TMP_FUR01_Sheet', cols * w, rows * h, alpha=True)
+    out_im.pixels.foreach_set(big.ravel()); out_im.filepath_raw = out; out_im.file_format = 'PNG'; out_im.save()
+    for im in ims + [out_im]: bpy.data.images.remove(im)
+    print('  sheet', out)
+
 
 if MODE == 'verify':
     pc.verify(os.path.join(ART, 'Meshes', NAME + '.fbx'))
 else:
-    coll, root, obs, img, mat = build()
+    coll, root, obs, obs1, img, mat = build()
     os.makedirs(CHECK_DIR, exist_ok=True)
-    objs = [root] + list(obs.values())
+    objs = [root] + list(obs.values()); objs1 = [root] + list(obs1.values())
     tag = 'live' if LIVE else 'headless'
     if MODE == 'build':
         render(objs, os.path.join(CHECK_DIR, f'FUR-01_ref_{tag}.png'), VIEW_REF, res=(1254, 1254), fill_w=0.80, fill_h=0.85, lens=32)
         render(objs, os.path.join(CHECK_DIR, f'FUR-01_34_{tag}.png'), VIEW_PREVIEW)
         render(objs, os.path.join(CHECK_DIR, f'FUR-01_swing30_{tag}.png'), (1.0, 0.0, 0.15), res=(900, 800), lens=70, swing=30)
         render(objs, os.path.join(CHECK_DIR, f'FUR-01_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.85, fill_h=0.85)
+        vp = []
+        for k, d in VIEWS.items():                                     # STORE-04: all sides
+            q = os.path.join(CHECK_DIR, f'FUR-01_{k}_{tag}.png'); vp.append(q)
+            render(objs, q, d, res=(700, 700), fill_w=0.86, fill_h=0.86, lens=None if k == 'top' else 70)
+        sheet(vp, os.path.join(CHECK_DIR, f'FUR-01_views_{tag}.png'), 3)
+        lp = []
+        for k in ('34', 'front', 'back'):                               # STORE-05: LOD0 | LOD1 close-ups
+            for lod, oo in (('lod0', objs), ('lod1', objs1)):
+                q = os.path.join(CHECK_DIR, f'FUR-01_{k}_{lod}_{tag}.png'); lp.append(q)
+                render(oo, q, VIEWS[k], res=(900, 900), fill_w=0.95, fill_h=0.95)
+        sheet(lp, os.path.join(CHECK_DIR, f'FUR-01_lod_{tag}.png'), 2)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
-        fbx = export_one(coll, root, obs['Seat'], os.path.join(ART, 'Meshes', NAME + '.fbx'))
+        fbx = export_one(coll, root, obs['Seat'], obs1['Seat'], os.path.join(ART, 'Meshes', NAME + '.fbx'))
         save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), coll, mat, img)
-        render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
+        if WITH_PREVIEW: render(objs, os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
         pc.verify(fbx)
     if MODE in ('export', 'dump'):
-        geom_dump(list(obs.values()), os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))
+        geom_dump(list(obs.values()) + list(obs1.values()),
+                  os.path.join(CHECK_DIR, 'geom_live.json' if LIVE else 'geom_headless.json'))

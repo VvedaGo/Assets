@@ -16,7 +16,7 @@ export and restored; no TMP scenes/objects left. Shared atlas A loaded read only
 | Blend | `art/CottageGardenDecor/Blend/FMS_Garden_Pergola.blend` | `art/CottageGardenDecor/Blend/FMS_Garden_Pergola_Bay.blend` |
 | Preview | `art/CottageGardenDecor/Previews/FMS_Garden_STR_04_Preview.png` | `art/CottageGardenDecor/Previews/FMS_Garden_STR_05_Preview.png` |
 | LOD0 tris / budget | **332 / 1600** — Posts 112, Beams 24, Rafters 196 | **248 / 1000** — Posts 56, Beams 24, Rafters 168 |
-| LOD1 tris (`make_lod1.py`) | 178 (54 %) — Posts 56, Beams 24, Rafters 98 | 164 (66 %) — Posts 56 (≤ 60 tris, kept), Beams 24, Rafters 84 |
+| LOD1 tris (authored in build.py since 2026-12-04; was `make_lod1.py` 178 / 164) | **156 (47 %)** — Posts 48, Beams 24, Rafters 84 | **120 (48 %)** — Posts 24, Beams 24, Rafters 72 |
 | Size (Unity X × Z × Y) | 3.50 × 3.50 × 2.62 | 3.00 × 3.50 × 2.62 (beams Unity X 0.25 → 3.25) |
 | Nodes | root empty + `_Posts`, `_Beams`, `_Rafters` (+ 3 `_Low1`) | same |
 
@@ -95,3 +95,22 @@ export and restored; no TMP scenes/objects left. Shared atlas A loaded read only
 
 Remaining differences (nitpicks): front rafter overhang vs the reference (4.), bay rafter ends cut instead of plain (5.),
 wood tone per palette slot 0 (same as STR-01).
+
+## STORE rework 2026-12-04 (audit store_audit.md §3: Pergola / Pergola_Bay LOD1 = FIX (minor) — decimated rafter ends became wedges)
+LOD1 is now authored in `build.py` (STORE-05/06, PIPE-08); `make_lod1.py` is no longer part of the export path. One
+command `build.py -- STR-04|STR-05 export` writes LOD0 + LOD1 (`<asset>_Posts_Low1`, `_Beams_Low1`, `_Rafters_Low1`,
+direct root children, pivot 0) into the FBX. LOD0 unchanged (geometry identical) → preview not re-rendered.
+- Rafters_Low1: plain boxes 0.08 × 3.50 × 0.165 cut square at the ends (end faces dark wood slot 1 as the LOD0 cuts),
+  instead of the stepped point; same bounding box as LOD0.
+- Posts_Low1: plain 0.18 boxes (no 1 cm chamfer); Beams_Low1: the same boxes.
+- Every member keeps its LOD0 bounding box → SNAP contract identical; SNAP checked for LOD0 AND LOD1 (STR-04|STR-05,
+  STR-05|STR-05, real-mesh assembly coplanar pairs = 4 hidden butt faces) → OK both.
+- Tris: STR-04 LOD0 332 / LOD1 178 → 156 (47 %); STR-05 LOD0 248 / LOD1 164 → 120 (48 %).
+
+Round (1 live of 5, both modules): checks clean for LOD0 and LOD1 (non-manifold/loose/degenerate 0, coplanar 0 per part
+and all parts, contacts posts–beams–rafters, size, heights, SNAP OK, PLT-03 garland mount OK). Views front/back/left/
+right/top/3/4: no defects. LOD0 | LOD1 3/4 + front: square dark rafter ends, no wedges/shards. Worst findings (accepted):
+(a) the rafter silhouette in LOD1 loses the stepped point (by the FIX); (b) posts lose the 1 cm chamfer highlight;
+(c) nothing else. Export: headless `export` for both → FBX re-import 6 meshes + root each, STR-04 488 tris
+(332 + 156) 3.5 × 3.5 × 2.62, STR-05 368 tris (248 + 120) 3.0 × 3.5 × 2.62, atlas found in .fbm. Live `dump` SHA1 ==
+headless SHA1 (STR-04 abafcaec…, STR-05 67a1d212…).

@@ -4,9 +4,12 @@
 #   set PYTHONUTF8=1 & set PYTHONDONTWRITEBYTECODE=1
 #   blender.exe --background --factory-startup --python build.py -- STR-01 build|export|verify
 #   build  = build all 3 models + printed checks + check renders to %TEMP%/assetnew_check/STR-01/
-#   export = build + 3 FBX (base, _White, _Gate; each with its .fbm) + collection-only .blend + ONE preview (base)
-#            + FBX re-import verify + geometry dump (JSON, for the live/headless comparison)
+#            (incl. the _Gate front/back/left/right/top/3/4 sheet and the leaf at 0 / 45 / 90 deg, STORE-04)
+#   export = build + 3 FBX (base, _White, _Gate; each with its .fbm) + collection-only .blend + FBX re-import verify
+#            + geometry dump (JSON, for the live/headless comparison). Extra args: `preview` also re-renders the ONE
+#            preview (base; only when the base look changes); `_Gate` (or `_White`, `base`) writes only the named FBX.
 #   verify = only re-import the 3 FBX in art/
+#   dump   = build + geometry dump only
 # Live (MCP execute_blender_code):
 #   p = r'<repo>\.work\models\CottageGardenDecor\STR-01_Arch_Wood\build.py'
 #   exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__file__': p, 'LIVE_ARGS': ['STR-01', 'build']})
@@ -45,6 +48,8 @@ LIVE = 'LIVE_ARGS' in globals()
 ARGS = globals().get('LIVE_ARGS') or (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 ID = ARGS[0] if ARGS else 'STR-01'
 MODE = ARGS[1] if len(ARGS) > 1 else 'build'
+WITH_PREVIEW = 'preview' in ARGS[2:]
+ONLY = [('' if a == 'base' else a) for a in ARGS[2:] if a in ('base', '_White', '_Gate')]
 
 # ---- dimensions (spec prompts/STR-01.3d.md; reference planning/CottageGardenDecor/references/STR-01.png, see notes.md) ----
 POST_X, POST_Y, POST_W, POST_C = 0.66, 0.24, 0.12, 0.01       # 4 posts, chamfer 0.01 on the long edges
@@ -60,9 +65,12 @@ PITCH = (SLAT_W + SLAT_GAP) * math.sqrt(2)                     # spacing of the 
 # gate leaf (only _Gate)
 HINGE_X = -0.59                                                # hinge axis (pivot of Gate_Leaf), X = -0.59, Y = 0
 LEAF_X0, LEAF_X1, LEAF_T = -0.575, 0.525, 0.05                 # leaf body 1.10 wide, thickness behind the axis (Y 0..0.05)
-Z_LEAF0, Z_SPRING, ARC_N = 0.10, 1.05, 12                      # bottom, arch springing line, 12 arch segments (radius 0.55)
+Z_LEAF0, Z_SPRING, ARC_N = 0.05, 1.05, 12                      # bottom (STORE rework: 0.05 gap to the ground, audit
+                                                               # FIX 0.03-0.05; was 0.10), arch springing, 12 arch segments (r 0.55)
 STILE = 0.06
-Z_BRAIL1, Z_MRAIL0, Z_MRAIL1 = 0.18, 0.84, 0.90                # bottom rail 0.10-0.18, mid rail 0.84-0.90
+Z_BRAIL1, Z_MRAIL0, Z_MRAIL1 = 0.13, 0.84, 0.90                # bottom rail 0.05-0.13 (0.08 as before), mid rail 0.84-0.90
+IRON_OUT, AXIS_GAP = 0.006, 0.002                              # straps / latch stand 6 mm proud of BOTH leaf faces; straps start
+                                                               # 2 mm off the hinge axis (no touching face with the pintle end)
 BOARD_N, BOARD_GAP = 5, 0.02
 
 
@@ -187,11 +195,14 @@ def build_leaf():
     embed = [(xi0 - e, Z_MRAIL1 - 0.03), (xi1 + e, Z_MRAIL1 - 0.03)] + arc_pts(xc, Z_SPRING, ri + e, 24)
     lattice(P, 'Lattice', inner, embed, xc, Z_SPRING, lambda u, v, dd: Vector((u, dd, v)), (0, 1, 0),
             (0.0205, 0.0295, 0.0125), WHITE)
-    # iron: knuckles on the axis, hinge straps on the front face (boards + stile), latch bar on the mid rail
+    # iron: knuckles on the axis; strap hinges on BOTH faces (one bar through the leaf, 6 mm proud of the front and the
+    # rear face, wrapping the hinge edge into the knuckle); latch bar on the mid rail, also on both faces and round the
+    # latch edge (STORE-04: seen from the back the straps / latch are whole, no lone stubs through the board gaps)
     for t in gate_hinge_heights():
         obox(P, 'Hinges', HINGE_X - 0.016, LEAF_X0 + 0.003, -0.0165, 0.0165, t + 0.0145, t + 0.0645, IRON, IRON, IRON)
-        obox(P, 'Hinges', HINGE_X, -0.25, -0.006, 0.014, t + 0.0195, t + 0.0595, IRON, IRON, IRON)
-    obox(P, 'Latch', 0.38, 0.54, -0.006, 0.004, Z_MRAIL0 + 0.01, Z_MRAIL1 - 0.01, IRON, IRON, IRON)
+        obox(P, 'Hinges', HINGE_X + AXIS_GAP, -0.25, -IRON_OUT, LEAF_T + IRON_OUT, t + 0.0195, t + 0.0595, IRON, IRON, IRON)
+    obox(P, 'Latch', 0.38, 0.54, -IRON_OUT, LEAF_T + IRON_OUT, Z_MRAIL0 + 0.012, Z_MRAIL1 - 0.008, IRON, IRON, IRON)
+    # (latch 2 mm above the board tops z 0.85: the through bar would otherwise share their top plane)
     return P
 
 
@@ -285,8 +296,37 @@ def gate_checks(body, leaf):
     gap_r = (POST_X - POST_W / 2) - max(p.x for p in pts)
     print(f'  GATE leaf pivot {[round(x, 3) for x in leaf.matrix_world.translation]} | gap leaf-arch at 0 deg {gap:.4f} | '
           f'gap to the right post {gap_r:.3f} (>= 0.05 {"OK" if gap_r >= 0.05 - 1e-6 else "FAIL"}) | swing toward front: '
-          f'{"free 0..100 deg" if free is None else f"first contact at {free} deg"}')
+          f'{"free 0..100 deg" if free is None else f"first contact at {free} deg"} '
+          f'({"OK, clamp 90" if free is None or free > 90 else "FAIL: 90 deg clamp no longer free"})')
+    near = near_parallel(leaf, body, 0.002)
+    print(f'  GATE parallel overlapping face pairs leaf <-> arch closer than 2 mm: {len(near)} '
+          f'{"OK" if not near else "FAIL " + str(near[:4])}')
+    lo = min((leaf.matrix_world @ v.co).z for v in leaf.data.vertices)
+    print(f'  GATE leaf bottom {lo:.3f} (gap to the ground 0.03-0.05: {"OK" if 0.03 - 1e-6 <= lo <= 0.05 + 1e-6 else "FAIL"})')
     return gap, gap_r, free
+
+
+def near_parallel(a, b, tol):
+    """face pairs (a, b) that are parallel, closer than tol along the normal and overlap in projection
+    (z-fighting / 'touching' faces between the moving leaf and the static arch)"""
+    def faces(ob):
+        M = ob.matrix_world; R = M.to_3x3(); out = []
+        for p in ob.data.polygons:
+            vs = [M @ ob.data.vertices[i].co for i in p.vertices]
+            out.append(((R @ p.normal).normalized(), vs))
+        return out
+    fb = faces(b); hits = []
+    for na, va in faces(a):
+        ca = sum(va, Vector()) / len(va)
+        for nb, vb in fb:
+            if abs(na.dot(nb)) < 0.999: continue
+            dist = abs((ca - vb[0]).dot(nb))
+            if dist >= tol - 1e-7: continue
+            ax = [i for i in range(3) if abs(nb[i]) < 0.5]
+            if all(min(v[i] for v in va) < max(v[i] for v in vb) - 1e-6 and min(v[i] for v in vb) < max(v[i] for v in va) - 1e-6
+                   for i in ax):
+                hits.append((round(dist * 1000, 2), tuple(round(x, 3) for x in ca)))
+    return hits
 
 
 def snap_report(objs_all):
@@ -446,6 +486,23 @@ def export_one(asset, coll, root, ems, fbx):
 
 VIEW_REF = (0.0, -1.0, math.tan(math.radians(34)))          # reference: straight front, ~34 deg above (beam gaps), wide lens
 VIEW_PREVIEW = (0.85, -1.25, 0.75)                          # series preview 3/4 from the front-right (~25 deg)
+VIEWS = {'front': (0.0, -1.0, 0.18), 'back': (0.0, 1.0, 0.18), 'left': (-1.0, 0.0, 0.18), 'right': (1.0, 0.0, 0.18),
+         'top': (0.0, -0.001, 1.0), '34': VIEW_PREVIEW}
+
+
+def sheet(paths, out, cols):
+    """glue same-size PNG renders into one sheet (check images only, %TEMP%)"""
+    import numpy as np
+    ims = [bpy.data.images.load(q, check_existing=False) for q in paths]
+    w, h = ims[0].size; rows = (len(ims) + cols - 1) // cols
+    big = np.ones((rows * h, cols * w, 4), dtype=np.float32)
+    for i, im in enumerate(ims):
+        a = np.empty(w * h * 4, dtype=np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+        r, c = divmod(i, cols); big[(rows - 1 - r) * h:(rows - r) * h, c * w:(c + 1) * w] = a
+    out_im = bpy.data.images.new('TMP_STR01_Sheet', cols * w, rows * h, alpha=True)
+    out_im.pixels.foreach_set(big.ravel()); out_im.filepath_raw = out; out_im.file_format = 'PNG'; out_im.save()
+    for im in ims + [out_im]: bpy.data.images.remove(im)
+    print('  sheet', out)
 
 if MODE == 'verify':
     for suf in ('',) + VARIANTS: pc.verify(os.path.join(ART, 'Meshes', NAME + suf + '.fbx'))
@@ -460,14 +517,29 @@ else:
         render(objs_of(''), os.path.join(CHECK_DIR, f'STR-01_thumb_{tag}.png'), VIEW_PREVIEW, res=(128, 128), fill_w=0.85, fill_h=0.85)
         render(objs_of('_Gate'), os.path.join(CHECK_DIR, f'STR-01_gate_{tag}.png'), (0.35, -1.0, 0.3), res=(1000, 1000), fill_w=0.8, fill_h=0.85, lens=50)
         render(objs_of('_White'), os.path.join(CHECK_DIR, f'STR-01_white_{tag}.png'), VIEW_PREVIEW)
+        vp = []
+        for k, dv in VIEWS.items():                                    # STORE-04: _Gate from all sides
+            q = os.path.join(CHECK_DIR, f'STR-01_gate_{k}_{tag}.png'); vp.append(q)
+            render(objs_of('_Gate'), q, dv, res=(700, 700), fill_w=0.86, fill_h=0.86, lens=None if k == 'top' else 70)
+        sheet(vp, os.path.join(CHECK_DIR, f'STR-01_gate_views_{tag}.png'), 3)
+        leaf = res['_Gate'][2]['Gate_Leaf']; rz0 = leaf.rotation_euler.z; sp = []
+        try:                                                           # STORE-04: the leaf over its travel
+            for a in (45, 90):
+                leaf.rotation_euler.z = math.radians(-a); bpy.context.view_layer.update()
+                q = os.path.join(CHECK_DIR, f'STR-01_gate_open{a}_{tag}.png'); sp.append(q)
+                render(objs_of('_Gate'), q, (0.35, -1.0, 0.45), res=(700, 700), fill_w=0.86, fill_h=0.86)
+        finally:
+            leaf.rotation_euler.z = rz0; bpy.context.view_layer.update()
+        sheet(sp, os.path.join(CHECK_DIR, f'STR-01_gate_open_{tag}.png'), 2)
     if MODE == 'export':
         for sub in ('Meshes', 'Blend', 'Previews'): os.makedirs(os.path.join(ART, sub), exist_ok=True)
         fbxs = []
         for suf in ('',) + VARIANTS:
+            if ONLY and suf not in ONLY: continue
             c, r, o, e, t = res[suf]
             fbxs.append(export_one(NAME + suf, c, r, e, os.path.join(ART, 'Meshes', NAME + suf + '.fbx')))
         save_lib(os.path.join(ART, 'Blend', NAME + '.blend'), colls, mat, img)
-        render(objs_of(''), os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
+        if WITH_PREVIEW: render(objs_of(''), os.path.join(ART, 'Previews', PREVIEW), VIEW_PREVIEW)
         for f in fbxs: pc.verify(f)
     if MODE in ('export', 'dump'):
         allobs = []

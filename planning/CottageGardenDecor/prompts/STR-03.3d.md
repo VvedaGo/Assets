@@ -47,3 +47,11 @@ Within this pack: STR-01 (lattice construction, post wording identical; STR-01 i
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+
+Audit `reviews/store_audit.md` (STORE-05 LOD1 FIX; STORE-04 OK*, LOD0 unchanged). LOD1 is now authored in
+`.work/models/CottageGardenDecor/STR-03_Arbor_Bench/build.py` and exported by the same command (`_Low1` parts), not by
+`make_lod1.py`: posts plain boxes, rafters 4 straight chords, cross slats seated on the chords, side lattices and rims
+as LOD0, back lattice with triangular slats (flat faces to the seat), bench boxes as LOD0. Tris LOD0 1276, LOD1 1044
+(82 %; was 638 decimated). The audit target 750–800 is not reachable with the lattices kept (lattice = 744 tris).

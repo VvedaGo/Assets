@@ -64,3 +64,6 @@ Closest approved model: WTR-03 (this pack, pilot, preview/spec not yet approved)
 ## Fixes
 
 <!-- The model reviewer appends "## Fix N (<date>, review models_<batch>)" sections below. Do not edit earlier ones. -->
+
+## STORE rework (2026-12-04)
+- Audit store_audit.md §4: the 4 straight stem rods over the rim of `_Planted` became 3-segment bent stems (curl over the lip, down the lip band, hanging along the belly; 6-sided); 2 blooms added on the back of the mound, 2 leaf drops removed for budget. `_Planted` 1300/1300 tris, footprint 0.60 x 0.60, top 1.384. Base urn unchanged (base FBX/.blend/preview not re-exported).

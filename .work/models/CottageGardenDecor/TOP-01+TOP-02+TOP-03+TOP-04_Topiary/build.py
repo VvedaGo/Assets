@@ -184,6 +184,7 @@ def overlaps(P, a, b):
 # ============ builders (return Part, extra info) ============
 BLOOM_TILT = 22.0                             # coordinator 2026-11-26: blooms tilted 15-30 deg toward the viewer
 TOP01_BALL = dict(c=(0, 0, 1.10), r=0.31, sub=2, seed=101)   # 80 tris (reference facet size)
+LOW_RING_POL, LOW_RING_NECK = 80.0, -0.032    # _Rose lower bloom ring (STORE rework 2026-12-04; was 100 deg, -0.008, tilted)
 
 
 def build_standard(rose=False):
@@ -196,15 +197,22 @@ def build_standard(rose=False):
     print('  stem bare length (disc top -> ball bottom):', round(min(v.co.z for v in bm.verts) - 0.04, 3))
     if rose:
         bvh = BVHTree.FromBMesh(bm); c = Vector(b['c']); nb = 0; tilts = []
-        dirs = [(0.0, 0.0)] + [(50.0, 90 + 72 * k) for k in range(5)] + [(100.0, 90 + 36 + 90 * k) for k in range(4)]
+        # STORE rework (2026-12-04): the lower ring (was 4 blooms at 100 deg from the pole, tilted 22 deg toward the
+        # viewer) stuck out of the ball outline as flat red wedges (top view). Now the lower ring sits above the equator
+        # (LOW_RING_POL), its axis is the ball normal (no viewer tilt) and the cup is sunk deeper (LOW_RING_NECK), so
+        # every bloom is a rose cup pressed into the ball surface. Upper 6 blooms unchanged.
+        dirs = [(0.0, 0.0)] + [(50.0, 90 + 72 * k) for k in range(5)] + \
+               [(LOW_RING_POL, 90 + 36 + 90 * k) for k in range(4)]
         for i, (pol_d, az) in enumerate(dirs):
             th, ph = math.radians(pol_d), math.radians(az)
             n = Vector((math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)))
             hit = bvh.ray_cast(c + n * 0.5, -n)[0]
-            ax = n.cross(VIEWER); tilt = min(n.angle(VIEWER), math.radians(BLOOM_TILT))
-            a = (Matrix.Rotation(tilt, 3, ax.normalized()) @ n) if ax.length > 1e-6 else n.copy()
+            low = pol_d >= LOW_RING_POL
+            ax = n.cross(VIEWER); tilt = 0.0 if low else min(n.angle(VIEWER), math.radians(BLOOM_TILT))
+            a = (Matrix.Rotation(tilt, 3, ax.normalized()) @ n) if ax.length > 1e-6 and tilt > 0 else n.copy()
             tilts.append(round(math.degrees(n.angle(a)), 1))
-            fs = rose_bloom_v2(P, hit, a, spin=ph, depth=0.05, neck=-0.008)   # cup base sunk into the ball (spec 0.015)
+            fs = rose_bloom_v2(P, hit, a, spin=ph, depth=0.05,                 # cup base sunk into the ball (spec 0.015)
+                               neck=LOW_RING_NECK if low else -0.008)
             P.comp.append((f'Bloom_{i}', fs, False)); nb += 1
             if not inside(bvh, hit - a * 0.04): print(f'  WARNING bloom {i}: calyx apex outside the ball')
         print('  blooms', nb, '| tilt toward the viewer (deg)', tilts)

@@ -3,7 +3,7 @@
 Source of truth: `build.py` (`-- STR-06 build|export|verify`). Live Blender 5.2 via MCP (add-on reported OUTDATED, fallback
 mode; execute_blender_code and look both worked). Live work only in collection `STR-06_Gazebo` (left in place); the owner's
 file was not saved, the default Cube and the WTR-03 / PLT-01 collections were not touched. Headless the collection is named
-`FMS_Garden_Gazebo`, because `make_lod1.py` looks the collection up by the asset name.
+`FMS_Garden_Gazebo` (the asset name).
 
 ## Result
 
@@ -11,12 +11,12 @@ file was not saved, the default Cube and the WTR-03 / PLT-01 collections were no
 |---|---|
 | Size (Blender X×Y×Z) | X 3.579 (−1.577 … +2.002, entrance +X) × Y 3.584 (±1.792) × Z 4.000 m |
 | Tris LOD0 | **2314 / 5000** — Base 152 (Skirt 28, Deck 104, Steps 20) · Frame 512 (Posts 360, RingBeam 48, Rafters + boss 104) · Railings 600 (Rails 120, Balusters 480) · Benches 108 (Seats 36, Legs 72) · Roof 942 (Shingles 790, Ribs 72, Spire 80) |
-| Tris LOD1 | 1156 (50 %, `make_lod1.py`): Base 76, Frame 256, Railings 300, Benches 54, Roof 470 |
+| Tris LOD1 | **1122 (48 %)**, authored in build.py (2026-12-04): Base_Low1 64, Frame_Low1 320, Railings_Low1 360, Benches_Low1 108, Roof_Low1 270. Was 1156 from `make_lod1.py` (shingle spots, lost capitals) |
 | Hierarchy / pivot | root empty `FMS_Garden_Gazebo` at (0,0,0) = centre of the hexagon on the ground; 5 meshes `_Base _Frame _Railings _Benches _Roof` (+ 5 `_Low1`), all direct children, pivot (0,0,0), rot 0, scale 1. Static, no moving parts |
 | Material | one, `M_Garden_Build` + the shared `FMS_Garden_AtlasA.png` (read only, MD5 unchanged `119daf05…`; palette checked by pixel read: 0 mismatches) |
 | Checks | every part: non-manifold 0, loose 0, degenerate 0, internal gaps 0; coplanar overlaps 0 per part **and 0 for all parts merged**; part contacts all 0.0 (Base–Frame, Railings–Frame, Benches–Base, Roof–Frame); mirror across the entrance axis (Y) 0.000000; min z 0.0000 (skirt and steps on the ground) |
 | Opening | clear height deck → ring beam 2.10 m; clear width between the front posts 1.27 m (1.21 m between the capitals above z 2.27) |
-| FBX verify | after LOD1: 11 nodes (empty + 5 + 5 `_Low1`), 3470 tris (2314 + 1156), dims 3.579 / 3.584 / 4.0, texture found in `FMS_Garden_Gazebo.fbm` |
+| FBX verify | 11 nodes (empty + 5 + 5 `_Low1`), 3436 tris (2314 + 1122; was 3470 with the decimated LOD1), dims 3.579 / 3.584 / 4.0, texture found in `FMS_Garden_Gazebo.fbm` |
 | Headless | `build.py -- STR-06 export` geometry SHA1 == live SHA1 `f7431db3556f05ed06f081a80823ce92c9ca8dc2` (verts 80/282/400/72/489) |
 
 ## Build (what is where)
@@ -80,7 +80,38 @@ reach closer to the posts; reference ball is a rounder 12-facet sphere.
   stepped courses, tiles with half offset, works for any n-gon hip roof), `cross_contacts()` (gap between separate part
   objects), `all_coplanar()` (coplanar check on all parts merged, catches overlaps between objects), `mirror_y()`,
   multi-object `geom_dump()`, `render()` (temporary scene, only listed objects).
-- `make_lod1.py` needs an ABSOLUTE `--art` path, and writes `Tools/blender/__pycache__` unless run with
+- (historical, LOD1 is now authored in build.py) `make_lod1.py` needs an ABSOLUTE `--art` path, and writes `Tools/blender/__pycache__` unless run with
   `--python-expr "import sys; sys.dont_write_bytecode=True"` before `--python` (PYTHONDONTWRITEBYTECODE is ignored).
 - For LOD-friendly parts, split the model into a few mesh objects by role (base / frame / railings / furniture / roof):
   make_lod1 decimates per object, so balusters thin out in groups while the roof and frame keep their silhouette.
+
+## STORE rework (2026-12-04, task R2_STR-03_STR-06)
+
+Audit `planning/CottageGardenDecor/reviews/store_audit.md`: STR-06 is OK* for STORE-04 (no LOD0 FIX; LOD0 left
+byte-identical: geometry SHA1 f7431db3… before and after), section 3 LOD1 = FIX (shingle colour spots / zigzags, capitals
+lost, deck boards merged, balusters tapering and missing, benches skewed). LOD1 is now AUTHORED in `build.py` and
+written by the same command (`build.py -- STR-06 export`); `make_lod1.py` is no longer part of the export path.
+
+LOD1 (`<asset>_<Part>_Low1`, direct root children, same pivot, same atlas cells):
+- Base: skirt and steps = LOD0; deck = one slab (6 edge faces + one top face, slot WOOD), 64 tris.
+- Frame: each post one closed square loft — shaft 0.18 + cube capital 0.24 (step at z 2.27, top 2.47); ring beam,
+  rafters, boss = LOD0. 320 tris.
+- Railings: rails = LOD0; balusters 4 per face (every second, centred on the LOD0 pairs), 0.09 along the rail instead
+  of 0.06, full height 0.52–1.21. 360 tris.
+- Benches: = LOD0 (plain prisms). 108 tris.
+- Roof: the same stepped hip shell with 3 courses and no tile split — 3 colour bands TILE / RED / TILE with the RED_D
+  butt risers as row lines; ribs and spire = LOD0. 270 tris.
+- Tris 2314 → 1122 (48 %).
+
+Rounds (live, 2 of 5):
+1. Bands RED / TILE / RED: close-ups clean, but at the switch distance (300 px) the roof reads brighter than LOD0 —
+   the lower band is 5/9 of the roof area. Capitals, balusters, deck, benches OK.
+2. Bands TILE / RED / TILE: mean roof colour at 300 px 193,85,75 vs LOD0 191,84,74. LOD0 | LOD1 close-ups 3/4 and
+   front: no zigzags, spots, shards; capitals visible; balusters straight and full height.
+
+Checks: LOD0 and LOD1 each — non-manifold / loose / degenerate 0, coplanar 0 (per part and all merged), part contacts
+gap 0, mirror Y 0; entrance clear 2.10 m high, 1.27 m wide. SNAP: no contract for STR-06. STORE-04 views (front =
+entrance +X, back, left, right, top, 3/4) of LOD0: unchanged, OK (top shows the tile tone pattern = audit note, no FIX).
+FBX re-import: 11 nodes, 3436 tris = 2314 + 1122, dims 3.579 / 3.584 / 4.0, scale 1, atlas found in the .fbm. Headless
+`export` geometry SHA1 243aebdf… = live dump (LOD0 + LOD1). Preview not re-rendered (LOD0 look unchanged). Check renders:
+`%TEMP%/assetnew_check/STR-06/` (`STR-06_views_live.png`, `STR-06_lod_live.png`, `small_sheet.png`).
